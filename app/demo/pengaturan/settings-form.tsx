@@ -1,0 +1,71 @@
+"use client";
+
+import { useState } from "react";
+import { DEMO_ORG } from "@/lib/demo-data";
+import { play } from "@/lib/sfx";
+import { Card } from "../_ui";
+
+const PREFS = [
+  { id: "rapat", label: "Pengingat rapat", text: "Notifikasi 1 jam dan 1 hari sebelum rapat." },
+  { id: "lpj", label: "Pemeriksaan LPJ", text: "Saat LPJ sampai di tahapmu." },
+  { id: "pinjam", label: "Peminjaman", text: "Saat ada pengajuan yang perlu disetujui." },
+];
+
+export function SettingsForm() {
+  const [prefs, setPrefs] = useState<Record<string, boolean>>({ rapat: true, lpj: true, pinjam: false });
+  const [saved, setSaved] = useState(false);
+
+  return (
+    <div className="space-y-6">
+      <Card index={1}>
+        <h2 className="text-lg font-bold">Profil</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="pn" className="mb-1.5 block text-sm font-semibold">Nama lengkap</label>
+            <input id="pn" defaultValue={DEMO_ORG.user} className="h-12 w-full rounded-md border border-line-strong bg-surface px-4 hover:border-ink-3" />
+          </div>
+          <div>
+            <label htmlFor="po" className="mb-1.5 block text-sm font-semibold">Organisasi</label>
+            <input id="po" value={DEMO_ORG.name} readOnly className="h-12 w-full rounded-md border border-line bg-canvas px-4 text-ink-2" />
+          </div>
+        </div>
+      </Card>
+      <Card index={2}>
+        <h2 className="text-lg font-bold">Notifikasi dalam aplikasi</h2>
+        <ul className="mt-4 divide-y divide-line">
+          {PREFS.map((p) => (
+            <li key={p.id} className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0">
+              <div>
+                <p className="font-semibold">{p.label}</p>
+                <p className="text-sm text-ink-3">{p.text}</p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={prefs[p.id]}
+                aria-label={p.label}
+                data-sfx="off"
+                onClick={() => {
+                  play(prefs[p.id] ? "toggleOff" : "toggleOn");
+                  setPrefs((s) => ({ ...s, [p.id]: !s[p.id] }));
+                }}
+                className={`press relative h-7 w-12 shrink-0 rounded-full transition-colors ${prefs[p.id] ? "bg-teal" : "bg-line-strong"}`}
+              >
+                <span className={`absolute top-1 size-5 rounded-full bg-white transition-transform duration-200 ${prefs[p.id] ? "translate-x-6" : "translate-x-1"}`} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </Card>
+      <button
+        type="button"
+        data-sfx="success"
+        onClick={() => setSaved(true)}
+        className="press h-12 rounded-full bg-teal-strong px-7 text-[15px] font-semibold text-white hover:bg-teal"
+      >
+        Simpan perubahan
+      </button>
+      {saved && <p role="status" className="text-sm font-medium text-ok">Tersimpan (mode demo: belum ke server).</p>}
+    </div>
+  );
+}

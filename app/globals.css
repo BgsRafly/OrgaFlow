@@ -1,26 +1,121 @@
 @import "tailwindcss";
 
+/* Design token OrgaFlow — sama dengan variabel di Figma (01 Design System) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --canvas: #f5f7f8;
+  --surface: #ffffff;
+  --muted: #e8edf0;
+  --inverse: #334155;
+  --line: #dde3e8;
+  --line-strong: #c3ccd4;
+  --ink: #202b37;
+  --ink-2: #4b5a68;
+  --ink-3: #5f6e7c;
+  --teal: #0f8b8d;
+  --teal-strong: #0b6f71;
+  --mint: #8bd3cd;
+  --mint-soft: #e3f4f2;
+  --warn: #8a5a00;
+  --warn-bg: #fdf1d8;
+  --ok: #1d6b3a;
+  --ok-bg: #e2f3e7;
+  --bad: #a3261e;
+  --bad-bg: #fbe4e2;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-inverse: var(--inverse);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-teal: var(--teal);
+  --color-teal-strong: var(--teal-strong);
+  --color-mint: var(--mint);
+  --color-mint-soft: var(--mint-soft);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-bad: var(--bad);
+  --color-bad-bg: var(--bad-bg);
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Umpan balik tekan: berlaku untuk semua elemen yang bisa ditekan. */
+.press {
+  transition: transform 140ms var(--ease-out), background-color 160ms,
+    border-color 160ms, color 160ms;
+}
+.press:active {
+  transform: scale(0.97);
+}
+
+/* Kartu yang terangkat saat disentuh kursor (tanpa bayangan: tetap flat). */
+.lift {
+  transition: transform 200ms var(--ease-out), border-color 200ms,
+    background-color 200ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover {
+    transform: translateY(-3px);
+    border-color: var(--teal);
+  }
+  .nudge:hover .nudge-icon {
+    transform: translateX(3px);
+  }
+}
+.nudge-icon {
+  transition: transform 180ms var(--ease-out);
+}
+
+/* Masuk halaman: satu urutan singkat, bertahap. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.rise {
+  animation: rise 420ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+  .lift:hover,
+  .press:active {
+    transform: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }
