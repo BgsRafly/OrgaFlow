@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { registerAction } from "@/app/_actions/auth";
 import { ORG_TYPES, type FormState } from "@/lib/auth-shared";
 import {
@@ -14,6 +14,8 @@ const INITIAL: FormState = {};
 
 export function RegisterForm() {
   const [state, action, pending] = useActionState(registerAction, INITIAL);
+
+  const [join, setJoin] = useState(false);
 
   if (state.success) {
     return <FormAlert tone="success">{state.success}</FormAlert>;
@@ -54,6 +56,32 @@ export function RegisterForm() {
       <div className="border-t border-line" aria-hidden="true" />
       <fieldset className="space-y-5">
         <legend className="mb-4 text-base font-bold">Organisasi</legend>
+        <div className="grid grid-cols-2 gap-2">
+          {[false, true].map((v) => (
+            <button
+              key={String(v)}
+              type="button"
+              aria-pressed={join === v}
+              data-sfx="toggle"
+              onClick={() => setJoin(v)}
+              className={`press h-11 rounded-full border text-sm font-semibold ${join === v ? "border-transparent bg-inverse text-white" : "border-line-strong bg-surface hover:bg-muted"}`}
+            >
+              {v ? "Gabung dengan kode" : "Buat baru"}
+            </button>
+          ))}
+        </div>
+        <input type="hidden" name="mode" value={join ? "join" : "create"} />
+        {join ? (
+          <Field
+            label="Kode undangan"
+            name="inviteCode"
+            placeholder="Contoh: HIMA-7K2Q"
+            hint="Minta kode ini ke pengurus organisasimu."
+            defaultValue={state.values?.inviteCode}
+            error={state.errors?.inviteCode}
+          />
+        ) : (
+          <>
         <Field
           label="Nama organisasi"
           name="orgName"
@@ -72,10 +100,12 @@ export function RegisterForm() {
           Kamu menjadi Ketua Umum pertama. Organisasi aktif setelah diverifikasi
           Super Admin.
         </p>
+          </>
+        )}
       </fieldset>
 
       <SubmitButton pending={pending} pendingLabel="Mendaftarkan…">
-        Daftarkan organisasi
+        {join ? "Daftar dan gabung" : "Daftarkan organisasi"}
       </SubmitButton>
     </form>
   );

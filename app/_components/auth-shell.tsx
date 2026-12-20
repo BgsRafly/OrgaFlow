@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Icon } from "./icon";
 import { Logo } from "./logo";
+import { ThemeToggle } from "./theme";
 
 const POINTS = [
   "Pendaftaran organisasi diperiksa Super Admin sebelum diaktifkan",
@@ -39,7 +40,8 @@ export function AuthShell({
         <p className="text-sm text-white/60">© 2026 OrgaFlow</p>
       </aside>
 
-      <main className="flex flex-col px-5 py-8 md:px-10">
+      <main className="relative flex flex-col px-5 py-8 md:px-10">
+        <ThemeToggle className="absolute right-5 top-8" />
         <div className="lg:hidden">
           <Logo />
         </div>

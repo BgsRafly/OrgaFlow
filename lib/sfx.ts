@@ -1,4 +1,4 @@
-// Efek suara UI yang disintesis langsung lewat Web Audio: tanpa berkas audio.
+// Efek suara UI dari berkas di public/sfx (SFX Kit, lisensi CC0).
 // Browser baru mengizinkan suara setelah pengguna berinteraksi pertama kali,
 // jadi hover pertama bisa senyap sampai ada klik atau ketukan.
 
@@ -9,7 +9,8 @@ export type Sound =
   | "toggleOn"
   | "toggleOff"
   | "open"
-  | "error";
+  | "error"
+  | "theme";
 
 const STORAGE_KEY = "orgaflow-sfx";
 const listeners = new Set<() => void>();
@@ -63,7 +64,7 @@ function audio(): AudioContext | null {
     if (!Ctor) return null;
     ctx = new Ctor();
     master = ctx.createGain();
-    master.gain.value = 0.55;
+    master.gain.value = 0.9;
     master.connect(ctx.destination);
   }
   return ctx;
@@ -74,28 +75,50 @@ export function unlockAudio() {
   if (c && c.state === "suspended") void c.resume();
 }
 
-function tone(
-  c: AudioContext,
-  freq: number,
-  endFreq: number,
-  duration: number,
-  type: OscillatorType,
-  peak: number,
-  delay = 0,
-) {
-  const t0 = c.currentTime + delay;
-  const osc = c.createOscillator();
-  const gain = c.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq, t0);
-  osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + duration);
-  // Serangan singkat + peluruhan halus agar tidak ada bunyi "klik" mentah.
-  gain.gain.setValueAtTime(0.0001, t0);
-  gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.006);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
-  osc.connect(gain).connect(master!);
-  osc.start(t0);
-  osc.stop(t0 + duration + 0.02);
+// Nama berkas dan volume tiap suara.
+const FILES: Record<Sound, [string, number]> = {
+  hover: ["hover", 0.35],
+  click: ["click", 0.8],
+  success: ["success", 1],
+  toggleOn: ["toggle-on", 0.9],
+  toggleOff: ["toggle-off", 0.9],
+  open: ["open", 0.6],
+  error: ["error", 1],
+  theme: ["theme", 0.7],
+};
+
+// Suara panjang (bass drop) dihentikan dulu bila dipicu lagi agar tidak menumpuk.
+let themeSource: AudioBufferSourceNode | null = null;
+
+const raw = new Map<Sound, Promise<ArrayBuffer | null>>();
+const decoded = new Map<Sound, Promise<AudioBuffer | null>>();
+
+function fetchSound(sound: Sound) {
+  let p = raw.get(sound);
+  if (!p) {
+    p = fetch(`/sfx/${FILES[sound][0]}.wav`)
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .catch(() => null);
+    raw.set(sound, p);
+  }
+  return p;
+}
+
+// Unduh semua berkas lebih awal agar klik pertama tidak terlambat.
+export function preloadSfx() {
+  (Object.keys(FILES) as Sound[]).forEach((s) => void fetchSound(s));
+}
+
+function buffer(c: AudioContext, sound: Sound) {
+  let p = decoded.get(sound);
+  if (!p) {
+    // slice(0): decodeAudioData mengambil alih ArrayBuffer yang diberikan.
+    p = fetchSound(sound)
+      .then((data) => (data ? c.decodeAudioData(data.slice(0)) : null))
+      .catch(() => null);
+    decoded.set(sound, p);
+  }
+  return p;
 }
 
 let lastHover = 0;
@@ -106,33 +129,24 @@ export function play(sound: Sound, force = false) {
   const c = audio();
   if (!c || c.state !== "running") return;
 
-  switch (sound) {
-    case "hover": {
-      const now = performance.now();
-      if (now - lastHover < 55) return;
-      lastHover = now;
-      tone(c, 1250, 1500, 0.045, "sine", 0.035);
-      break;
-    }
-    case "click":
-      tone(c, 540, 360, 0.09, "triangle", 0.12);
-      break;
-    case "success":
-      tone(c, 523, 523, 0.14, "sine", 0.12);
-      tone(c, 659, 659, 0.14, "sine", 0.12, 0.09);
-      tone(c, 784, 784, 0.26, "sine", 0.12, 0.18);
-      break;
-    case "toggleOn":
-      tone(c, 520, 780, 0.12, "sine", 0.12);
-      break;
-    case "toggleOff":
-      tone(c, 640, 400, 0.12, "sine", 0.1);
-      break;
-    case "open":
-      tone(c, 330, 620, 0.16, "sine", 0.09);
-      break;
-    case "error":
-      tone(c, 220, 150, 0.2, "sawtooth", 0.07);
-      break;
+  const asked = performance.now();
+  if (sound === "hover") {
+    if (asked - lastHover < 55) return;
+    lastHover = asked;
   }
+
+  void buffer(c, sound).then((b) => {
+    // Lewati bila berkas terlambat dimuat: suara yang telat terasa salah.
+    if (!b || performance.now() - asked > 400) return;
+    const src = c.createBufferSource();
+    const gain = c.createGain();
+    src.buffer = b;
+    gain.gain.value = FILES[sound][1];
+    src.connect(gain).connect(master!);
+    if (sound === "theme") {
+      themeSource?.stop();
+      themeSource = src;
+    }
+    src.start();
+  });
 }

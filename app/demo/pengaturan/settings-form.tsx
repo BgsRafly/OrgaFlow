@@ -8,11 +8,13 @@ import { Card } from "../_ui";
 const PREFS = [
   { id: "rapat", label: "Pengingat rapat", text: "Notifikasi 1 jam dan 1 hari sebelum rapat." },
   { id: "lpj", label: "Pemeriksaan LPJ", text: "Saat LPJ sampai di tahapmu." },
-  { id: "pinjam", label: "Peminjaman", text: "Saat ada pengajuan yang perlu disetujui." },
+  { id: "pinjam", label: "Permohonan baru", text: "Saat ada pengajuan yang perlu disetujui." },
+  { id: "partisipasi", label: "Belum mengisi partisipasi", text: "Saat masih ada anggota yang belum mengisi." },
+  { id: "umum", label: "Pengumuman", text: "Saat Pengurus Inti membuat pengumuman." },
 ];
 
 export function SettingsForm() {
-  const [prefs, setPrefs] = useState<Record<string, boolean>>({ rapat: true, lpj: true, pinjam: false });
+  const [prefs, setPrefs] = useState<Record<string, boolean>>({ rapat: true, lpj: true, pinjam: false, partisipasi: true, umum: true });
   const [saved, setSaved] = useState(false);
 
   return (
@@ -28,6 +30,17 @@ export function SettingsForm() {
             <label htmlFor="po" className="mb-1.5 block text-sm font-semibold">Organisasi</label>
             <input id="po" value={DEMO_ORG.name} readOnly className="h-12 w-full rounded-md border border-line bg-canvas px-4 text-ink-2" />
           </div>
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <label className="block text-sm font-semibold">Kontak (WhatsApp atau email)
+            <input className="mt-1.5 h-12 w-full rounded-md border border-line-strong bg-surface px-4 font-normal" />
+          </label>
+          <label className="block text-sm font-semibold">NIM atau ID anggota (opsional)
+            <input className="mt-1.5 h-12 w-full rounded-md border border-line-strong bg-surface px-4 font-normal" />
+          </label>
+          <label className="block text-sm font-semibold">Foto profil
+            <input type="file" accept="image/*" className="mt-1.5 block w-full min-w-0 text-sm font-normal" />
+          </label>
         </div>
       </Card>
       <Card index={2}>
@@ -56,6 +69,13 @@ export function SettingsForm() {
             </li>
           ))}
         </ul>
+        <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4 text-sm">
+          <span className="font-semibold">Jam tenang</span>
+          <input type="time" aria-label="Mulai jam tenang" defaultValue="22:00" className="h-10 rounded-md border border-line-strong bg-surface px-3" />
+          sampai
+          <input type="time" aria-label="Selesai jam tenang" defaultValue="06:00" className="h-10 rounded-md border border-line-strong bg-surface px-3" />
+        </div>
+        <p className="mt-2 text-sm text-ink-3">Keputusan atas pengajuanmu dan pengingat 1 jam sebelum rapat tetap dikirim.</p>
       </Card>
       <button
         type="button"

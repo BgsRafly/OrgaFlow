@@ -7,6 +7,8 @@ import {
   REMINDERS,
   STATS,
 } from "@/lib/demo-data";
+import { AgendaCard, SeriesCard } from "./agenda-cards";
+import { Announcements } from "./announcements";
 import { Badge, Card, PageHead, Progress } from "./_ui";
 
 export default function DemoBeranda() {
@@ -17,6 +19,8 @@ export default function DemoBeranda() {
         title={`Halo, ${DEMO_ORG.user.split(" ")[0]}`}
         subtitle="Ringkasan organisasi hari ini."
       />
+
+      <Announcements />
 
       <section aria-label="Ringkasan" className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
         {STATS.map((s, i) => (
@@ -84,6 +88,9 @@ export default function DemoBeranda() {
           </ul>
         </Card>
       </div>
+
+      <AgendaCard />
+      <SeriesCard />
 
       <Card index={6} className="mt-6">
         <div className="flex items-center justify-between">

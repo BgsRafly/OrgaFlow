@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Icon } from "@/app/_components/icon";
 import { MEETINGS } from "@/lib/demo-data";
+import { MeetingActions } from "./actions";
+import { Attendance } from "./attendance";
 import { Badge, BackLink, Card, PageHead } from "../../_ui";
 
 export function generateStaticParams() {
@@ -38,14 +40,8 @@ async function Content({ params }: { params: PageProps<"/demo/rapat/[id]">["para
           <h2 className="text-lg font-bold">Agenda</h2>
           <p className="mt-3 leading-7 text-ink-2">{m.agenda}</p>
         </Card>
-        <Card index={3} className="lg:col-span-2">
-          <h2 className="text-lg font-bold">Notulen</h2>
-          <p className="mt-3 leading-7 text-ink-2">
-            {m.status === "done"
-              ? "Rapat selesai. Keputusan dan tindak lanjut dicatat Sekretaris di sini."
-              : "Notulen diisi Sekretaris setelah rapat selesai."}
-          </p>
-        </Card>
+        <Attendance done={m.status === "done"} />
+        <MeetingActions id={m.id} title={m.title} day={m.date.split(" ")[1]} time={m.time} place={m.place} done={m.status === "done"} />
       </div>
     </>
   );

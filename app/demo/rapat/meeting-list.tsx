@@ -77,6 +77,7 @@ export function MeetingList() {
                         </Link>
                       </h2>
                       <Badge tone="info">{m.proker}</Badge>
+                      {m.status === "done" && <Badge tone={m.id === "m4" ? "ok" : "warn"}>{m.id === "m4" ? "Notulen diisi" : "Notulen belum diisi"}</Badge>}
                     </div>
                     <p className="mt-1 text-sm text-ink-3">
                       {m.time} · {m.place}

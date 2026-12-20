@@ -1,4 +1,5 @@
 import { PageHead } from "../_ui";
+import { OrgSettings } from "./org-settings";
 import { SettingsForm } from "./settings-form";
 
 export default function DemoPengaturan() {
@@ -6,6 +7,7 @@ export default function DemoPengaturan() {
     <>
       <PageHead title="Pengaturan" subtitle="Profil, organisasi, dan preferensi pemberitahuan." />
       <SettingsForm />
+      <OrgSettings />
     </>
   );
 }

@@ -1,16 +1,13 @@
 import { Icon } from "@/app/_components/icon";
 import { PROKERS } from "@/lib/demo-data";
 import Link from "next/link";
-import { Badge, Card, NewButton, PageHead, Progress } from "../_ui";
+import { ProkerHead } from "../org-bits";
+import { Badge, Card, Progress } from "../_ui";
 
 export default function DemoProker() {
   return (
     <>
-      <PageHead
-        title="Program kerja"
-        subtitle="Pantau progres, anggaran, dan penanggung jawab tiap proker."
-        action={<NewButton href="/demo/proker/baru">Proker baru</NewButton>}
-      />
+      <ProkerHead />
       <div className="grid gap-4 md:grid-cols-2">
         {PROKERS.map((p, i) => (
           <Card key={p.id} index={i} lift className="relative min-w-0">

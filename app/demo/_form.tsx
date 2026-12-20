@@ -29,6 +29,7 @@ export function DemoForm({
   backLabel,
   successTitle,
   successText,
+  onDone,
 }: {
   fields: FieldDef[];
   submitLabel: string;
@@ -36,6 +37,7 @@ export function DemoForm({
   backLabel: string;
   successTitle: string;
   successText: string;
+  onDone?: (data: FormData) => void;
 }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [done, setDone] = useState(false);
@@ -55,6 +57,7 @@ export function DemoForm({
       return;
     }
     play("success");
+    onDone?.(fd);
     setDone(true);
   }
 
