@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { logoutAction } from "@/app/_actions/auth";
 import { Icon } from "@/app/_components/icon";
 import { Logo } from "@/app/_components/logo";
+import { ThemeToggle } from "@/app/_components/theme";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Beranda — OrgaFlow" };
@@ -43,6 +44,7 @@ export default function BerandaPage() {
       <header className="border-b border-line">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-5 md:px-8">
           <Logo />
+          <ThemeToggle className="ml-auto mr-3" />
           <form action={logoutAction}>
             <button
               type="submit"

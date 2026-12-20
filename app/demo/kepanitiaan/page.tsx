@@ -1,10 +1,12 @@
 import { COMMITTEES } from "@/lib/demo-data";
 import { Card, PageHead } from "../_ui";
+import { Recruitment } from "./recruitment";
 
 export default function DemoKepanitiaan() {
   return (
     <>
-      <PageHead title="Kepanitiaan" subtitle="Susunan panitia tiap proker, per seksi." />
+      <PageHead title="Kepanitiaan" subtitle="Susunan panitia, pendaftaran, dan seleksi." />
+      <Recruitment>
       <div className="space-y-6">
         {COMMITTEES.map((c, i) => (
           <Card key={c.proker} index={i}>
@@ -22,6 +24,7 @@ export default function DemoKepanitiaan() {
           </Card>
         ))}
       </div>
+      </Recruitment>
     </>
   );
 }

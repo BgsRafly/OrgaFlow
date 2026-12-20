@@ -6,7 +6,7 @@ export function Logo({ onDark = false }: { onDark?: boolean }) {
     <Link href="/" className="flex w-fit items-center gap-2.5">
       <span
         className={`flex size-9 items-center justify-center rounded-[10px] ${
-          onDark ? "bg-mint text-ink" : "bg-inverse text-white"
+          onDark ? "bg-mint text-[#202b37]" : "bg-inverse text-white"
         }`}
       >
         <Icon name="layers" size={20} />

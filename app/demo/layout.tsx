@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { ThemeToggle } from "@/app/_components/theme";
 import Link from "next/link";
 import { Icon } from "@/app/_components/icon";
 import { Logo } from "@/app/_components/logo";
 import { SfxToggle } from "@/app/_components/sfx";
 import { DEMO_ORG } from "@/lib/demo-data";
 import { BottomNav, SideNav } from "./nav";
+import { ModuleGate, OrgName } from "./org-bits";
+import { RoleSwitch } from "./role";
 
 export const metadata: Metadata = { title: "Demo — OrgaFlow" };
 
@@ -14,7 +17,7 @@ export default function DemoLayout({ children }: LayoutProps<"/demo">) {
       <aside className="hidden border-r border-line bg-surface lg:flex lg:flex-col lg:p-5">
         <Logo />
         <p className="mt-6 rounded-md bg-canvas px-3 py-2.5 text-sm font-semibold">
-          {DEMO_ORG.name}
+          <OrgName />
         </p>
         <div className="mt-4 flex-1">
           <SideNav />
@@ -36,7 +39,11 @@ export default function DemoLayout({ children }: LayoutProps<"/demo">) {
           <p className="hidden rounded-full bg-mint-soft px-3 py-1 text-xs font-semibold text-teal-strong lg:block">
             Mode demo: data contoh
           </p>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="hidden sm:block">
+              <RoleSwitch />
+            </div>
+            <ThemeToggle />
             <SfxToggle />
             <Link
               href="/demo/notifikasi"
@@ -60,7 +67,7 @@ export default function DemoLayout({ children }: LayoutProps<"/demo">) {
             </div>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-5xl px-5 py-8 md:px-8">{children}</main>
+        <main className="mx-auto w-full max-w-5xl px-5 py-8 md:px-8"><ModuleGate>{children}</ModuleGate></main>
       </div>
       <BottomNav />
     </div>

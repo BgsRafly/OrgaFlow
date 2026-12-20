@@ -56,18 +56,26 @@ export async function registerAction(
   const password = String(formData.get("password") ?? "");
   const orgName = text(formData, "orgName");
   const orgType = text(formData, "orgType");
-  const values = { fullName, email, orgName, orgType };
+  const join = text(formData, "mode") === "join";
+  const inviteCode = text(formData, "inviteCode").toUpperCase();
+  const values = { fullName, email, orgName, orgType, inviteCode };
 
   const errors: Record<string, string> = {};
   if (fullName.length < 2) errors.fullName = "Tulis nama lengkapmu.";
   if (!EMAIL_RE.test(email)) errors.email = "Masukkan alamat email yang valid.";
   if (password.length < 8) errors.password = "Kata sandi minimal 8 karakter.";
-  if (orgName.length < 3) errors.orgName = "Tulis nama organisasi (minimal 3 huruf).";
-  if (orgName.length > 80) errors.orgName = "Nama organisasi maksimal 80 karakter.";
-  if (!ORG_TYPES.some((t) => t.value === orgType)) {
-    errors.orgType = "Pilih jenis organisasi.";
+  if (join) {
+    if (!/^[A-Z0-9-]{6,20}$/.test(inviteCode)) errors.inviteCode = "Masukkan kode undangan yang valid.";
+  } else {
+    if (orgName.length < 3) errors.orgName = "Tulis nama organisasi (minimal 3 huruf).";
+    if (orgName.length > 80) errors.orgName = "Nama organisasi maksimal 80 karakter.";
+    if (!ORG_TYPES.some((t) => t.value === orgType)) {
+      errors.orgType = "Pilih jenis organisasi.";
+    }
   }
   if (Object.keys(errors).length > 0) return { errors, values };
+  // Skema database belum punya keanggotaan lewat kode: jangan buat akun yatim.
+  if (join) return { error: "Bergabung lewat kode undangan belum tersambung ke server.", values };
 
   const supabase = await createClient();
   if (!supabase) return { error: NOT_CONFIGURED, values };

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Icon } from "@/app/_components/icon";
 import { LPJ_STAGES, LPJS } from "@/lib/demo-data";
 import { Badge, BackLink, Card, PageHead } from "../../_ui";
+import { ReviewTools } from "../extras";
 import { Decision } from "./decision";
 
 export function generateStaticParams() {
@@ -48,6 +49,7 @@ async function Content({ params }: { params: PageProps<"/demo/lpj/[id]">["params
             })}
           </ol>
         </Card>
+        <ReviewTools name={l.name} />
         <Decision stage={l.stage} stages={LPJ_STAGES} />
       </div>
     </>

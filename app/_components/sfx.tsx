@@ -4,6 +4,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import {
   getSfxEnabled,
   play,
+  preloadSfx,
   setSfxEnabled,
   subscribeSfx,
   unlockAudio,
@@ -13,6 +14,9 @@ import { Icon } from "./icon";
 
 const INTERACTIVE =
   "a[href], button, summary, select, [role=tab], [role=switch], [data-sfx]";
+
+// Hover juga berbunyi di isi konten (kartu dan baris daftar), bukan hanya tombol.
+const HOVERABLE = `${INTERACTIVE}, .lift, main li, main .rise`;
 
 const CLICK_SOUNDS: Record<string, Sound> = {
   success: "success",
@@ -26,6 +30,7 @@ const CLICK_SOUNDS: Record<string, Sound> = {
 // atau `data-sfx="success|open|error"` untuk mengganti suara kliknya.
 export function SfxProvider() {
   useEffect(() => {
+    preloadSfx();
     const canHover = window.matchMedia("(hover: hover) and (pointer: fine)");
 
     const target = (e: Event) =>
@@ -33,7 +38,7 @@ export function SfxProvider() {
 
     const onOver = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || !canHover.matches) return;
-      const el = target(e);
+      const el = (e.target as Element | null)?.closest?.(HOVERABLE) ?? null;
       if (!el || el.getAttribute("data-sfx") === "off") return;
       if (el.matches(":disabled,[aria-disabled=true]")) return;
       if (e.relatedTarget instanceof Node && el.contains(e.relatedTarget)) return;
