@@ -12,7 +12,7 @@ export const MODULES = [
   { name: "Peminjaman", href: "/demo/peminjaman" },
   { name: "Kepanitiaan", href: "/demo/kepanitiaan" },
   { name: "Partisipasi", href: "/demo/partisipasi" },
-  { name: "Belanja", href: "/demo/belanja" },
+  { name: "Toko", href: "/demo/toko" },
 ];
 
 export type Org = {
@@ -22,12 +22,10 @@ export type Org = {
   head: string;
   program: string;
   stages: string[];
-  submitted: { name: string; stages: string[] }[];
+  submitted: { name: string; stages: string[]; proker?: string; by?: string }[];
   events: { id: string; name: string; date: string; due: string }[];
   publicProfile: boolean;
   publicEvents: boolean;
-  headCanLoan: boolean;
-  headCanCommittee: boolean;
   stageDays: number;
   lpjDays: number;
 };
@@ -43,8 +41,6 @@ const DEFAULT: Org = {
   events: [],
   publicProfile: true,
   publicEvents: true,
-  headCanLoan: false,
-  headCanCommittee: false,
   stageDays: 3,
   lpjDays: 14,
 };
@@ -56,7 +52,9 @@ let cache: Org | null = null;
 function read(): Org {
   if (!cache) {
     try {
-      cache = { ...DEFAULT, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+      const saved: Org = { ...DEFAULT, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
+      // Modul "Belanja" berganti nama menjadi "Toko".
+      cache = { ...saved, modules: saved.modules.map((m) => (m === "Belanja" ? "Toko" : m)) };
     } catch {
       cache = DEFAULT;
     }

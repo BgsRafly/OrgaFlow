@@ -13,7 +13,7 @@ const STATES = ["Belum", "Dikerjakan", "Selesai", "Terhambat"];
 const stateOf = (s: Step) => s.state ?? (s.done ? "Selesai" : "Belum");
 
 export function Tracking({ initial, next, date }: { initial: Step[]; next: string; date: string }) {
-  const { lead } = useCan();
+  const { lead, name } = useCan();
   const [steps, setSteps] = useState(initial);
   const [history, setHistory] = useState<string[]>([]);
   const [notes, setNotes] = useState<string[]>([]);
@@ -22,7 +22,7 @@ export function Tracking({ initial, next, date }: { initial: Step[]; next: strin
   const sum = (list: Step[]) => list.reduce((a, s) => a + (s.weight ?? 1), 0);
   const percent = steps.length ? Math.round((sum(steps.filter((s) => s.done)) / sum(steps)) * 100) : 0;
   const blocked = steps.some((s) => s.state === "Terhambat");
-  const log = (text: string) => setHistory((h) => [`Nadia Putri ${text}`, ...h]);
+  const log = (text: string) => setHistory((h) => [`${name} ${text}`, ...h]);
   const timeline = [
     { t: "Pra-acara: technical meeting", when: "Berikutnya" },
     { t: "Gladi bersih", when: "Belum" },
@@ -32,7 +32,7 @@ export function Tracking({ initial, next, date }: { initial: Step[]; next: strin
 
   return (
     <fieldset disabled={!lead} className="min-w-0 space-y-6">
-      {!lead && <p className="text-sm text-ink-3">Hanya pengurus yang bisa memperbarui progres.</p>}
+      {!lead && <p className="text-sm text-ink-3">Progres diperbarui oleh inti proker ini.</p>}
       <Card index={1}>
         <div className="mb-2 flex justify-between text-sm">
           <span className="text-ink-2">Progres dari milestone</span>
@@ -45,7 +45,7 @@ export function Tracking({ initial, next, date }: { initial: Step[]; next: strin
         </p>
       </Card>
       <Card index={2}>
-        <h2 className="text-lg font-bold">Milestone</h2>
+        <h2 className="text-2xl font-bold">Milestone</h2>
         <ul className="mt-4 space-y-1">
           {steps.map((s, i) => (
             <li key={s.t + i}>
@@ -60,7 +60,7 @@ export function Tracking({ initial, next, date }: { initial: Step[]; next: strin
                 <span className="text-sm text-ink-3">{s.due}</span>
               </label>
               <div className="flex flex-wrap gap-2 pl-10 text-sm">
-                <select aria-label={`Status ${s.t}`} value={stateOf(s)} className={`${INPUT} h-9 !w-auto text-sm`}
+                <select aria-label={`Status ${s.t}`} value={stateOf(s)} className={`${INPUT} h-11 !w-auto text-sm`}
                   onChange={(e) => {
                     const v = e.target.value;
                     setSteps((all) => all.map((x, j) => (j === i ? { ...x, state: v, done: v === "Selesai" } : x)));
@@ -68,7 +68,7 @@ export function Tracking({ initial, next, date }: { initial: Step[]; next: strin
                   }}>
                   {STATES.map((v) => <option key={v}>{v}</option>)}
                 </select>
-                <select aria-label={`Bobot ${s.t}`} value={s.weight ?? 1} className={`${INPUT} h-9 !w-auto text-sm`}
+                <select aria-label={`Bobot ${s.t}`} value={s.weight ?? 1} className={`${INPUT} h-11 !w-auto text-sm`}
                   onChange={(e) => setSteps((all) => all.map((x, j) => (j === i ? { ...x, weight: Number(e.target.value) } : x)))}>
                   {[1, 2, 3, 5].map((v) => <option key={v} value={v}>Bobot {v}</option>)}
                 </select>
@@ -84,12 +84,12 @@ export function Tracking({ initial, next, date }: { initial: Step[]; next: strin
             log(`menambah milestone "${title.trim()}".`);
             setTitle("");
           }}>
-          <input aria-label="Milestone baru" placeholder="Milestone baru" value={title} onChange={(e) => setTitle(e.target.value)} className={`${INPUT} h-10 min-w-0 flex-1`} />
+          <input aria-label="Milestone baru" placeholder="Milestone baru" value={title} onChange={(e) => setTitle(e.target.value)} className={`${INPUT} h-11 min-w-0 flex-1`} />
           <Btn type="submit">Tambah</Btn>
         </form>
       </Card>
       <Card index={3}>
-        <h2 className="text-lg font-bold">Rangkaian acara</h2>
+        <h2 className="text-2xl font-bold">Rangkaian acara</h2>
         <ol className="mt-4 space-y-4 border-l-2 border-line pl-5">
           {timeline.map((t) => (
             <li key={t.t} className="relative">
@@ -101,7 +101,7 @@ export function Tracking({ initial, next, date }: { initial: Step[]; next: strin
         </ol>
       </Card>
       <Card index={4}>
-        <h2 className="text-lg font-bold">Hambatan dan evaluasi</h2>
+        <h2 className="text-2xl font-bold">Hambatan dan evaluasi</h2>
         <textarea aria-label="Catatan hambatan atau evaluasi" rows={3} value={note} onChange={(e) => setNote(e.target.value)} className={`${INPUT} mt-3 py-3`} />
         <Btn className="mt-3" data-sfx="success" disabled={!note.trim()} onClick={() => { setNotes((n) => [note.trim(), ...n]); log("menambah catatan hambatan."); setNote(""); }}>Catat</Btn>
         <ul className="mt-3 space-y-2 text-ink-2">
@@ -109,7 +109,7 @@ export function Tracking({ initial, next, date }: { initial: Step[]; next: strin
         </ul>
       </Card>
       <Card index={5}>
-        <h2 className="text-lg font-bold">Log riwayat</h2>
+        <h2 className="text-2xl font-bold">Log riwayat</h2>
         {history.length === 0 ? (
           <p className="mt-3 text-ink-2">Belum ada perubahan.</p>
         ) : (

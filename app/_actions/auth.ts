@@ -56,7 +56,9 @@ export async function registerAction(
   const password = String(formData.get("password") ?? "");
   const orgName = text(formData, "orgName");
   const orgType = text(formData, "orgType");
-  const join = text(formData, "mode") === "join";
+  const mode = text(formData, "mode");
+  const join = mode === "anggota";
+  const create = mode === "organisasi";
   const inviteCode = text(formData, "inviteCode").toUpperCase();
   const values = { fullName, email, orgName, orgType, inviteCode };
 
@@ -66,7 +68,7 @@ export async function registerAction(
   if (password.length < 8) errors.password = "Kata sandi minimal 8 karakter.";
   if (join) {
     if (!/^[A-Z0-9-]{6,20}$/.test(inviteCode)) errors.inviteCode = "Masukkan kode undangan yang valid.";
-  } else {
+  } else if (create) {
     if (orgName.length < 3) errors.orgName = "Tulis nama organisasi (minimal 3 huruf).";
     if (orgName.length > 80) errors.orgName = "Nama organisasi maksimal 80 karakter.";
     if (!ORG_TYPES.some((t) => t.value === orgType)) {
@@ -86,12 +88,13 @@ export async function registerAction(
   const origin = host ? `${proto}://${host}` : undefined;
 
   // Metadata ini dibaca trigger database (supabase/migrations) untuk membuat
-  // organisasi berstatus pending_verification.
+  // organisasi berstatus pending_verification. Akun umum tidak membawa organisasi,
+  // jadi trigger hanya membuat profilnya.
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      data: { full_name: fullName, org_name: orgName, org_type: orgType },
+      data: create ? { full_name: fullName, org_name: orgName, org_type: orgType } : { full_name: fullName },
       emailRedirectTo: origin ? `${origin}/auth/callback` : undefined,
     },
   });
@@ -113,7 +116,7 @@ export async function registerAction(
   // Konfirmasi email aktif: belum ada sesi, minta pengguna cek email.
   if (!data.session) {
     return {
-      success: `Kami mengirim tautan konfirmasi ke ${email}. Buka email itu untuk mengaktifkan akun. Pengajuan organisasimu akan diperiksa Super Admin.`,
+      success: `Kami mengirim tautan konfirmasi ke ${email}. Buka email itu untuk mengaktifkan akun.${create ? " Pengajuan organisasimu akan diperiksa Super Admin." : ""}`,
     };
   }
 

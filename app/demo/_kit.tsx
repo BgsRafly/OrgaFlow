@@ -9,9 +9,9 @@ export const INPUT =
   "w-full rounded-md border border-line-strong bg-surface px-4 text-[15px] text-ink placeholder:text-ink-3 hover:border-ink-3";
 
 const BTN = {
-  primary: "bg-teal-strong text-white hover:bg-teal border-transparent",
-  secondary: "bg-surface text-ink border-line-strong hover:bg-muted",
-  danger: "bg-surface text-bad border-line-strong hover:bg-bad-bg",
+  primary: "cair-teal",
+  secondary: "cair-kaca",
+  danger: "cair-bad",
 };
 
 export function Btn({
@@ -25,7 +25,7 @@ export function Btn({
     <button
       type="button"
       {...props}
-      className={`press inline-flex h-10 items-center justify-center gap-2 rounded-full border px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${BTN[variant]} ${className}`}
+      className={`cair press inline-flex min-h-11 items-center justify-center gap-2 px-5 text-sm font-semibold ${BTN[variant]} ${className}`}
     />
   );
 }
@@ -51,11 +51,7 @@ export function Tabs<T extends string>({
           aria-selected={t === value}
           data-sfx="toggle"
           onClick={() => onChange(t)}
-          className={`press h-10 rounded-full border px-4 text-sm font-semibold ${
-            t === value
-              ? "border-transparent bg-inverse text-white"
-              : "border-line-strong bg-surface text-ink-2 hover:bg-muted"
-          }`}
+          className={`cair press h-11 px-5 text-sm font-semibold ${t === value ? "cair-teal" : "cair-kaca"}`}
         >
           {t}
         </button>
@@ -93,9 +89,9 @@ export function Confirm({
     <dialog
       ref={ref}
       onClose={onClose}
-      className="m-auto w-[min(28rem,calc(100%-2.5rem))] rounded-xl border border-line bg-surface p-6 text-ink backdrop:bg-black/50"
+      className="muncul panel m-auto w-[min(28rem,calc(100%-2.5rem))] p-6 text-ink backdrop:bg-[#0b2a30]/50"
     >
-      <h2 className="text-lg font-bold">{title}</h2>
+      <h2 className="text-2xl font-bold">{title}</h2>
       <div className="mt-2 leading-7 text-ink-2">{children}</div>
       <div className="mt-6 flex justify-end gap-3">
         <Btn onClick={onClose}>Batal</Btn>

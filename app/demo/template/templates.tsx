@@ -47,7 +47,7 @@ export function Templates() {
         <Card key={t.id} index={i}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold">{t.name}</h2>
+              <h2 className="text-2xl font-bold">{t.name}</h2>
               <p className="text-sm text-ink-3">Diperbarui {t.updated}</p>
             </div>
             <Badge tone="info">Versi {t.version}</Badge>
@@ -58,7 +58,7 @@ export function Templates() {
           </ul>
           <div className="mt-4 flex flex-wrap gap-3">
             <Btn variant="primary" onClick={() => download(t.file, t.body)}>Unduh</Btn>
-            {core && <label className="press inline-flex h-10 cursor-pointer items-center rounded-full border border-line-strong px-5 text-sm font-semibold hover:bg-muted">
+            {core && <label className="cair cair-kaca press inline-flex h-11 cursor-pointer items-center px-5 text-sm font-semibold">
               Unggah versi baru
               <input
                 type="file"
@@ -76,7 +76,7 @@ export function Templates() {
         </Card>
       ))}
       <Card index={2}>
-        <h2 className="text-lg font-bold">Contoh format RAB</h2>
+        <h2 className="text-2xl font-bold">Contoh format RAB</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[34rem] text-left text-sm">
             <thead className="text-ink-3">

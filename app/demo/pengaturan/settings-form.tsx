@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { DEMO_ORG } from "@/lib/demo-data";
+import { useCan } from "../role";
 import { play } from "@/lib/sfx";
 import { Card } from "../_ui";
 
@@ -10,25 +11,28 @@ const PREFS = [
   { id: "lpj", label: "Pemeriksaan LPJ", text: "Saat LPJ sampai di tahapmu." },
   { id: "pinjam", label: "Permohonan baru", text: "Saat ada pengajuan yang perlu disetujui." },
   { id: "partisipasi", label: "Belum mengisi partisipasi", text: "Saat masih ada anggota yang belum mengisi." },
-  { id: "umum", label: "Pengumuman", text: "Saat Pengurus Inti membuat pengumuman." },
+  { id: "status", label: "Status pengajuanku", text: "Saat pendaftaran atau peminjamanmu diputuskan." },
+  { id: "umum", label: "Pengumuman", text: "Saat Inti Organisasi membuat pengumuman." },
 ];
 
 export function SettingsForm() {
-  const [prefs, setPrefs] = useState<Record<string, boolean>>({ rapat: true, lpj: true, pinjam: false, partisipasi: true, umum: true });
+  const { core, name, role } = useCan();
+  const shown = PREFS.filter((p) => (core ? p.id !== "status" : ["status", "umum", ...(role === "Umum" ? [] : ["rapat"])].includes(p.id)));
+  const [prefs, setPrefs] = useState<Record<string, boolean>>({ rapat: true, lpj: true, pinjam: false, partisipasi: true, umum: true, status: true });
   const [saved, setSaved] = useState(false);
 
   return (
     <div className="space-y-6">
       <Card index={1}>
-        <h2 className="text-lg font-bold">Profil</h2>
+        <h2 className="text-2xl font-bold">Profil</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="pn" className="mb-1.5 block text-sm font-semibold">Nama lengkap</label>
-            <input id="pn" defaultValue={DEMO_ORG.user} className="h-12 w-full rounded-md border border-line-strong bg-surface px-4 hover:border-ink-3" />
+            <input id="pn" key={name} defaultValue={name} className="h-12 w-full rounded-md border border-line-strong bg-surface px-4 hover:border-ink-3" />
           </div>
           <div>
             <label htmlFor="po" className="mb-1.5 block text-sm font-semibold">Organisasi</label>
-            <input id="po" value={DEMO_ORG.name} readOnly className="h-12 w-full rounded-md border border-line bg-canvas px-4 text-ink-2" />
+            <input id="po" value={role === "Umum" ? "Belum bergabung" : DEMO_ORG.name} readOnly className="h-12 w-full rounded-md border border-line bg-canvas px-4 text-ink-2" />
           </div>
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -44,9 +48,9 @@ export function SettingsForm() {
         </div>
       </Card>
       <Card index={2}>
-        <h2 className="text-lg font-bold">Notifikasi dalam aplikasi</h2>
+        <h2 className="text-2xl font-bold">Notifikasi dalam aplikasi</h2>
         <ul className="mt-4 divide-y divide-line">
-          {PREFS.map((p) => (
+          {shown.map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0">
               <div>
                 <p className="font-semibold">{p.label}</p>
@@ -71,9 +75,9 @@ export function SettingsForm() {
         </ul>
         <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4 text-sm">
           <span className="font-semibold">Jam tenang</span>
-          <input type="time" aria-label="Mulai jam tenang" defaultValue="22:00" className="h-10 rounded-md border border-line-strong bg-surface px-3" />
+          <input type="time" aria-label="Mulai jam tenang" defaultValue="22:00" className="h-11 rounded-md border border-line-strong bg-surface px-3" />
           sampai
-          <input type="time" aria-label="Selesai jam tenang" defaultValue="06:00" className="h-10 rounded-md border border-line-strong bg-surface px-3" />
+          <input type="time" aria-label="Selesai jam tenang" defaultValue="06:00" className="h-11 rounded-md border border-line-strong bg-surface px-3" />
         </div>
         <p className="mt-2 text-sm text-ink-3">Keputusan atas pengajuanmu dan pengingat 1 jam sebelum rapat tetap dikirim.</p>
       </Card>
@@ -81,7 +85,7 @@ export function SettingsForm() {
         type="button"
         data-sfx="success"
         onClick={() => setSaved(true)}
-        className="press h-12 rounded-full bg-teal-strong px-7 text-[15px] font-semibold text-white hover:bg-teal"
+        className="cair cair-teal press h-12 px-7 text-[15px] font-semibold"
       >
         Simpan perubahan
       </button>

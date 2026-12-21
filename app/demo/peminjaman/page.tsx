@@ -1,10 +1,10 @@
-import { NewButton, PageHead } from "../_ui";
+import { RoleHead } from "../org-bits";
 import { Loans } from "./loans";
 
 export default function DemoPeminjaman() {
   return (
     <>
-      <PageHead title="Peminjaman" subtitle="Barang dan ruangan milik organisasi." action={<NewButton href="/demo/peminjaman/baru">Ajukan pinjam</NewButton>} />
+      <RoleHead title="Peminjaman" href="/demo/peminjaman/baru" label="Ajukan pinjam" />
       <Loans />
     </>
   );

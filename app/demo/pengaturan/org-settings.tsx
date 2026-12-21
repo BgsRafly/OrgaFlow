@@ -16,7 +16,7 @@ export function OrgSettings() {
   const role = useRole();
   const org = useOrg();
   const [saved, setSaved] = useState(false);
-  if (role !== "Pengurus Inti") return null;
+  if (role !== "Inti Organisasi") return null;
   // key: form diisi ulang setelah data dari browser terbaca.
   return <OrgForm key={JSON.stringify(org)} org={org} saved={saved} setSaved={setSaved} />;
 }
@@ -45,8 +45,6 @@ function OrgForm({ org, saved, setSaved }: { org: Org; saved: boolean; setSaved:
           modules,
           publicProfile: fd.has("publicProfile"),
           publicEvents: fd.has("publicEvents"),
-          headCanLoan: fd.has("headCanLoan"),
-          headCanCommittee: fd.has("headCanCommittee"),
           stageDays: Math.max(1, Number(fd.get("stageDays")) || org.stageDays),
           lpjDays: Math.max(1, Number(fd.get("lpjDays")) || org.lpjDays),
           stages: stages.map((x, i) => x.trim() || `Tahap ${i + 1}`),
@@ -54,7 +52,7 @@ function OrgForm({ org, saved, setSaved }: { org: Org; saved: boolean; setSaved:
         setSaved(true);
       }}>
       <Card>
-        <h2 className="text-lg font-bold">Organisasi</h2>
+        <h2 className="text-2xl font-bold">Organisasi</h2>
         <label className="mt-4 block text-sm font-semibold">Nama organisasi
           <input name="name" defaultValue={org.name} required className={`${INPUT} mt-1.5 h-11 font-normal`} />
         </label>
@@ -67,7 +65,7 @@ function OrgForm({ org, saved, setSaved }: { org: Org; saved: boolean; setSaved:
         {logo && <p className="mt-1 text-sm text-ink-3">Terpilih: {logo}</p>}
       </Card>
       <Card>
-        <h2 className="text-lg font-bold">Modul aktif</h2>
+        <h2 className="text-2xl font-bold">Modul aktif</h2>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
           {MODULES.map(({ name: m }) => (
             <label key={m} className="flex items-center gap-2">
@@ -78,7 +76,7 @@ function OrgForm({ org, saved, setSaved }: { org: Org; saved: boolean; setSaved:
         </div>
       </Card>
       <Card>
-        <h2 className="text-lg font-bold">Istilah</h2>
+        <h2 className="text-2xl font-bold">Istilah</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           {TERMS.map((t) => (
             <label key={t.key} className="block text-sm font-semibold">{t.label}
@@ -88,13 +86,13 @@ function OrgForm({ org, saved, setSaved }: { org: Org; saved: boolean; setSaved:
         </div>
       </Card>
       <Card>
-        <h2 className="text-lg font-bold">Tahap LPJ</h2>
+        <h2 className="text-2xl font-bold">Tahap LPJ</h2>
         <p className="text-sm text-ink-3">Berlaku untuk LPJ yang diajukan setelah disimpan.</p>
         <ol className="mt-3 space-y-2">
           {stages.map((s, i) => (
             <li key={i} className="flex flex-wrap items-center gap-2">
               <span className="w-6 font-bold">{i + 1}</span>
-              <input aria-label={`Nama tahap ${i + 1}`} value={s} onChange={(e) => changeStages((all) => all.map((x, j) => (j === i ? e.target.value : x)))} className={`${INPUT} h-10 min-w-0 flex-1`} />
+              <input aria-label={`Nama tahap ${i + 1}`} value={s} onChange={(e) => changeStages((all) => all.map((x, j) => (j === i ? e.target.value : x)))} className={`${INPUT} h-11 min-w-0 flex-1`} />
               <Btn disabled={i === 0} onClick={() => changeStages((all) => all.map((x, j) => (j === i - 1 ? all[i] : j === i ? all[i - 1] : x)))}>Naik</Btn>
               <Btn variant="danger" disabled={stages.length === 1} onClick={() => changeStages((all) => all.filter((_, j) => j !== i))}>Hapus</Btn>
             </li>
@@ -103,12 +101,10 @@ function OrgForm({ org, saved, setSaved }: { org: Org; saved: boolean; setSaved:
         <Btn className="mt-3" onClick={() => changeStages((s) => [...s, "Tahap baru"])}>Tambah tahap</Btn>
       </Card>
       <Card>
-        <h2 className="text-lg font-bold">Layanan publik dan akses</h2>
+        <h2 className="text-2xl font-bold">Halaman publik dan tenggat</h2>
         {([
           ["publicProfile", "Tampilkan profil organisasi ke publik"],
           ["publicEvents", "Tampilkan kegiatan mendatang ke publik"],
-          ["headCanLoan", "Ketua dan Wakil Unit boleh menyetujui peminjaman"],
-          ["headCanCommittee", "Ketua dan Wakil Unit boleh mengelola kepanitiaan"],
         ] as const).map(([k, t]) => (
           <label key={k} className="mt-3 flex items-center gap-2">
             <input type="checkbox" name={k} className="size-5 shrink-0 accent-teal" defaultChecked={org[k]} />

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Familjen_Grotesk, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Suspense } from "react";
 import { SfxProvider } from "./_components/sfx";
+import { LiquidLens } from "./_components/liquid-lens";
 import { ClickRipple } from "./_components/click-ripple";
 import { RippleTransition } from "./_components/ripple-transition";
 
@@ -11,10 +12,15 @@ const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
 });
 
+const familjen = Familjen_Grotesk({
+  variable: "--font-familjen",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
-  title: "OrgaFlow — Kelola organisasi dalam satu tempat",
+  title: "OrgaFlow — Semua urusan, satu arus",
   description:
-    "OrgaFlow membantu pengurus organisasi mengelola program kerja, LPJ bertahap, rapat dan pengingat, peminjaman, kepanitiaan, dan partisipasi anggota.",
+    "OrgaFlow membantu organisasi mengalirkan program kerja, rapat, kepanitiaan, peminjaman, toko, dan laporannya, sekaligus membuka kepanitiaannya untuk umum.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -23,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="id"
       data-theme="light"
       suppressHydrationWarning
-      className={`${jakarta.variable} h-full antialiased`}
+      className={`${jakarta.variable} ${familjen.variable} h-full antialiased`}
     >
       <head>
         {/* Terapkan tema tersimpan sebelum halaman digambar (tanpa kedip). */}
@@ -36,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">{children}
         <SfxProvider />
         <ClickRipple />
+        <LiquidLens />
         <Suspense>
           <RippleTransition />
         </Suspense>

@@ -15,7 +15,7 @@ export default function MasukPage() {
         <>
           Belum punya akun?{" "}
           <Link href="/daftar" className="font-semibold text-teal-strong hover:underline">
-            Daftarkan organisasi
+            Buat akun
           </Link>
         </>
       }

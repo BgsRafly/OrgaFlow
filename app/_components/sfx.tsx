@@ -84,7 +84,7 @@ export function SfxToggle({ className = "" }: { className?: string }) {
         if (on) play("toggleOff");
         setSfxEnabled(!on);
       }}
-      className={`press inline-flex size-10 items-center justify-center rounded-full border border-line-strong bg-surface text-ink-2 transition-colors hover:bg-muted hover:text-ink ${className}`}
+      className={`cair cair-kaca press inline-flex size-11 shrink-0 items-center justify-center ${className}`}
     >
       <Icon name={on ? "volume" : "volumeOff"} size={18} />
     </button>

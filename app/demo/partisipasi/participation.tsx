@@ -19,24 +19,27 @@ const FILLED: Record<string, string> = {
   "Salsabila Nur": "Hadir", "Bagas Wicaksono": "Sakit", "Putri Maharani": "Hadir",
   "Citra Lestari": "Tidak hadir",
 };
-const TABS = ["Isi kehadiran", "Rekap", "Riwayat saya"] as const;
-const PAST = [["Kerja bakti November", "Hadir"], ["Rapat pleno November", "Izin"], ["Makrab 2026", "Hadir"]];
+const TABS = ["Kegiatan", "Isi kehadiran", "Rekap", "Riwayat saya"] as const;
+const PAST = [["Kerja bakti November", "Hadir"], ["Rapat pleno November", "Izin"], ["Malam Keakraban", "Hadir"]];
 
 export function Participation() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Isi kehadiran");
   const [mine, setMine] = useState<Record<string, { status: string; note: string }>>({});
-  const { core, lead } = useCan();
+  const { core, name: me } = useCan();
   const org = useOrg();
   const [closed, setClosed] = useState<string[]>([]);
+  // Inti Organisasi membuka dan merekap; yang lain mengisi.
+  const tabs = TABS.filter((t) => (core ? t !== "Riwayat saya" && t !== "Isi kehadiran" : t !== "Rekap" && t !== "Kegiatan"));
+  const shown = tabs.includes(tab) ? tab : tabs[0];
   const events = [...org.events, ...EVENTS];
   const units = [...new Set(MEMBERS.map((m) => m.unit))];
-  const all: Record<string, string> = { ...FILLED, ...(mine.e1 ? { "Nadia Putri": mine.e1.status } : {}) };
+  const all: Record<string, string> = { ...FILLED, ...(mine.e1 ? { [me]: mine.e1.status } : {}) };
   const missing = MEMBERS.filter((m) => !all[m.name]);
 
   return (
     <>
-      <Tabs label="Partisipasi" tabs={lead ? TABS : TABS.filter((t) => t !== "Rekap")} value={tab} onChange={setTab} />
-      {tab === "Riwayat saya" ? (
+      <Tabs label="Partisipasi" tabs={tabs} value={shown} onChange={setTab} />
+      {shown === "Riwayat saya" ? (
         <Card>
           <ul className="divide-y divide-line">
             {[...events.filter((e) => mine[e.id]).map((e) => [e.name, mine[e.id].status]), ...PAST].map(([n, st]) => (
@@ -44,7 +47,7 @@ export function Participation() {
             ))}
           </ul>
         </Card>
-      ) : tab === "Isi kehadiran" ? (
+      ) : shown !== "Rekap" ? (
         <div className="space-y-4">
           {core && (
             <Card>
@@ -58,9 +61,9 @@ export function Participation() {
                 form.reset();
                 play("success");
               }}>
-                <input name="name" aria-label="Nama kegiatan" placeholder="Nama kegiatan baru" className={`${INPUT} h-10 min-w-0 flex-1`} />
-                <input name="date" type="date" aria-label="Tanggal" className={`${INPUT} h-10 !w-auto`} />
-                <select name="unit" aria-label="Unit sasaran" className={`${INPUT} h-10 !w-auto`}>
+                <input name="name" aria-label="Nama kegiatan" placeholder="Nama kegiatan baru" className={`${INPUT} h-11 min-w-0 flex-1`} />
+                <input name="date" type="date" aria-label="Tanggal" className={`${INPUT} h-11 !w-auto`} />
+                <select name="unit" aria-label="Unit sasaran" className={`${INPUT} h-11 !w-auto`}>
                   <option>Semua unit</option>
                   {units.map((u) => <option key={u}>{u}</option>)}
                 </select>
@@ -72,17 +75,17 @@ export function Participation() {
             <Card key={e.id} index={i}>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h2 className="text-lg font-bold">{e.name}</h2>
-                  <p className="text-sm text-ink-3">{e.date} · {e.due}</p>
+                  <h2 className="text-2xl font-bold">{e.name}</h2>
+                  <p className="text-sm text-ink-3">{e.date}, {e.due}</p>
                 </div>
-                <Badge tone={mine[e.id] ? "ok" : "warn"}>{mine[e.id]?.status ?? "Belum diisi"}</Badge>
+                {!core && <Badge tone={mine[e.id] ? "ok" : "warn"}>{mine[e.id]?.status ?? "Belum diisi"}</Badge>}
               </div>
               {core && (
                 <Btn className="mt-3" onClick={() => setClosed((c) => (c.includes(e.id) ? c.filter((x) => x !== e.id) : [...c, e.id]))}>
                   {closed.includes(e.id) ? "Buka lagi" : "Tutup pengisian"}
                 </Btn>
               )}
-              {closed.includes(e.id) ? <p className="mt-3 text-sm text-ink-3">Pengisian ditutup.</p> : <form
+              {closed.includes(e.id) ? <p className="mt-3 text-sm text-ink-3">Pengisian ditutup.</p> : !core && <form
                 className="mt-4"
                 onSubmit={(ev) => {
                   ev.preventDefault();
@@ -107,7 +110,7 @@ export function Participation() {
         <div className="space-y-4">
           <Btn onClick={() => download("rekap-partisipasi.csv", ["Nama,Unit,Status", ...MEMBERS.map((m) => `${m.name},${m.unit},${all[m.name] ?? "Belum mengisi"}`)].join("\n"), "text/csv")}>Ekspor CSV</Btn>
           <Card>
-            <h2 className="text-lg font-bold">{EVENTS[0].name}: per unit</h2>
+            <h2 className="text-2xl font-bold">{EVENTS[0].name}: per unit</h2>
             <ul className="mt-4 space-y-4">
               {units.map((u) => {
                 const people = MEMBERS.filter((m) => m.unit === u);
@@ -122,7 +125,7 @@ export function Participation() {
             </ul>
           </Card>
           <Card>
-            <h2 className="text-lg font-bold">Belum mengisi ({missing.length})</h2>
+            <h2 className="text-2xl font-bold">Belum mengisi ({missing.length})</h2>
             <p className="mt-2 leading-7 text-ink-2">{missing.map((m) => m.name).join(", ") || "Semua sudah mengisi."}</p>
           </Card>
         </div>

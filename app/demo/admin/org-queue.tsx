@@ -17,14 +17,14 @@ export function OrgQueue() {
             <Card index={i} className="flex flex-wrap items-center justify-between gap-4">
               <div className="min-w-0">
                 <p className="font-bold">{o.name}</p>
-                <p className="text-sm text-ink-3">{o.type} · {o.applicant} · {o.date}</p>
+                <p className="text-sm text-ink-3">{o.type}, diajukan {o.applicant}, {o.date}</p>
               </div>
               {res[o.id] ? (
                 <Badge tone={res[o.id] === "ok" ? "ok" : "bad"}>{res[o.id] === "ok" ? "Disetujui" : "Ditolak"}</Badge>
               ) : (
                 <div className="flex gap-2">
-                  <button type="button" data-sfx="success" onClick={() => setRes((r) => ({ ...r, [o.id]: "ok" }))} className="press h-10 rounded-full bg-teal-strong px-5 text-sm font-semibold text-white hover:bg-teal">Setujui</button>
-                  <button type="button" data-sfx="off" onClick={() => { play("toggleOff"); setRes((r) => ({ ...r, [o.id]: "no" })); }} className="press h-10 rounded-full border border-line-strong bg-surface px-5 text-sm font-semibold hover:bg-muted">Tolak</button>
+                  <button type="button" data-sfx="success" onClick={() => setRes((r) => ({ ...r, [o.id]: "ok" }))} className="cair cair-teal press h-11 px-5 text-sm font-semibold">Setujui</button>
+                  <button type="button" data-sfx="off" onClick={() => { play("toggleOff"); setRes((r) => ({ ...r, [o.id]: "no" })); }} className="cair cair-kaca press h-11 px-5 text-sm font-semibold">Tolak</button>
                 </div>
               )}
             </Card>

@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { MEMBERS } from "@/lib/demo-data";
+import { MEMBERS, PROKERS } from "@/lib/demo-data";
 import { Btn, Confirm, INPUT } from "../_kit";
 import { useOrg } from "../org-store";
 import { Badge, Card } from "../_ui";
 
 const ROLES = ["Ketua Umum", "Sekretaris", "Bendahara", "Ketua Unit", "Wakil Unit", "Anggota"];
+
+// Inti proker ditetapkan per proker, terpisah dari jabatan di organisasi.
+const intiOf = (name: string) => PROKERS.find((p) => p.lead === name)?.name;
 
 export function Members() {
   const [list, setList] = useState(MEMBERS.map((m) => ({ ...m, active: true })));
@@ -47,11 +50,11 @@ export function Members() {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">{m.name}</p>
-                <p className="truncate text-sm text-ink-3">{m.unit}</p>
+                <p className="truncate text-sm text-ink-3">{m.unit}{intiOf(m.name) && `, inti ${intiOf(m.name)}`}</p>
               </div>
               {!m.active && <Badge tone="neutral">Nonaktif</Badge>}
             </div>
-            <select aria-label={`Jabatan ${m.name}`} value={m.role} disabled={!m.active} onChange={(e) => patch(m.name, { role: e.target.value })} className={`${INPUT} mt-3 h-10`}>
+            <select aria-label={`Jabatan ${m.name}`} value={m.role} disabled={!m.active} onChange={(e) => patch(m.name, { role: e.target.value })} className={`${INPUT} mt-3 h-11`}>
               {ROLES.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
             </select>
             <Btn className="mt-2 w-full" variant={m.active ? "danger" : "secondary"} onClick={() => (m.active ? setOff(m.name) : patch(m.name, { active: true }))}>

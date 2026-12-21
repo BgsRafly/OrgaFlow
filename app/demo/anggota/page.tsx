@@ -5,7 +5,7 @@ import { Members } from "./members";
 export default function DemoAnggota() {
   return (
     <>
-      <PageHead title="Anggota" subtitle="Pengurus inti, ketua unit, dan anggota organisasi." />
+      <PageHead title="Anggota" subtitle="Inti organisasi, inti proker, dan anggota." />
       <InviteCode />
       <Members />
     </>

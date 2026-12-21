@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { Icon } from "@/app/_components/icon";
-import { MEETINGS } from "@/lib/demo-data";
+import { AGENDA_ITEMS, MEETINGS } from "@/lib/demo-data";
 import { MeetingActions } from "./actions";
-import { Attendance } from "./attendance";
+import { AgendaTubes, Countdown } from "./agenda";
+import { Attendance, Minutes } from "./attendance";
 import { Badge, BackLink, Card, PageHead } from "../../_ui";
 
 export function generateStaticParams() {
@@ -23,25 +23,26 @@ async function Content({ params }: { params: PageProps<"/demo/rapat/[id]">["para
   const { id } = await params;
   const m = MEETINGS.find((x) => x.id === id);
   if (!m) notFound();
+  const done = m.status === "done";
+  const left = Number(m.date.split(" ")[1]) - 18;
   return (
     <>
       <BackLink href="/demo/rapat">Semua rapat</BackLink>
-      <PageHead title={m.title} subtitle={m.proker} action={<Badge tone={m.status === "done" ? "neutral" : "info"}>{m.status === "done" ? "Selesai" : "Mendatang"}</Badge>} />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card index={1}>
-          <h2 className="text-lg font-bold">Waktu dan tempat</h2>
-          <ul className="mt-4 space-y-3 text-[15px]">
-            <li className="flex items-center gap-3"><Icon name="calendar" size={18} className="text-teal-strong" />{m.date}</li>
-            <li className="flex items-center gap-3"><Icon name="clock" size={18} className="text-teal-strong" />{m.time} WIB</li>
-            <li className="flex items-center gap-3"><Icon name="pin" size={18} className="text-teal-strong" />{m.place}</li>
-          </ul>
+      <PageHead title={m.title} subtitle={`${m.proker}. ${m.date}, ${m.time} WIB di ${m.place}.`} action={<Badge tone={done ? "neutral" : "info"}>{done ? "Selesai" : "Mendatang"}</Badge>} />
+      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
+        <Attendance done={done} />
+        <Countdown big={done ? "Selesai" : left ? `${left} hari` : "1 jam 52 menit"} small={done ? m.date : "menuju rapat"} />
+      </div>
+      <div className="mt-12 grid items-start gap-6 lg:grid-cols-2">
+        <Card>
+          <h2 className="text-2xl font-bold">Agenda</h2>
+          <p className="mb-5 mt-2 text-ink-2">{m.agenda}</p>
+          <AgendaTubes items={AGENDA_ITEMS[m.id]} done={done} />
         </Card>
-        <Card index={2}>
-          <h2 className="text-lg font-bold">Agenda</h2>
-          <p className="mt-3 leading-7 text-ink-2">{m.agenda}</p>
-        </Card>
-        <Attendance done={m.status === "done"} />
-        <MeetingActions id={m.id} title={m.title} day={m.date.split(" ")[1]} time={m.time} place={m.place} done={m.status === "done"} />
+        <div className="space-y-6">
+          <MeetingActions id={m.id} title={m.title} day={m.date.split(" ")[1]} time={m.time} place={m.place} done={done} />
+          <Minutes done={done} />
+        </div>
       </div>
     </>
   );
