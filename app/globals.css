@@ -78,6 +78,50 @@
 
 html {
   scroll-behavior: smooth;
+  /* Tanpa kilatan abu saat diketuk; umpan baliknya dari :active (.press). */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Ketukan langsung tanpa jeda 300 ms, dan label tombol tidak ikut terseleksi saat ditekan lama. */
+button,
+a,
+[role="button"],
+label[data-sfx] {
+  touch-action: manipulation;
+}
+button,
+[role="button"],
+[role="switch"],
+[role="tab"] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Tombol pilih berkas cukup besar untuk jari. */
+input[type="file"] {
+  min-height: 44px;
+}
+input[type="file"]::file-selector-button {
+  min-height: 40px;
+  margin-right: 12px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* iOS memperbesar halaman bila teks input di bawah 16px. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }
 
 body {
@@ -90,8 +134,10 @@ body {
 [data-theme="dark"] .text-teal-strong {
   color: var(--mint);
 }
-[data-theme="dark"] .hover\:bg-ink:hover {
-  background-color: #43556f;
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="dark"] .hover\:bg-ink:hover {
+    background-color: #43556f;
+  }
 }
 
 :focus-visible {
@@ -486,4 +532,135 @@ body {
 .ganti-tema *::before,
 .ganti-tema *::after {
   transition: none !important;
+}
+
+/* Gelombang di bejana keadaan kosong. */
+.ombak {
+  transform-box: fill-box;
+  animation: ombak 5s linear infinite;
+}
+.ombak-lambat {
+  animation-duration: 8s;
+  animation-direction: reverse;
+}
+@keyframes ombak {
+  to {
+    translate: -50% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ombak {
+    animation: none;
+  }
+}
+
+/* Cetak: hanya isi dokumen, tanpa sidebar, kepala, dok, dan tombol. */
+@media print {
+  aside,
+  header.kepala,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  main.isi {
+    padding: 0 !important;
+  }
+  .lembar {
+    box-shadow: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+  }
+  .lembar table {
+    break-inside: auto;
+  }
+  .lembar tr {
+    break-inside: avoid;
+  }
+}
+@page {
+  margin: 18mm 16mm;
+}
+
+/* Isi tab "Administrasinya ikut mengalir" berganti dengan pudar singkat. */
+.ringan-isi {
+  animation: ringan-isi 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@keyframes ringan-isi {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ringan-isi {
+    animation-name: ringan-pudar;
+  }
+  @keyframes ringan-pudar {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+/* Riak dari lonceng pengingat (ilustrasi landing). */
+.riak {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: riak 2.4s cubic-bezier(0.23, 1, 0.32, 1) infinite;
+}
+@keyframes riak {
+  from {
+    scale: 1;
+    opacity: 0.9;
+  }
+  to {
+    scale: 2.6;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .riak {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* Ilustrasi panel akun: air terjun mengalir, bintang dan lampu berkelip, kabut di kaki air terjun. */
+.terjun {
+  animation: terjun 1.3s linear infinite;
+}
+@keyframes terjun {
+  to {
+    stroke-dashoffset: -70;
+  }
+}
+.kerlip {
+  animation: kerlip 3.2s ease-in-out infinite;
+}
+@keyframes kerlip {
+  50% {
+    opacity: 0.35;
+  }
+}
+.kabut {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kabut 2.6s ease-in-out infinite;
+}
+@keyframes kabut {
+  50% {
+    scale: 1.18 1.3;
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .terjun,
+  .kerlip,
+  .kabut {
+    animation: none;
+  }
 }

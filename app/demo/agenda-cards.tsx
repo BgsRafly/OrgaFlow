@@ -46,7 +46,7 @@ export function AgendaCard() {
                   {done.includes(`c${a.id}`) ? "Tersalin" : "Salin tautan"}
                 </Btn>
               )}
-              {a.kind === "Rapat" && <Link href={`/demo/rapat/${a.id}`} className="press text-sm font-semibold text-teal-strong">Rundown</Link>}
+              {a.kind === "Rapat" && <Link href={`/demo/rapat/${a.id}`} className="press -my-3 inline-flex h-11 items-center text-sm font-semibold text-teal-strong">Rundown</Link>}
               {lead && (
                 <Btn disabled={done.includes(a.id)} onClick={() => { setDone((d) => [...d, a.id]); play("success"); }}>
                   {done.includes(a.id) ? "Sudah diingatkan" : "Ingatkan"}

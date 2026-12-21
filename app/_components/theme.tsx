@@ -23,6 +23,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   function flip() {
     const next = isDark() ? "light" : "dark";
     document.documentElement.dataset.theme = next;
+    // Bilah status ponsel ikut berganti warna.
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#0f1621" : "#f5f7f8");
     try {
       window.localStorage.setItem("orgaflow-theme", next);
     } catch {

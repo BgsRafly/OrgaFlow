@@ -43,7 +43,7 @@ export function SettingsForm() {
             <input className="mt-1.5 h-12 w-full rounded-md border border-line-strong bg-surface px-4 font-normal" />
           </label>
           <label className="block text-sm font-semibold">Foto profil
-            <input type="file" accept="image/*" className="mt-1.5 block w-full min-w-0 text-sm font-normal" />
+            <input type="file" accept="image/*" className="mt-1.5 block w-full min-w-0 py-2 text-sm font-normal" />
           </label>
         </div>
       </Card>
@@ -66,7 +66,7 @@ export function SettingsForm() {
                   play(prefs[p.id] ? "toggleOff" : "toggleOn");
                   setPrefs((s) => ({ ...s, [p.id]: !s[p.id] }));
                 }}
-                className={`press relative h-7 w-12 shrink-0 rounded-full transition-colors ${prefs[p.id] ? "bg-teal" : "bg-line-strong"}`}
+                className={`press relative h-7 w-12 shrink-0 rounded-full after:absolute after:-inset-x-1 after:-inset-y-2 transition-colors ${prefs[p.id] ? "bg-teal" : "bg-line-strong"}`}
               >
                 <span className={`absolute top-1 size-5 rounded-full bg-white transition-transform duration-200 ${prefs[p.id] ? "translate-x-6" : "translate-x-1"}`} />
               </button>

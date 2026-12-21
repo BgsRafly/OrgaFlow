@@ -22,7 +22,7 @@ export function Nav() {
     return () => window.removeEventListener("scroll", on);
   }, []);
   return (
-    <header className="fixed inset-x-0 top-0 z-40 px-3 pt-3 md:px-6">
+    <header className="fixed inset-x-0 top-0 z-40 px-3 pt-[max(12px,env(safe-area-inset-top))] md:px-6">
       <div
         data-lens
         className={`mx-auto flex h-16 max-w-[1376px] items-center justify-between gap-3 rounded-full pl-6 pr-2 ${afloat ? "glass glass-milk" : ""}`}

@@ -77,7 +77,7 @@ export function BackLink({ href, children }: { href: string; children: ReactNode
   return (
     <Link
       href={href}
-      className="nudge press mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-2 hover:text-ink"
+      className="nudge press mb-3 inline-flex h-11 items-center gap-1.5 text-sm font-semibold text-ink-2 hover:text-ink"
     >
       <Icon name="arrowLeft" size={16} />
       {children}

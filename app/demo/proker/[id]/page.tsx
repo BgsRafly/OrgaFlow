@@ -60,7 +60,7 @@ async function Content({ params }: { params: PageProps<"/demo/proker/[id]">["par
                 ))}
               </ul>
             )}
-            <Link href="/demo/kepanitiaan" className="nudge press mt-4 inline-flex items-center gap-1 text-sm font-semibold text-teal-strong">
+            <Link href="/demo/kepanitiaan" className="nudge press mt-2 inline-flex h-11 items-center gap-1 text-sm font-semibold text-teal-strong">
               Lihat kepanitiaan <Icon name="arrowRight" size={16} className="nudge-icon" />
             </Link>
           </Card>

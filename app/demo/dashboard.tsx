@@ -97,7 +97,7 @@ function OrgDashboard() {
               {PROKERS.slice(0, 3).map((p) => (
                 <li key={p.id}>
                   <div className="mb-2 flex items-center justify-between gap-3">
-                    <Link href={`/demo/proker/${p.id}`} className="min-w-0 truncate font-semibold hover:text-teal-strong">
+                    <Link href={`/demo/proker/${p.id}`} className="-my-3 min-w-0 truncate py-3 font-semibold hover:text-teal-strong">
                       {p.name}
                     </Link>
                     <span className="shrink-0 text-sm font-semibold text-ink-2">{p.progress}%</span>

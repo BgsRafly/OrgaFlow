@@ -16,7 +16,7 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5 py-10">
+    <main className="mx-auto flex min-h-svh w-full max-w-md flex-col justify-center px-5 py-10">
       <Logo />
       <h1 className="mt-10 text-4xl font-bold">Terjadi kesalahan</h1>
       <p className="mt-3 leading-7 text-ink-2">
