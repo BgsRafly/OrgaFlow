@@ -3,17 +3,19 @@
 import { useState } from "react";
 import { play } from "@/lib/sfx";
 import { Btn, INPUT } from "../_kit";
+import { prokersOf, useRole } from "../role";
 import { Badge, Card } from "../_ui";
 
 type Committee = { name: string; until: string; quota: string; positions: string; status: string };
 
 export function CreateCommittee() {
-  const [list, setList] = useState<Committee[]>([{ name: "Panitia Dies Natalis 2026", until: "2026-12-22", quota: "16", positions: "Acara, Humas, Konsumsi, Dokumentasi", status: "Dibuka" }]);
+  const prokers = prokersOf(useRole()).filter((p) => p.progress < 100);
+  const [list, setList] = useState<Committee[]>([{ name: "Panitia Temu Anggota", until: "2026-12-22", quota: "17", positions: "Acara, Humas, Perlengkapan, Dokumentasi", status: "Dibuka" }]);
   const [err, setErr] = useState("");
   return (
     <div className="space-y-4">
       <Card>
-        <h2 className="text-lg font-bold">Buat kepanitiaan</h2>
+        <h2 className="text-2xl font-bold">Buat kepanitiaan</h2>
         <form noValidate className="mt-3 space-y-3" onSubmit={(e) => {
           e.preventDefault();
           const form = e.currentTarget;
@@ -28,6 +30,15 @@ export function CreateCommittee() {
           play("success");
         }}>
           <input name="name" aria-label="Nama kepanitiaan" placeholder="Nama kepanitiaan" className={`${INPUT} h-11`} />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <select name="proker" aria-label="Proker" className={`${INPUT} h-11`}>
+              {prokers.map((p) => <option key={p.id}>{p.name}</option>)}
+            </select>
+            <select name="open" aria-label="Dibuka untuk" className={`${INPUT} h-11`}>
+              <option>Anggota dan umum</option>
+              <option>Anggota saja</option>
+            </select>
+          </div>
           <textarea name="desc" aria-label="Deskripsi" placeholder="Deskripsi" rows={2} className={`${INPUT} py-3`} />
           <div className="grid gap-3 sm:grid-cols-2">
             <input name="until" type="date" aria-label="Pendaftaran ditutup" className={`${INPUT} h-11`} />
@@ -43,7 +54,7 @@ export function CreateCommittee() {
         <Card key={list.length - i} className="flex flex-wrap items-center justify-between gap-3 !p-4">
           <div className="min-w-0 flex-1 basis-52">
             <p className="font-semibold">{c.name}</p>
-            <p className="text-sm text-ink-3">Tutup {c.until} · Kuota {c.quota} · {c.positions}</p>
+            <p className="text-sm text-ink-3">Tutup {c.until}, kuota {c.quota}. {c.positions}</p>
           </div>
           <Badge tone={c.status === "Dibuka" ? "ok" : "neutral"}>{c.status}</Badge>
           <Btn onClick={() => setList((l) => l.map((x, j) => (j === i ? { ...x, status: x.status === "Dibuka" ? "Ditutup" : "Dibuka" } : x)))}>

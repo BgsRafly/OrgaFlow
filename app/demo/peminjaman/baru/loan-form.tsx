@@ -2,25 +2,39 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ITEMS } from "@/lib/demo-data";
 import { play } from "@/lib/sfx";
 import { Btn, INPUT } from "../../_kit";
+import { loans, newId } from "../../store";
 import { Card } from "../../_ui";
+import { useLoanRules } from "../purpose";
 
 // Jadwal yang sudah disetujui (contoh), untuk deteksi bentrok.
-const BOOKED = [{ item: "Aula fakultas", date: "2026-12-22", from: "08:00", to: "16:00" }, { item: "Ruang HIMA", date: "2026-12-19", from: "18:00", to: "21:00" }];
+const BOOKED = [{ item: "Aula serbaguna", date: "2026-12-22", from: "08:00", to: "16:00" }, { item: "Ruang rapat", date: "2026-12-18", from: "18:00", to: "21:00" }];
 
 export function LoanForm() {
-  const [name, setName] = useState(ITEMS[0].name);
+  const { items, label, purposes, umum, name: me } = useLoanRules();
+  const [picked, setName] = useState("");
   const [err, setErr] = useState("");
   const [sent, setSent] = useState<string[]>([]);
-  const item = ITEMS.find((i) => i.name === name)!;
+  const item = items.find((i) => i.name === picked) ?? items[0];
+  const name = item.name;
   const room = item.kind === "Ruangan";
   const field = (n: string, l: string, type: string, extra: object = {}) => (
     <label className="block text-sm font-semibold">{l}
       <input name={n} type={type} className={`${INPUT} mt-1.5 h-11 font-normal`} {...extra} />
     </label>
   );
+  if (!purposes.length) {
+    return (
+      <Card>
+        <h2 className="text-2xl font-bold">Daftar kepanitiaan dulu</h2>
+        <p className="mt-2 max-w-[60ch] text-ink-2">Barang dipinjamkan untuk kegiatan kepanitiaan. Kamu bisa meminjam setelah diterima jadi panitia.</p>
+        <Link href="/demo/kepanitiaan" className="mt-3 inline-flex h-11 items-center font-semibold text-teal-strong">
+          Lihat kepanitiaan
+        </Link>
+      </Card>
+    );
+  }
   return (
     <Card>
       <form noValidate className="space-y-4" onSubmit={(e) => {
@@ -37,11 +51,19 @@ export function LoanForm() {
         setErr(problem);
         if (problem) return play("error");
         setSent((s) => [...s, key]);
+        const day = (d: string) => new Date(`${d}T00:00`).toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+        const when = room ? `${day(v.date)}, ${v.from} – ${v.to}` : v.back === v.date ? day(v.date) : `${day(v.date)} – ${day(v.back)}`;
+        loans.set((s) => [{ id: newId(), item: !room && Number(v.qty) > 1 ? `${v.qty} ${name}` : name, by: me, date: `${when} untuk ${v.for}`, status: { label: "Menunggu", tone: "warn" } }, ...s]);
         play("success");
       }}>
-        <label className="block text-sm font-semibold">Barang atau ruangan
+        <label className="block text-sm font-semibold">{umum ? "Barang" : "Barang atau ruangan"}
           <select value={name} onChange={(e) => { setName(e.target.value); setErr(""); }} className={`${INPUT} mt-1.5 h-11 font-normal`}>
-            {ITEMS.map((i) => <option key={i.id}>{i.name}</option>)}
+            {items.map((i) => <option key={i.id}>{i.name}</option>)}
+          </select>
+        </label>
+        <label className="block text-sm font-semibold">{label}
+          <select name="for" className={`${INPUT} mt-1.5 h-11 font-normal`}>
+            {purposes.map((p) => <option key={p}>{p}</option>)}
           </select>
         </label>
         <div className="grid gap-4 sm:grid-cols-2">

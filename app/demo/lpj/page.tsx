@@ -1,14 +1,10 @@
-import { NewButton, PageHead } from "../_ui";
+import { RoleHead } from "../org-bits";
 import { LpjList } from "./lpj-list";
 
 export default function DemoLpj() {
   return (
     <>
-      <PageHead
-        title="LPJ bertahap"
-        subtitle="Setiap LPJ diperiksa berurutan, tahap demi tahap."
-        action={<NewButton href="/demo/lpj/baru">Ajukan LPJ</NewButton>}
-      />
+      <RoleHead title="LPJ" href="/demo/lpj/baru" label="Ajukan LPJ" />
       <LpjList />
     </>
   );

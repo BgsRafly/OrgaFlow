@@ -18,7 +18,7 @@ export default function ErrorPage({
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-5 py-10">
       <Logo />
-      <h1 className="mt-10 text-4xl font-extrabold tracking-tight">Terjadi kesalahan</h1>
+      <h1 className="mt-10 text-4xl font-bold">Terjadi kesalahan</h1>
       <p className="mt-3 leading-7 text-ink-2">
         Halaman ini gagal dimuat. Coba muat ulang; kalau masih sama, kembali ke beranda.
       </p>
@@ -26,13 +26,13 @@ export default function ErrorPage({
         <button
           type="button"
           onClick={() => retry()}
-          className="press inline-flex h-12 items-center rounded-full bg-inverse px-6 text-[15px] font-semibold text-white hover:bg-ink"
+          className="cair cair-teal press inline-flex h-12 items-center px-6 text-[15px] font-semibold"
         >
           Coba lagi
         </button>
         <Link
           href="/"
-          className="press inline-flex h-12 items-center rounded-full border border-line-strong bg-surface px-6 text-[15px] font-semibold hover:bg-muted"
+          className="cair cair-kaca press inline-flex h-12 items-center px-6 text-[15px] font-semibold"
         >
           Ke beranda
         </Link>

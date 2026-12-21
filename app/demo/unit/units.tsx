@@ -9,7 +9,7 @@ import { Card } from "../_ui";
 
 type Unit = { name: string; head: string; deputy: string };
 
-const START: Unit[] = ["Acara", "Hubungan Eksternal", "Keilmuan", "Sosial"].map((name) => ({
+const START: Unit[] = ["Acara", "Kemitraan", "Pelatihan", "Sosial"].map((name) => ({
   name,
   head: MEMBERS.find((m) => m.unit === name && m.role === "Ketua Unit")?.name ?? "",
   deputy: "",
@@ -55,7 +55,7 @@ export function Units() {
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         {units.map((u, i) => (
           <Card key={u.name} index={i}>
-            <h2 className="text-lg font-bold">{u.name}</h2>
+            <h2 className="text-2xl font-bold">{u.name}</h2>
             {(["head", "deputy"] as const).map((k) => (
               <label key={k} className="mt-3 block text-sm font-semibold">
                 {k === "head" ? org.head : `Wakil ${org.unit}`}

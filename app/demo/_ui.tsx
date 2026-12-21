@@ -15,8 +15,8 @@ export function PageHead({
   return (
     <div className="rise mb-8 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-3xl font-extrabold tracking-tight">{title}</h1>
-        <p className="mt-1.5 text-ink-2">{subtitle}</p>
+        <h1 className="text-4xl font-bold leading-none md:text-5xl">{title}</h1>
+        <p className="mt-3 text-ink-2">{subtitle}</p>
       </div>
       {action}
     </div>
@@ -40,10 +40,10 @@ export function Progress({ value }: { value: number }) {
       aria-valuenow={value}
       aria-valuemin={0}
       aria-valuemax={100}
-      className="h-2 w-full overflow-hidden rounded-full bg-muted"
+      className="bejana h-4 w-full overflow-hidden rounded-full"
     >
       <div
-        className="h-full rounded-full bg-teal"
+        className="bejana-isi h-full rounded-full"
         style={{ width: `${value}%` }}
       />
     </div>
@@ -64,7 +64,7 @@ export function Card({
   return (
     <div
       style={{ "--i": index } as CSSProperties}
-      className={`rise rounded-xl border border-line bg-surface p-5 md:p-6 ${
+      className={`panel rise p-5 md:p-6 ${
         lift ? "lift" : ""
       } ${className}`}
     >
@@ -90,7 +90,7 @@ export function NewButton({ href, children }: { href: string; children: ReactNod
     <Link
       href={href}
       data-sfx="open"
-      className="press inline-flex h-11 items-center gap-2 rounded-full bg-teal-strong px-5 text-[15px] font-semibold text-white hover:bg-teal"
+      className="cair cair-teal press inline-flex h-11 items-center gap-2 px-5 text-[15px] font-semibold"
     >
       <Icon name="plus" size={18} />
       {children}

@@ -5,9 +5,11 @@ import { useState } from "react";
 import { MEETINGS, MEMBERS } from "@/lib/demo-data";
 import { play } from "@/lib/sfx";
 import { Btn, INPUT } from "../../_kit";
+import { prokersOf, useCan } from "../../role";
 import { Card } from "../../_ui";
 
 export function MeetingForm() {
+  const { core, role } = useCan();
   const [err, setErr] = useState("");
   const [clash, setClash] = useState("");
   const [done, setDone] = useState(false);
@@ -51,13 +53,13 @@ export function MeetingForm() {
       }}>
         <div className="grid gap-4 sm:grid-cols-2">
           {select("kind", "Jenis agenda", ["Rapat", "Acara rangkaian proker"])}
-          {select("proker", "Proker atau unit", ["Tingkat organisasi", "Dies Natalis 2026", "Seminar Karier", "Bakti Sosial Desa Binaan", ...units])}
+          {select("proker", core ? "Proker atau unit" : "Proker", [...(core ? ["Tingkat organisasi"] : []), ...prokersOf(role).map((p) => p.name), ...(core ? units : [])])}
           {input("title", "Judul")}
           {input("date", "Tanggal", "date")}
           {input("from", "Jam mulai", "time")}
           {input("to", "Jam selesai", "time")}
           {input("place", "Tempat atau tautan daring")}
-          {select("who", "Peserta", ["Semua anggota", ...units.map((u) => `Unit ${u}`), "Panitia proker", "Pilih per orang"])}
+          {select("who", "Peserta", [...(core ? ["Semua anggota", ...units.map((u) => `Unit ${u}`)] : []), "Panitia proker", "Pilih per orang"])}
           {select("scribe", "Notulis", MEMBERS.map((m) => m.name))}
         </div>
         <label className="block text-sm font-semibold">Pokok bahasan (satu per baris)

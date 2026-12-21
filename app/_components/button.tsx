@@ -3,11 +3,9 @@ import type { ReactNode } from "react";
 type Variant = "primary" | "secondary" | "accent";
 
 const STYLES: Record<Variant, string> = {
-  primary: "bg-inverse text-white hover:bg-ink border border-transparent",
-  secondary:
-    "bg-surface text-ink border border-line-strong hover:bg-muted",
-  accent:
-    "bg-teal-strong text-white hover:bg-teal border border-transparent",
+  primary: "cair-teal",
+  accent: "cair-teal",
+  secondary: "cair-kaca",
 };
 
 export function LinkButton({
@@ -27,7 +25,7 @@ export function LinkButton({
     <a
       href={href}
       data-sfx={sfx}
-      className={`inline-flex h-12 items-center justify-center rounded-full px-6 text-[15px] font-semibold press ${STYLES[variant]} ${className}`}
+      className={`cair press inline-flex h-12 items-center justify-center px-[18px] text-[15px] md:px-6 font-semibold ${STYLES[variant]} ${className}`}
     >
       {children}
     </a>

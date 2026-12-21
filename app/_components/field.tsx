@@ -148,7 +148,7 @@ export function SubmitButton({
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex h-12 w-full items-center justify-center rounded-full bg-teal-strong px-6 text-[15px] font-semibold text-white press hover:bg-teal disabled:cursor-not-allowed disabled:opacity-60"
+      className="cair cair-teal inline-flex h-12 w-full items-center justify-center px-6 text-[15px] font-semibold press disabled:cursor-not-allowed disabled:opacity-60"
     >
       {pending ? pendingLabel : children}
     </button>

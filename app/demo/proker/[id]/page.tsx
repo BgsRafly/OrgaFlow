@@ -2,8 +2,9 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/app/_components/icon";
-import { MEETINGS, MILESTONES, PROKERS } from "@/lib/demo-data";
+import { DIVISIONS, MEETINGS, MILESTONES, PROKERS } from "@/lib/demo-data";
 import { Badge, BackLink, Card, PageHead } from "../../_ui";
+import { DivisionFlow } from "./divisions";
 import { Manage } from "./manage";
 import { Tracking } from "./progress";
 
@@ -30,7 +31,8 @@ async function Content({ params }: { params: PageProps<"/demo/proker/[id]">["par
   return (
     <>
       <BackLink href="/demo/proker">Semua proker</BackLink>
-      <PageHead title={p.name} subtitle={`${p.unit} · PJ ${p.lead} · Hari H ${p.period}`} action={<Badge tone={p.status.tone}>{p.status.label}</Badge>} />
+      <PageHead title={p.name} subtitle={`${p.unit}, dipegang ${p.lead}. Hari H ${p.period}.`} action={<Badge tone={p.status.tone}>{p.status.label}</Badge>} />
+      <DivisionFlow list={DIVISIONS[p.id]} period={p.period} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="space-y-6">
           <Tracking initial={steps} next={p.next} date={p.period} />
@@ -38,12 +40,12 @@ async function Content({ params }: { params: PageProps<"/demo/proker/[id]">["par
         <div className="space-y-6">
           <Manage name={p.name} lead={p.lead} budget={p.budget} />
           <Card index={3}>
-            <h2 className="text-lg font-bold">Anggaran</h2>
-            <p className="mt-3 text-2xl font-extrabold tracking-tight">{p.used}</p>
+            <h2 className="text-2xl font-bold">Anggaran</h2>
+            <p className="mt-3 text-2xl font-bold">{p.used}</p>
             <p className="text-sm text-ink-3">terpakai dari {p.budget}</p>
           </Card>
           <Card index={4}>
-            <h2 className="text-lg font-bold">Rapat terkait</h2>
+            <h2 className="text-2xl font-bold">Rapat terkait</h2>
             {related.length === 0 ? (
               <p className="mt-3 text-ink-2">Belum ada rapat.</p>
             ) : (

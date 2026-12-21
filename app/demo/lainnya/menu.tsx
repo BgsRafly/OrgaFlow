@@ -7,19 +7,19 @@ import { canOpen, RoleSwitch, useRole } from "../role";
 import { Card } from "../_ui";
 
 const MENUS: { href: string; label: string; text: string; icon: IconName }[] = [
-  { href: "/demo/anggota", label: "Anggota", text: "Pengurus, ketua unit, dan anggota", icon: "users" },
-  { href: "/demo/peminjaman", label: "Peminjaman", text: "Barang dan ruangan", icon: "package" },
+  { href: "/demo/anggota", label: "Anggota", text: "Inti organisasi, inti proker, dan anggota", icon: "users" },
+  { href: "/demo/peminjaman", label: "Peminjaman", text: "Pinjam milik organisasi", icon: "package" },
   { href: "/demo/kepanitiaan", label: "Kepanitiaan", text: "Susunan panitia per proker", icon: "flag" },
   { href: "/demo/partisipasi", label: "Partisipasi", text: "Kehadiran dan rekap", icon: "check" },
   { href: "/demo/template", label: "Template dokumen", text: "LPJ dan RAB", icon: "copy" },
   { href: "/demo/unit", label: "Unit dan divisi", text: "Ketua dan wakil unit", icon: "layers" },
-  { href: "/demo/belanja", label: "Belanja", text: "Merchandise organisasi", icon: "bag" },
+  { href: "/demo/toko", label: "Toko", text: "Merchandise dari tiap proker", icon: "bag" },
   { href: "/demo/audit", label: "Riwayat aktivitas", text: "Audit log", icon: "history" },
   { href: "/demo/saya", label: "Kegiatanku", text: "Tugas dan rapat sebagai anggota", icon: "user" },
   { href: "/demo/notifikasi", label: "Notifikasi", text: "Pemberitahuan dalam aplikasi", icon: "bell" },
   { href: "/demo/admin", label: "Verifikasi organisasi", text: "Tampilan Super Admin", icon: "shield" },
   { href: "/demo/pengaturan", label: "Pengaturan", text: "Profil dan preferensi", icon: "settings" },
-  { href: "/o/hima-ti", label: "Halaman publik", text: "Profil organisasi untuk umum", icon: "pin" },
+  { href: "/o/ruang-bersama", label: "Halaman publik", text: "Profil organisasi untuk umum", icon: "pin" },
 ];
 
 
@@ -34,7 +34,7 @@ export function Menu() {
       <div className="mb-4 sm:hidden">
         <RoleSwitch />
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {menus.map((m, i) => (
           <Link key={m.href} href={m.href} className="block">
             <Card index={i} lift className="nudge flex items-center gap-4 !p-4">

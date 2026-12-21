@@ -5,7 +5,7 @@ export default function PeminjamanBaru() {
   return (
     <>
       <BackLink href="/demo/peminjaman">Peminjaman</BackLink>
-      <PageHead title="Ajukan peminjaman" subtitle="Pengajuan diperiksa pengurus yang memegang inventaris." />
+      <PageHead title="Ajukan peminjaman" subtitle="Pengajuan diperiksa Inti Organisasi." />
       <LoanForm />
     </>
   );

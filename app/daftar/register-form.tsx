@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useActionState, useState } from "react";
 import { registerAction } from "@/app/_actions/auth";
 import { ORG_TYPES, type FormState } from "@/lib/auth-shared";
@@ -12,10 +13,18 @@ import {
 
 const INITIAL: FormState = {};
 
+const SEBAGAI = {
+  umum: { label: "Umum", text: "Daftar kepanitiaan, pinjam barang untuk kegiatannya, dan belanja merchandise.", submit: "Buat akun" },
+  anggota: { label: "Anggota organisasi", text: "Gabung ke organisasimu dengan kode undangan.", submit: "Daftar dan gabung" },
+  organisasi: { label: "Pengurus organisasi", text: "Daftarkan organisasi baru.", submit: "Daftarkan organisasi" },
+} as const;
+type Sebagai = keyof typeof SEBAGAI;
+
 export function RegisterForm() {
   const [state, action, pending] = useActionState(registerAction, INITIAL);
 
-  const [join, setJoin] = useState(false);
+  const asked = useSearchParams().get("sebagai") ?? "";
+  const [mode, setMode] = useState<Sebagai>(asked in SEBAGAI ? (asked as Sebagai) : "umum");
 
   if (state.success) {
     return <FormAlert tone="success">{state.success}</FormAlert>;
@@ -25,6 +34,26 @@ export function RegisterForm() {
     <form action={action} noValidate className="space-y-5">
       {state.error && <FormAlert tone="error">{state.error}</FormAlert>}
 
+      <fieldset className="space-y-2">
+        <legend className="mb-4 text-base font-bold">Daftar sebagai</legend>
+        {(Object.keys(SEBAGAI) as Sebagai[]).map((k) => (
+          <label
+            key={k}
+            data-sfx="toggle"
+            className="panel flex cursor-pointer items-center gap-4 px-5 py-3.5 has-checked:outline-2 has-checked:outline-teal has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-teal"
+          >
+            <input type="radio" name="mode" value={k} checked={mode === k} onChange={() => setMode(k)} className="peer sr-only" />
+            <span aria-hidden="true" className="tetes-kosong size-6 shrink-0 peer-checked:hidden" />
+            <span aria-hidden="true" className="tetes hidden size-6 shrink-0 peer-checked:block" />
+            <span>
+              <span className="block font-bold">{SEBAGAI[k].label}</span>
+              <span className="block text-sm leading-6 text-ink-2">{SEBAGAI[k].text}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+
+      <div className="border-t border-line" aria-hidden="true" />
       <fieldset className="space-y-5">
         <legend className="mb-4 text-base font-bold">Akunmu</legend>
         <Field
@@ -39,7 +68,7 @@ export function RegisterForm() {
           name="email"
           type="email"
           autoComplete="email"
-          placeholder="nama@organisasi.id"
+          placeholder="nama@email.com"
           defaultValue={state.values?.email}
           error={state.errors?.email}
         />
@@ -53,29 +82,16 @@ export function RegisterForm() {
         />
       </fieldset>
 
+      {mode !== "umum" && (
+        <>
       <div className="border-t border-line" aria-hidden="true" />
       <fieldset className="space-y-5">
         <legend className="mb-4 text-base font-bold">Organisasi</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {[false, true].map((v) => (
-            <button
-              key={String(v)}
-              type="button"
-              aria-pressed={join === v}
-              data-sfx="toggle"
-              onClick={() => setJoin(v)}
-              className={`press h-11 rounded-full border text-sm font-semibold ${join === v ? "border-transparent bg-inverse text-white" : "border-line-strong bg-surface hover:bg-muted"}`}
-            >
-              {v ? "Gabung dengan kode" : "Buat baru"}
-            </button>
-          ))}
-        </div>
-        <input type="hidden" name="mode" value={join ? "join" : "create"} />
-        {join ? (
+        {mode === "anggota" ? (
           <Field
             label="Kode undangan"
             name="inviteCode"
-            placeholder="Contoh: HIMA-7K2Q"
+            placeholder="Contoh: RUANG-7K2Q"
             hint="Minta kode ini ke pengurus organisasimu."
             defaultValue={state.values?.inviteCode}
             error={state.errors?.inviteCode}
@@ -85,7 +101,7 @@ export function RegisterForm() {
         <Field
           label="Nama organisasi"
           name="orgName"
-          placeholder="Contoh: HIMA Teknik Informatika"
+          placeholder="Contoh: Komunitas Ruang Bersama"
           defaultValue={state.values?.orgName}
           error={state.errors?.orgName}
         />
@@ -103,9 +119,11 @@ export function RegisterForm() {
           </>
         )}
       </fieldset>
+        </>
+      )}
 
       <SubmitButton pending={pending} pendingLabel="Mendaftarkan…">
-        {join ? "Daftar dan gabung" : "Daftarkan organisasi"}
+        {SEBAGAI[mode].submit}
       </SubmitButton>
     </form>
   );

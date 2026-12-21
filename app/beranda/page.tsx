@@ -35,20 +35,20 @@ const JABATAN: Record<string, string> = {
   ketua_umum: "Ketua Umum",
   sekretaris: "Sekretaris",
   bendahara: "Bendahara",
-  lainnya: "Pengurus Inti",
+  lainnya: "Inti Organisasi",
 };
 
 export default function BerandaPage() {
   return (
     <>
-      <header className="border-b border-line">
+      <header>
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-5 md:px-8">
           <Logo />
           <ThemeToggle className="ml-auto mr-3" />
           <form action={logoutAction}>
             <button
               type="submit"
-              className="h-10 rounded-full border border-line-strong bg-surface px-5 text-[15px] font-semibold transition-colors hover:bg-muted"
+              className="cair cair-kaca h-11 px-5 text-[15px] font-semibold"
             >
               Keluar
             </button>
@@ -70,13 +70,13 @@ async function Account() {
 
   return (
     <>
-      <h1 className="text-3xl font-extrabold tracking-tight">Halo, {name}</h1>
+      <h1 className="text-5xl font-bold">Halo, {name}</h1>
       <p className="mt-2 text-ink-2">{user.email}</p>
 
-      <h2 className="mt-10 text-lg font-bold">Organisasimu</h2>
+      <h2 className="mt-12 text-2xl font-bold">Organisasimu</h2>
       {user.memberships.length === 0 ? (
-        <p className="mt-3 rounded-lg border border-line bg-surface p-6 text-ink-2">
-          Kamu belum tergabung di organisasi mana pun.
+        <p className="panel mt-3 p-6 text-ink-2">
+          Akunmu terdaftar sebagai pengguna umum. Kamu belum tergabung di organisasi mana pun.
         </p>
       ) : (
         <ul className="mt-3 space-y-3">
@@ -85,7 +85,7 @@ async function Account() {
             return (
               <li
                 key={`${m.org?.name ?? "org"}-${i}`}
-                className="rounded-lg border border-line bg-surface p-6"
+                className="panel p-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>

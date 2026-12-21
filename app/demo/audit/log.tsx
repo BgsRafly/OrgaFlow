@@ -6,11 +6,11 @@ import { Card } from "../_ui";
 
 const KINDS = ["Semua", "LPJ", "Anggota", "Data", "Login"] as const;
 const LOG = [
-  { kind: "LPJ", who: "Kirana Ayu", what: "Membuka LPJ Pelatihan Web Dasar untuk diperiksa", change: "Tahap 2 ke tahap 3", when: "18 Des, 09.12" },
-  { kind: "Anggota", who: "Nadia Putri", what: "Mengubah jabatan Fikri Alamsyah", change: "Anggota ke Ketua Unit", when: "17 Des, 20.03" },
+  { kind: "LPJ", who: "Nadia Putri", what: "Membuka LPJ Bakti Sosial untuk diperiksa", change: "Tahap 2 ke tahap 3", when: "18 Des, 09.12" },
+  { kind: "Anggota", who: "Nadia Putri", what: "Mengubah jabatan Sekar Ningrum", change: "Anggota ke Ketua Unit", when: "17 Des, 20.03" },
   { kind: "Data", who: "Dimas Pratama", what: "Memperbarui template LPJ", change: "Versi 2 ke versi 3", when: "2 Des, 14.40" },
   { kind: "Login", who: "Nadia Putri", what: "Masuk ke aplikasi", change: "", when: "18 Des, 08.55" },
-  { kind: "LPJ", who: "Raka Mahendra", what: "Mengunggah LPJ Kunjungan Industri", change: "Diajukan", when: "15 Des, 11.20" },
+  { kind: "LPJ", who: "Galih Saputra", what: "Mengunggah LPJ Kunjungan Komunitas", change: "Diajukan", when: "15 Des, 11.20" },
 ];
 
 export function AuditLog() {
@@ -25,7 +25,7 @@ export function AuditLog() {
             <li key={l.when + l.what} className="flex flex-wrap justify-between gap-2 py-4 first:pt-0 last:pb-0">
               <div className="min-w-0">
                 <p className="font-semibold">{l.what}</p>
-                <p className="text-sm text-ink-3">{l.who}{l.change && ` · ${l.change}`}</p>
+                <p className="text-sm text-ink-3">{l.who}{l.change && `: ${l.change}`}</p>
               </div>
               <time className="text-sm text-ink-3">{l.when}</time>
             </li>

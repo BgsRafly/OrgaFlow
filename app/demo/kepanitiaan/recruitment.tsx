@@ -1,94 +1,101 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { play } from "@/lib/sfx";
-import { Btn, INPUT, Tabs } from "../_kit";
-import { useOrg } from "../org-store";
+import { COMMITTEES } from "@/lib/demo-data";
+import { INPUT, Tabs } from "../_kit";
 import { useCan } from "../role";
+import { applicants, newId } from "../store";
 import { Badge, Card } from "../_ui";
 import { CreateCommittee } from "./create";
+import { Openings } from "./openings";
 
-const OPEN = { name: "Panitia Dies Natalis 2026", until: "22 Des", positions: ["Acara", "Humas dan sponsor", "Konsumsi", "Dokumentasi"], quota: 16 };
 const STATUS = ["Masuk", "Ditinjau", "Diterima", "Ditolak", "Cadangan"];
-const TABS = ["Susunan panitia", "Daftar panitia", "Pendaftar", "Kelola"] as const;
-type Applicant = { name: string; position: string; motive: string; status: string };
+const PROKER = "Temu Anggota";
+const tone = (status: string) => (status === "Diterima" ? "ok" : status === "Ditolak" ? "bad" : "info");
 
-export function Recruitment({ children }: { children: React.ReactNode }) {
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Susunan panitia");
-  const [list, setList] = useState<Applicant[]>([
-    { name: "Putri Maharani", position: "Acara", motive: "Ingin belajar menyusun rundown.", status: "Masuk" },
-    { name: "Yoga Prasetyo", position: "Humas dan sponsor", motive: "Sudah punya kontak sponsor.", status: "Ditinjau" },
-  ]);
-  const { core, lead, role } = useCan();
-  const org = useOrg();
-  const manage = core || (role === "Ketua Unit" && org.headCanCommittee);
+type Tab = "Gabung panitia" | "Pendaftaranku" | "Pendaftar" | "Susunan panitia" | "Kelola";
+const TABS: Record<string, readonly Tab[]> = {
+  "Inti Organisasi": ["Susunan panitia", "Pendaftar", "Kelola"],
+  "Inti Proker": ["Pendaftar", "Susunan panitia", "Kelola"],
+  Anggota: ["Gabung panitia", "Pendaftaranku", "Susunan panitia"],
+  Umum: ["Gabung panitia", "Pendaftaranku"],
+};
+
+export function Recruitment() {
+  const { role, core, manages, name } = useCan();
+  const all = applicants.use();
+  const [picked, setTab] = useState<Tab>("Gabung panitia");
   const [filter, setFilter] = useState("Semua status");
-  const [err, setErr] = useState("");
-  const [sent, setSent] = useState<string[]>([]);
+  const tabs = TABS[role] ?? TABS.Umum;
+  const tab = tabs.includes(picked) ? picked : tabs[0];
+  const mine = all.filter((a) => a.name === name);
+  const incoming = all.filter((a) => manages(a.proker) && (filter === "Semua status" || a.status === filter));
 
   return (
     <>
-      <Tabs label="Kepanitiaan" tabs={TABS.filter((t) => (t === "Kelola" ? manage : t === "Pendaftar" ? lead : true))} value={tab} onChange={setTab} />
-      {tab === "Susunan panitia" && children}
-      {tab === "Kelola" && manage && <CreateCommittee />}
-      {tab === "Daftar panitia" && (
-        <Card>
-          <h2 className="text-lg font-bold">{OPEN.name}</h2>
-          <p className="text-sm text-ink-3">Dibuka sampai {OPEN.until} · Kuota {OPEN.quota} orang</p>
-          <form
-            noValidate
-            className="mt-4 space-y-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const form = e.currentTarget;
-              const fd = new FormData(form);
-              const position = String(fd.get("position"));
-              const motive = String(fd.get("motive")).trim();
-              const problem = !motive ? "Isi motivasimu." : sent.includes(position) ? "Kamu sudah mendaftar di posisi itu." : "";
-              setErr(problem);
-              if (problem) return play("error");
-              setSent((s) => [...s, position]);
-              setList((s) => [{ name: "Nadia Putri", position, motive, status: "Masuk" }, ...s]);
-              form.reset();
-              play("success");
-            }}
-          >
-            <label className="block text-sm font-semibold">Posisi
-              <select name="position" className={`${INPUT} mt-1.5 h-11 font-normal`}>
-                {OPEN.positions.map((p) => <option key={p}>{p}</option>)}
-              </select>
-            </label>
-            <label className="block text-sm font-semibold">Motivasi
-              <textarea name="motive" rows={3} className={`${INPUT} mt-1.5 py-3 font-normal`} />
-            </label>
-            {err && <p role="alert" className="text-sm text-bad">{err}</p>}
-            <Btn type="submit" variant="primary" data-sfx="off">Kirim pendaftaran</Btn>
-          </form>
-          {sent.length > 0 && <p role="status" className="mt-3 text-sm text-ok">Terkirim untuk posisi {sent.join(", ")}. Status: masuk, menunggu ditinjau.</p>}
-        </Card>
+      <Tabs label="Kepanitiaan" tabs={tabs} value={tab} onChange={setTab} />
+      {tab === "Susunan panitia" && <Structure only={core || role === "Anggota" ? undefined : PROKER} />}
+      {tab === "Kelola" && <CreateCommittee />}
+      {tab === "Gabung panitia" && (
+        <Openings
+          sent={mine.filter((a) => a.proker === PROKER).map((a) => a.position)}
+          onSend={(position, motive) => applicants.set((x) => [{ id: newId(), name, from: role === "Umum" ? "Umum" : "Anggota", proker: PROKER, position, motive, status: "Masuk" }, ...x])}
+        />
       )}
-      {tab === "Pendaftar" && lead && (
+      {tab === "Pendaftaranku" && (
+        <ul className="space-y-3">
+          {mine.length === 0 && <li className="text-ink-2">Kamu belum mendaftar kepanitiaan.</li>}
+          {mine.map((a) => (
+            <li key={a.id}>
+              <Card className="flex flex-wrap items-center justify-between gap-3 !p-5">
+                <div className="min-w-0 flex-1 basis-52">
+                  <p className="text-lg font-semibold">Panitia {a.proker}</p>
+                  <p className="text-sm text-ink-2">Seksi {a.position}</p>
+                </div>
+                <Badge tone={tone(a.status)}>{a.status === "Masuk" ? "Menunggu ditinjau" : a.status}</Badge>
+                {a.status === "Diterima" && (
+                  <Link href="/demo/peminjaman" className="cair cair-teal press inline-flex h-11 items-center px-5 text-sm font-semibold">
+                    Pinjam barang
+                  </Link>
+                )}
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
+      {tab === "Pendaftar" && (
         <ul className="space-y-3">
           <li>
-            <select aria-label="Filter status" value={filter} onChange={(e) => setFilter(e.target.value)} className={`${INPUT} h-10 !w-auto`}>
-              {["Semua status", ...STATUS].map((s) => <option key={s}>{s}</option>)}
+            <select aria-label="Filter status" value={filter} onChange={(e) => setFilter(e.target.value)} className={`${INPUT} h-11 !w-auto`}>
+              {["Semua status", ...STATUS].map((s) => (
+                <option key={s}>{s}</option>
+              ))}
             </select>
           </li>
-          {list.map((a, i) => (
-            <li key={a.name + a.position} hidden={filter !== "Semua status" && a.status !== filter}>
-              <Card className="flex flex-wrap items-center justify-between gap-3 !p-4">
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{a.name}</p>
-                  <p className="text-sm text-ink-3">{a.position} · {a.motive}</p>
+          {incoming.length === 0 && <li className="text-ink-2">Tidak ada pendaftar dengan status ini.</li>}
+          {incoming.map((a) => (
+            <li key={a.id}>
+              <Card className="flex flex-wrap items-center justify-between gap-3 !p-5">
+                <div className="min-w-0 flex-1 basis-52">
+                  <p className="text-lg font-semibold">{a.name}</p>
+                  <p className="text-sm text-ink-2">
+                    {a.from}, mendaftar {a.position} di {a.proker}. {a.motive}
+                  </p>
                 </div>
-                <Badge tone={a.status === "Diterima" ? "ok" : a.status === "Ditolak" ? "bad" : "info"}>{a.status}</Badge>
+                <Badge tone={tone(a.status)}>{a.status}</Badge>
                 <select
                   aria-label={`Status ${a.name}`}
                   value={a.status}
-                  onChange={(e) => setList((s) => s.map((x, j) => (j === i ? { ...x, status: e.target.value } : x)))}
-                  className={`${INPUT} h-10 !w-auto`}
+                  onChange={(e) => {
+                    const status = e.target.value;
+                    applicants.set((s) => s.map((x) => (x.id === a.id ? { ...x, status } : x)));
+                  }}
+                  className={`${INPUT} h-11 !w-auto`}
                 >
-                  {STATUS.map((s) => <option key={s}>{s}</option>)}
+                  {STATUS.map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
                 </select>
               </Card>
             </li>
@@ -96,5 +103,27 @@ export function Recruitment({ children }: { children: React.ReactNode }) {
         </ul>
       )}
     </>
+  );
+}
+
+function Structure({ only }: { only?: string }) {
+  return (
+    <div className="space-y-6">
+      {COMMITTEES.filter((c) => !only || c.proker === only).map((c, i) => (
+        <Card key={c.proker} index={i}>
+          <h2 className="text-2xl font-bold">{c.proker}</h2>
+          <p className="text-sm text-ink-3">Inti proker: {c.chair}</p>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {c.sections.map((s) => (
+              <div key={s.name} className="lift rounded-lg border border-line bg-canvas p-4">
+                <p className="font-semibold">{s.name}</p>
+                <p className="mt-1 text-sm text-ink-2">Koordinator {s.lead}</p>
+                <p className="text-sm text-ink-3">{s.members} anggota</p>
+              </div>
+            ))}
+          </div>
+        </Card>
+      ))}
+    </div>
   );
 }

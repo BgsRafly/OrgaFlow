@@ -6,7 +6,7 @@ import { Card } from "../_ui";
 
 export function InviteCode() {
   const [copied, setCopied] = useState(false);
-  const code = "HIMATI-7K2Q9";
+  const code = "RUANG-7K2Q9";
   async function copy() {
     try {
       await navigator.clipboard.writeText(code);
@@ -24,7 +24,7 @@ export function InviteCode() {
       </div>
       <div className="flex items-center gap-3">
         <code className="rounded-md border border-line-strong bg-canvas px-4 py-2.5 text-[15px] font-bold tracking-wider">{code}</code>
-        <button type="button" data-sfx="success" onClick={copy} className="press inline-flex h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-5 text-sm font-semibold hover:bg-muted">
+        <button type="button" data-sfx="success" onClick={copy} className="cair cair-kaca press inline-flex h-11 items-center gap-2 px-5 text-sm font-semibold">
           <Icon name={copied ? "check" : "copy"} size={16} />
           {copied ? "Tersalin" : "Salin"}
         </button>

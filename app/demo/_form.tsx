@@ -71,7 +71,7 @@ export function DemoForm({
         <p className="mx-auto mt-2 max-w-md leading-7 text-ink-2">{successText}</p>
         <Link
           href={backHref}
-          className="press mt-6 inline-flex h-11 items-center rounded-full bg-inverse px-6 text-[15px] font-semibold text-white hover:bg-ink"
+          className="cair cair-teal press mt-6 inline-flex h-11 items-center px-6 text-[15px] font-semibold"
         >
           {backLabel}
         </Link>
@@ -141,13 +141,13 @@ export function DemoForm({
           <button
             type="submit"
             data-sfx="off"
-            className="press inline-flex h-12 items-center rounded-full bg-teal-strong px-7 text-[15px] font-semibold text-white hover:bg-teal"
+            className="cair cair-teal press inline-flex h-12 items-center px-7 text-[15px] font-semibold"
           >
             {submitLabel}
           </button>
           <Link
             href={backHref}
-            className="press inline-flex h-12 items-center rounded-full border border-line-strong bg-surface px-6 text-[15px] font-semibold hover:bg-muted"
+            className="cair cair-kaca press inline-flex h-12 items-center px-6 text-[15px] font-semibold"
           >
             Batal
           </Link>
