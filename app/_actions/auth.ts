@@ -76,11 +76,15 @@ export async function registerAction(
     }
   }
   if (Object.keys(errors).length > 0) return { errors, values };
-  // Skema database belum punya keanggotaan lewat kode: jangan buat akun yatim.
-  if (join) return { error: "Bergabung lewat kode undangan belum tersambung ke server.", values };
-
   const supabase = await createClient();
   if (!supabase) return { error: NOT_CONFIGURED, values };
+
+  // Cek kode lebih dulu agar tidak membuat akun yang tidak masuk ke organisasi mana pun.
+  if (join) {
+    const { data: orgName, error: codeError } = await supabase.rpc("check_invite", { p_code: inviteCode });
+    if (codeError) return { error: "Kode undangan belum bisa diperiksa. Jalankan migrasi 0005 di Supabase.", values };
+    if (!orgName) return { errors: { inviteCode: "Kode ini tidak dikenal atau organisasinya belum aktif." }, values };
+  }
 
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host");
@@ -89,12 +93,16 @@ export async function registerAction(
 
   // Metadata ini dibaca trigger database (supabase/migrations) untuk membuat
   // organisasi berstatus pending_verification. Akun umum tidak membawa organisasi,
-  // jadi trigger hanya membuat profilnya.
+  // jadi trigger hanya membuat profilnya. Kode undangan membuat akun langsung jadi anggota (0005).
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      data: create ? { full_name: fullName, org_name: orgName, org_type: orgType } : { full_name: fullName },
+      data: create
+        ? { full_name: fullName, org_name: orgName, org_type: orgType }
+        : join
+          ? { full_name: fullName, invite_code: inviteCode }
+          : { full_name: fullName },
       emailRedirectTo: origin ? `${origin}/auth/callback` : undefined,
     },
   });
