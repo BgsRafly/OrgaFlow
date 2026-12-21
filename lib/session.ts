@@ -12,6 +12,10 @@ export type CurrentUser = {
   id: string;
   email: string;
   fullName: string;
+  /** Nama organisasi yang diisi saat mendaftar, bila ada. */
+  orgAsked: string;
+  /** Galat saat membaca keanggotaan; jangan disamakan dengan "tidak punya organisasi". */
+  readError: string | null;
   memberships: Membership[];
 };
 
@@ -26,10 +30,11 @@ export async function getCurrentUser(): Promise<CurrentUser> {
   if (error || !data.user) redirect("/masuk");
   const user = data.user;
 
-  const { data: rows } = await supabase
+  const { data: rows, error: readError } = await supabase
     .from("organization_members")
     .select("role, jabatan, organizations(name, status)")
     .eq("user_id", user.id);
+  if (readError) console.error("Gagal membaca keanggotaan:", readError.message);
 
   const memberships: Membership[] = (rows ?? []).map((r) => {
     const org = Array.isArray(r.organizations) ? r.organizations[0] : r.organizations;
@@ -44,6 +49,8 @@ export async function getCurrentUser(): Promise<CurrentUser> {
     id: user.id,
     email: user.email ?? "",
     fullName: String(user.user_metadata?.full_name ?? ""),
+    orgAsked: String(user.user_metadata?.org_name ?? ""),
+    readError: readError ? readError.message : null,
     memberships,
   };
 }

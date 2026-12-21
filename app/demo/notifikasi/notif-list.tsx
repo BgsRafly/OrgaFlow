@@ -46,9 +46,9 @@ export function NotifList() {
                       <div className="min-w-0 flex-1 basis-52">
                         <p className={isRead ? "font-medium" : "font-bold"}>{n.title}</p>
                         <p className="mt-0.5 text-sm text-ink-2">{n.body}</p>
-                        <div className="mt-2 flex flex-wrap gap-4 text-sm font-semibold">
-                          <Link href={n.href} className="text-teal-strong" onClick={() => setRead((r) => new Set(r).add(n.id))}>{n.action}</Link>
-                          <button type="button" className="text-ink-3" onClick={() => setRead((r) => { const x = new Set(r); if (!x.delete(n.id)) x.add(n.id); return x; })}>
+                        <div className="mt-1 flex flex-wrap gap-x-5 text-sm font-semibold">
+                          <Link href={n.href} className="inline-flex h-11 min-w-11 items-center text-teal-strong" onClick={() => setRead((r) => new Set(r).add(n.id))}>{n.action}</Link>
+                          <button type="button" className="inline-flex h-11 items-center text-ink-3" onClick={() => setRead((r) => { const x = new Set(r); if (!x.delete(n.id)) x.add(n.id); return x; })}>
                             {isRead ? "Tandai belum dibaca" : "Tandai dibaca"}
                           </button>
                         </div>

@@ -78,6 +78,50 @@
 
 html {
   scroll-behavior: smooth;
+  /* Tanpa kilatan abu saat diketuk; umpan baliknya dari :active (.press). */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Ketukan langsung tanpa jeda 300 ms, dan label tombol tidak ikut terseleksi saat ditekan lama. */
+button,
+a,
+[role="button"],
+label[data-sfx] {
+  touch-action: manipulation;
+}
+button,
+[role="button"],
+[role="switch"],
+[role="tab"] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Tombol pilih berkas cukup besar untuk jari. */
+input[type="file"] {
+  min-height: 44px;
+}
+input[type="file"]::file-selector-button {
+  min-height: 40px;
+  margin-right: 12px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--muted);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* iOS memperbesar halaman bila teks input di bawah 16px. */
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }
 
 body {
@@ -90,8 +134,10 @@ body {
 [data-theme="dark"] .text-teal-strong {
   color: var(--mint);
 }
-[data-theme="dark"] .hover\:bg-ink:hover {
-  background-color: #43556f;
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="dark"] .hover\:bg-ink:hover {
+    background-color: #43556f;
+  }
 }
 
 :focus-visible {

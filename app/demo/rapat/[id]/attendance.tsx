@@ -35,7 +35,7 @@ export function Attendance({ done }: { done: boolean }) {
           const look =
             state === "Hadir" ? "tetes tetes-isi text-white" : state === "Tidak bisa" ? "rounded-full bg-muted text-ink-3 line-through" : sent ? "tetes-kosong border-teal! bg-mint-soft! text-teal-strong" : "tetes-kosong text-ink-2";
           return lead && state === "Belum menjawab" && p.name !== ME && !sent ? (
-            <button key={p.name} type="button" data-sfx="success" title={`Ingatkan ${p.name}`} aria-label={`Ingatkan ${p.name}`} onClick={() => setNudged((n) => [...n, p.name])} style={style} className={`${cls} ${look} press hover:border-teal`}>
+            <button key={p.name} type="button" data-sfx="success" title={`Ingatkan ${p.name}`} aria-label={`Ingatkan ${p.name}`} onClick={() => setNudged((n) => [...n, p.name])} style={style} className={`${cls} ${look} press after:absolute after:-inset-1.5 hover:border-teal`}>
               {initials(p.name)}
             </button>
           ) : (

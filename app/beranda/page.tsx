@@ -74,7 +74,20 @@ async function Account() {
       <p className="mt-2 text-ink-2">{user.email}</p>
 
       <h2 className="mt-12 text-2xl font-bold">Organisasimu</h2>
-      {user.memberships.length === 0 ? (
+      {user.readError ? (
+        <div className="panel mt-3 p-6 text-ink-2">
+          <p className="font-semibold text-bad">Data organisasimu belum bisa dibaca dari database.</p>
+          <p className="mt-2 leading-7">
+            Pengelola situs perlu menjalankan migrasi <code>supabase/migrations/0002_izin_baca.sql</code> di Supabase.
+          </p>
+          <p className="mt-2 text-sm text-ink-3">Pesan dari database: {user.readError}</p>
+        </div>
+      ) : user.memberships.length === 0 && user.orgAsked ? (
+        <p className="panel mt-3 p-6 leading-7 text-ink-2">
+          Kamu mendaftarkan {user.orgAsked}, tapi organisasinya tidak tercatat di database. Pastikan migrasi 0001 sudah
+          dijalankan di Supabase sebelum akun ini dibuat, lalu daftarkan ulang.
+        </p>
+      ) : user.memberships.length === 0 ? (
         <p className="panel mt-3 p-6 text-ink-2">
           Akunmu terdaftar sebagai pengguna umum. Kamu belum tergabung di organisasi mana pun.
         </p>

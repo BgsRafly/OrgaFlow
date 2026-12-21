@@ -60,7 +60,7 @@ function OrgForm({ org, saved, setSaved }: { org: Org; saved: boolean; setSaved:
           <textarea rows={3} className={`${INPUT} mt-1.5 py-3 font-normal`} />
         </label>
         <label className="mt-4 block text-sm font-semibold">Logo (PNG atau JPG)
-          <input type="file" accept="image/png,image/jpeg" onChange={(e) => setLogo(e.target.files?.[0]?.name ?? "")} className="mt-1.5 block w-full min-w-0 text-sm font-normal" />
+          <input type="file" accept="image/png,image/jpeg" onChange={(e) => setLogo(e.target.files?.[0]?.name ?? "")} className="mt-1.5 block w-full min-w-0 py-2 text-sm font-normal" />
         </label>
         {logo && <p className="mt-1 text-sm text-ink-3">Terpilih: {logo}</p>}
       </Card>

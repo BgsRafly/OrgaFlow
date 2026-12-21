@@ -266,7 +266,7 @@ export function ArusMap() {
         />
         <div className="relative h-6 text-sm text-ink-2">
           {MONTHS.map((m, i) => (
-            <button key={m.name} type="button" onClick={() => setFocus(m.at + 15)} style={{ left: `${((m.at + 15) / END) * 100}%` }} className={`absolute -translate-x-1/2 hover:text-ink ${i % 2 ? "max-sm:hidden" : ""} ${MONTHS.findLast((x) => x.at <= focus) === m ? "font-bold text-ink" : ""}`}>
+            <button key={m.name} type="button" onClick={() => setFocus(m.at + 15)} style={{ left: `${((m.at + 15) / END) * 100}%` }} className={`absolute -translate-x-1/2 py-3 -my-3 hover:text-ink ${i % 2 ? "max-sm:hidden" : ""} ${MONTHS.findLast((x) => x.at <= focus) === m ? "font-bold text-ink" : ""}`}>
               {m.name}
             </button>
           ))}

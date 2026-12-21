@@ -94,7 +94,7 @@ export function Fitur() {
                   aria-pressed={on}
                   aria-controls="coba-fitur"
                   onClick={() => choose(i)}
-                  className="group flex flex-col items-center gap-2 text-left lg:-ml-9 lg:flex-row lg:gap-6"
+                  className="group flex min-w-11 flex-col items-center gap-2 text-left lg:-ml-9 lg:flex-row lg:gap-6"
                 >
                   <span className={`flex size-12 shrink-0 items-center justify-center transition-[scale] duration-500 ease-[var(--ease-out)] lg:size-[68px] ${on ? "tetes scale-115" : "tetes tetes-gelap scale-90 group-hover:scale-100"}`}>
                     <Icon name={f.icon} size={23} className="text-white" />
