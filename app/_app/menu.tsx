@@ -7,13 +7,10 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/app/_components/icon";
-import { Water } from "@/app/_components/water";
-import { AIR, type Scene } from "@/lib/water";
 
 export type MenuItem = { href: string; label: string; short?: string; icon: IconName; exact?: boolean; also?: string[] };
 export type Menu = { main: MenuItem[]; more?: MenuItem; create: MenuItem[]; dock: MenuItem[] };
 
-const ISI: Scene = { kind: "vessel", radius: 26, inset: 0, a: AIR.teal, b: AIR.dalam };
 
 const isOn = (path: string | null, i: MenuItem) =>
   path !== null &&
@@ -56,11 +53,10 @@ function Side({ menu, path }: NavProps & { path: string | null }) {
           key={it.href}
           href={it.href}
           aria-current={on === i ? "page" : undefined}
-          className={`press relative flex h-[52px] items-center gap-3 overflow-hidden rounded-full px-5 text-base font-semibold transition-colors ${
-            on === i ? "text-white" : "text-ink-2 hover:bg-mint/25 hover:text-ink"
+          className={`press relative flex h-11 items-center gap-3 overflow-hidden rounded-full px-4 text-[15px] font-semibold transition-colors ${
+            on === i ? "bg-teal text-white" : "text-ink-2 hover:bg-mint/25 hover:text-ink"
           }`}
         >
-          {on === i && <Water scene={ISI} shadow={0} fps={30} />}
           <Icon name={it.icon} size={21} className="relative" />
           <span className="relative">{it.label}</span>
         </Link>
@@ -96,7 +92,7 @@ export function CreateMenu({ items, drop = false }: { items: MenuItem[]; drop?: 
       {open && (
         <ul
           id={drop ? "buat-hp" : "buat-menu"}
-          className={`muncul glass glass-navy absolute bottom-full z-10 mb-3 w-52 rounded-[28px] p-2 ${drop ? "left-1/2 mb-8 origin-bottom -translate-x-1/2" : "left-0 origin-bottom-left"}`}
+          className={`muncul glass glass-navy absolute bottom-full z-10 mb-3 w-52 rounded-[28px] p-2 ${drop ? "left-1/2 mb-2 origin-bottom -translate-x-1/2" : "left-0 origin-bottom-left"}`}
         >
           {items.map((n) => (
             <li key={n.href}>
@@ -117,11 +113,11 @@ export function CreateMenu({ items, drop = false }: { items: MenuItem[]; drop?: 
         onClick={() => setOpen((o) => !o)}
         className={
           drop
-            ? "press tetes absolute -top-7 flex size-16 items-center justify-center text-[#202b37] [--tetes:#8bd3cd]"
+            ? "press my-2 flex size-11 items-center justify-center rounded-full bg-teal text-white shadow-[0_6px_14px_-6px_rgb(15_139_141/0.8)]"
             : "cair cair-mint press flex h-12 w-full items-center justify-center gap-2 text-[15px] font-semibold"
         }
       >
-        <Icon name="plus" size={drop ? 26 : 18} className={`transition-transform duration-300 ease-[var(--ease-out)] ${open ? "rotate-45" : ""}`} />
+        <Icon name="plus" size={drop ? 22 : 18} className={`transition-transform duration-300 ease-[var(--ease-out)] ${open ? "rotate-45" : ""}`} />
         {!drop && "Buat baru"}
       </button>
     </div>
@@ -137,28 +133,18 @@ function Dock({ menu, path }: NavProps & { path: string | null }) {
   const moreAt = slots.findIndex((i) => i?.href === menu.more?.href);
   const on = hit >= 0 ? hit : path !== null && moreAt >= 0 && !menu.main.some((i) => isOn(path, i)) ? moreAt : -1;
   return (
-    <nav aria-label="Menu utama" className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 lg:hidden">
-      {on >= 0 && (
-        <span
-          aria-hidden="true"
-          className="absolute bottom-[calc(100%-4px)] left-3.5 transition-transform duration-500 ease-[var(--ease-out)] motion-reduce:transition-none"
-          style={{ width: `calc((100% - 28px) / ${slots.length})`, transform: `translateX(${on * 100}%)` }}
-        >
-          <svg viewBox="0 0 80 16" preserveAspectRatio="none" className="mx-auto block h-[18px] w-14 text-[#202b37]">
-            <path d="M0 16C18 16 22 0 40 0S62 16 80 16Z" fill="currentColor" />
-          </svg>
-        </span>
-      )}
-      <div className="grid auto-cols-fr grid-flow-col rounded-[30px] bg-[#202b37] px-3.5 shadow-[inset_0_1.5px_2px_rgb(255_255_255/0.25),0_12px_30px_-8px_rgb(10_51_61/0.6)]">
+    <nav aria-label="Menu utama" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden">
+      <div className="grid auto-cols-fr grid-flow-col px-1">
         {slots.map((it, i) =>
           it ? (
             <Link
               key={it.href}
               href={it.href}
               aria-current={i === on ? "page" : undefined}
-              className={`press flex h-[68px] flex-col items-center justify-center gap-1 text-xs font-semibold ${i === on ? "text-mint" : "text-white/75"}`}
+              className={`press relative flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${i === on ? "text-teal-strong" : "text-ink-3"}`}
             >
-              <Icon name={it.icon} size={22} className={`transition-transform duration-500 ease-[var(--ease-out)] ${i === on ? "-translate-y-1.5 scale-110" : ""}`} />
+              {i === on && <span aria-hidden="true" className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-teal" />}
+              <Icon name={it.icon} size={21} />
               {it.href === menu.more?.href ? "Lainnya" : it.short ?? it.label}
             </Link>
           ) : (

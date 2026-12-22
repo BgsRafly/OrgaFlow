@@ -40,12 +40,12 @@ async function Content({ params }: { params: PageProps<"/demo/proker/[id]">["par
         <div className="space-y-6">
           <Manage name={p.name} lead={p.lead} budget={p.budget} />
           <Card index={3}>
-            <h2 className="text-2xl font-bold">Anggaran</h2>
+            <h2 className="text-lg font-bold">Anggaran</h2>
             <p className="mt-3 text-2xl font-bold">{p.used}</p>
             <p className="text-sm text-ink-3">terpakai dari {p.budget}</p>
           </Card>
           <Card index={4}>
-            <h2 className="text-2xl font-bold">Rapat terkait</h2>
+            <h2 className="text-lg font-bold">Rapat terkait</h2>
             {related.length === 0 ? (
               <p className="mt-3 text-ink-2">Belum ada rapat.</p>
             ) : (

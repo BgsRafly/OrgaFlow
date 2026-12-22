@@ -55,7 +55,7 @@ export function Units() {
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         {units.map((u, i) => (
           <Card key={u.name} index={i}>
-            <h2 className="text-2xl font-bold">{u.name}</h2>
+            <h2 className="text-lg font-bold">{u.name}</h2>
             {(["head", "deputy"] as const).map((k) => (
               <label key={k} className="mt-3 block text-sm font-semibold">
                 {k === "head" ? org.head : `Wakil ${org.unit}`}

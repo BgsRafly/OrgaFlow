@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { LinkButton } from "../_components/button";
 import { Water } from "../_components/water";
 import { AIR, live, type Scene } from "@/lib/water";
+import { PEMBUKA_LEPAS, sedangPembuka } from "./pembuka";
 import { gsap, scroll, ScrollTrigger } from "./scroll";
 
 // Tebal dan letak tiap sungai mengikuti barisnya di halaman (lihat `place`).
@@ -59,7 +60,10 @@ export function Hero() {
     });
     const undo = scroll(el, (calm) => {
       if (calm) return;
-      gsap.from("[data-isi]", { x: -40, duration: 0.9, ease: "power3.out", stagger: 0.12 });
+      // Saat pembuka tampil, isi baris baru masuk setelah sungainya sampai di tempat.
+      const isi = gsap.from("[data-isi]", { x: -40, duration: 0.9, ease: "power3.out", stagger: 0.12, paused: sedangPembuka() });
+      const masuk = () => void isi.play();
+      window.addEventListener(PEMBUKA_LEPAS, masuk, { once: true });
       gsap.to("[data-judul]", { yPercent: 60, ease: "none", scrollTrigger: { trigger: el, start: "top top", end: "bottom top", scrub: 0.5 } });
       gsap.to({}, {
         ease: "none",
@@ -74,7 +78,10 @@ export function Hero() {
       ScrollTrigger.create({ trigger: el, start: "top top", end: "bottom top", onUpdate: (s) => speed(1 + Math.min(Math.abs(s.getVelocity()) / 420, 5)) });
       const idle = () => speed(1);
       ScrollTrigger.addEventListener("scrollEnd", idle);
-      return () => ScrollTrigger.removeEventListener("scrollEnd", idle);
+      return () => {
+        window.removeEventListener(PEMBUKA_LEPAS, masuk);
+        ScrollTrigger.removeEventListener("scrollEnd", idle);
+      };
     });
     return () => {
       cancelAnimationFrame(wait);
@@ -103,6 +110,7 @@ export function Hero() {
             return (
               <div
                 key={a.name}
+                data-sungai
                 onPointerEnter={(e) => e.pointerType === "mouse" && setPick(i)}
                 onClick={() => setPick(i)}
                 className={`relative min-h-0 overflow-hidden ${on ? "" : "cursor-pointer"} ${a.tone}`}

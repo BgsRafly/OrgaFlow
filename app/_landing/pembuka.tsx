@@ -1,0 +1,162 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { gsap } from "gsap";
+
+/** Dikirim saat pembuka mulai menyerahkan layar ke hero. */
+export const PEMBUKA_LEPAS = "orgaflow:pembuka-lepas";
+/** Dipasang di <html> oleh skrip di layout, sebelum halaman digambar. */
+export const sedangPembuka = () => "pembuka" in document.documentElement.dataset;
+
+// Urutan dan warnanya sama dengan tiga sungai di hero.
+const WARNA = ["#24384a", "#0f8b8d", "#7fd0c9"];
+const ASAL = [0.2, 0.52, 0.82];
+const BAGI = [0.7, 0.17, 0.13];
+
+const halus = (t: number) => {
+  const x = Math.min(Math.max(t, 0), 1);
+  return x * x * (3 - 2 * x);
+};
+const campur = (a: number, b: number, t: number) => a + (b - a) * t;
+
+// Pembuka: tiga aliran terpisah menyatu jadi satu arus bernama OrgaFlow, lalu
+// terurai menjadi tiga sungai di hero dan namanya pindah ke tempat logo.
+export function Pembuka() {
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = root.current;
+    const canvas = el?.querySelector("canvas");
+    const nama = el?.querySelector("span");
+    const g = canvas?.getContext("2d");
+    if (!sedangPembuka()) return;
+    const tutup = () => {
+      delete document.documentElement.dataset.pembuka;
+      window.dispatchEvent(new Event(PEMBUKA_LEPAS));
+    };
+    if (!el || !canvas || !nama || !g) return tutup();
+    // Pengaman CSS hanya untuk halaman yang skripnya gagal dimuat.
+    el.style.animation = "none";
+
+    // maju: ujung aliran 0..1. satu: pasang yang menyatukan aliran. urai: menuju hero.
+    const v = { maju: 0, satu: 0, urai: 0 };
+    let w = 0;
+    let h = 0;
+    let kiri = 0;
+    let lebar = 0;
+    let tinggi = 0;
+    let tujuan: { y: number; t: number }[] = [];
+
+    const ukur = () => {
+      w = el.clientWidth;
+      h = el.clientHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      lebar = nama.offsetWidth;
+      kiri = (w - lebar) / 2;
+      tinggi = parseFloat(getComputedStyle(nama).fontSize) * 2.1;
+      tujuan = Array.from(document.querySelectorAll("[data-sungai]"), (row) => {
+        const b = row.getBoundingClientRect();
+        return { y: b.top + b.height / 2, t: b.height * 0.9 };
+      });
+    };
+
+    const gambar = () => {
+      const jam = tl.time();
+      const ujung = v.maju * (w + 160);
+      g.clearRect(0, 0, w, h);
+      let atas = h / 2 - (tinggi * BAGI[0]) / 2;
+      WARNA.forEach((warna, i) => {
+        const tebal = tinggi * BAGI[i];
+        const tengah = atas + tebal / 2;
+        atas += tebal;
+        const akhir = tujuan[i] ?? { y: tengah, t: tebal };
+        const tepi: [number, number, number][] = [];
+        for (let x = -20; x <= Math.min(ujung, w + 20); x += 12) {
+          const u = x / w;
+          const s = halus(v.satu * 1.8 - u * 0.8);
+          const liar = h * (ASAL[i] + 0.07 * Math.sin(u * 6.5 + i * 2.1 + jam * 1.3));
+          const runcing = Math.sqrt(Math.min(Math.max((ujung - x) / 160, 0), 1));
+          const goyang = Math.sin(u * 7 + jam * 2.2 + i * 1.7) * 4;
+          tepi.push([
+            x,
+            campur(campur(liar, tengah, s), akhir.y, v.urai) + goyang,
+            // Sedikit bertumpuk selama menyatu, supaya tidak ada celah di antaranya.
+            (campur(campur(9 + i * 2, tebal + 6 * s, s), akhir.t, v.urai) * runcing) / 2,
+          ]);
+        }
+        g.fillStyle = warna;
+        g.beginPath();
+        for (const [x, y, r] of tepi) g.lineTo(x, y - r);
+        for (const [x, y, r] of tepi.reverse()) g.lineTo(x, y + r);
+        g.fill();
+      });
+      // Nama muncul mengikuti pasang yang lewat di belakangnya.
+      const buka = ((v.satu * 1.8 - 0.85) / 0.8) * w - kiri;
+      nama.style.clipPath = buka >= lebar ? "none" : `inset(0 ${lebar - Math.max(buka, 0)}px 0 0)`;
+      // Bagian nama yang sudah keluar dari sungai langsung berwarna teks halaman.
+      const besar = Number(gsap.getProperty(nama, "scale"));
+      const nx = w / 2 + Number(gsap.getProperty(nama, "x"));
+      const ny = h / 2 + Number(gsap.getProperty(nama, "y"));
+      const muka = campur(h / 2 - (tinggi * BAGI[0]) / 2, tujuan[0] ? tujuan[0].y - tujuan[0].t / 2 : 0, v.urai) + Math.sin((nx / w) * 7 + jam * 2.2) * 4;
+      const garis = v.urai ? (muka - ny) / besar + nama.offsetHeight / 2 : 0;
+      nama.style.backgroundImage = `linear-gradient(var(--ink) ${garis}px, #fff ${garis}px)`;
+    };
+
+    const logo = document.querySelector("header a.display");
+    const pindah = () => {
+      const b = logo?.getBoundingClientRect();
+      if (!b) return { x: 0, y: 0, scale: 1 };
+      return { x: b.left + b.width / 2 - w / 2, y: b.top + b.height / 2 - h / 2, scale: b.width / lebar };
+    };
+
+    const tl = gsap.timeline({ paused: true, onUpdate: () => gambar(), onComplete: tutup });
+    tl.to(v, { maju: 1, duration: 0.95, ease: "power2.inOut" }, 0)
+      .to(v, { satu: 1, duration: 1.05, ease: "power1.inOut" }, 0.45)
+      .addLabel("urai", 1.85)
+      .to(v, { urai: 1, duration: 0.85, ease: "power3.inOut" }, "urai")
+      .to(nama, { x: () => pindah().x, y: () => pindah().y, scale: () => pindah().scale, duration: 0.85, ease: "power3.inOut" }, "urai")
+      .call(() => void window.dispatchEvent(new Event(PEMBUKA_LEPAS)), undefined, "urai+=0.75")
+      .to(el, { autoAlpha: 0, duration: 0.35, ease: "power1.out" }, "urai+=0.8");
+
+    // Klik, tombol, atau guliran mempercepat sisanya, jadi tidak ada yang harus menunggu.
+    const lewati = () => void tl.timeScale(5);
+    const tahan = (e: Event) => {
+      e.preventDefault();
+      lewati();
+    };
+    window.addEventListener("keydown", lewati);
+    window.addEventListener("resize", ukur);
+    el.addEventListener("pointerdown", lewati);
+    el.addEventListener("wheel", tahan, { passive: false });
+    el.addEventListener("touchmove", tahan, { passive: false });
+
+    let batal = false;
+    // Ukuran nama bergantung pada fontnya; jangan menunggu lebih dari sekejap.
+    void Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 400))]).then(() => {
+      if (batal) return;
+      ukur();
+      tl.play();
+    });
+
+    return () => {
+      batal = true;
+      tl.kill();
+      gsap.set([el, nama], { clearProps: "all" });
+      window.removeEventListener("keydown", lewati);
+      window.removeEventListener("resize", ukur);
+      el.removeEventListener("pointerdown", lewati);
+      el.removeEventListener("wheel", tahan);
+      el.removeEventListener("touchmove", tahan);
+    };
+  }, []);
+
+  return (
+    <div ref={root} aria-hidden="true" className="pembuka">
+      <canvas className="absolute inset-0 size-full" />
+      <span className="display whitespace-nowrap text-[clamp(3.6rem,11vw,10rem)] font-bold leading-none">OrgaFlow</span>
+    </div>
+  );
+}

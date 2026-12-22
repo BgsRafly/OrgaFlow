@@ -127,7 +127,7 @@ export default function ProkerDetail({
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
               <div className="space-y-6">
                 <Card>
-                  <h2 className="text-xl font-bold">Progres</h2>
+                  <h2 className="text-lg font-bold">Progres</h2>
                   <div className="mt-4">
                     <Progress value={p.progress} />
                   </div>
@@ -170,7 +170,7 @@ export default function ProkerDetail({
                 </Card>
 
                 <Card>
-                  <h2 className="text-xl font-bold">Tugas</h2>
+                  <h2 className="text-lg font-bold">Tugas</h2>
                   {sections.size === 0 && (
                     <EmptyLine icon="check" title="Belum ada tugas" />
                   )}
@@ -244,7 +244,7 @@ export default function ProkerDetail({
 
                 {on("toko") && (isCore || lead) && (
                   <Card>
-                    <h2 className="text-xl font-bold">Merchandise proker</h2>
+                    <h2 className="text-lg font-bold">Merchandise proker</h2>
                     <p className="mt-1 text-sm text-ink-2">
                       Dijual di Toko selama proker direncanakan atau berjalan.
                       Pesanan masuk ke{" "}
@@ -351,7 +351,7 @@ export default function ProkerDetail({
                 )}
 
                 <Card>
-                  <h2 className="text-xl font-bold">Riwayat</h2>
+                  <h2 className="text-lg font-bold">Riwayat</h2>
                   {(logs.data ?? []).length === 0 ? (
                     <EmptyLine icon="history" title="Belum ada catatan" />
                   ) : (

@@ -3,7 +3,8 @@ import { createProgramAction } from "@/app/_actions/org";
 import { ActForm } from "@/app/_components/act";
 import { Area, In, Sel } from "@/app/_components/inputs";
 import { Empty } from "@/app/_app/shell";
-import { Badge, Card, PageHead, Progress } from "@/app/demo/_ui";
+import { Baris, DaftarPadat, Saring } from "@/app/_components/saring";
+import { Badge, PageHead, Progress } from "@/app/demo/_ui";
 import { divisions, fmtDate, fmtRp, members } from "@/lib/org";
 import { Inactive, OrgPage } from "../_page";
 import { PeoplePicker } from "./people";
@@ -43,8 +44,8 @@ export default function ProkerList({
             <Inactive status={org.status} />
 
             {isCore && org.status === "active" && (
-              <details id="buat" className="panel mb-6 p-5 md:p-6">
-                <summary className="cursor-pointer text-lg font-bold">
+              <details id="buat" className="panel mb-4 p-4 md:p-5">
+                <summary className="flex h-11 cursor-pointer items-center font-bold">
                   Buat proker baru
                 </summary>
                 <ActForm
@@ -123,50 +124,67 @@ export default function ProkerList({
                   : "Proker muncul di sini setelah kamu ditunjuk jadi inti proker, diterima jadi panitia, atau diundang ke agendanya."}
               </Empty>
             ) : (
-              <ul className="grid gap-4 md:grid-cols-2">
-                {list.map((p, i) => (
-                  <li key={p.id}>
-                    <Link
-                      href={`/org/${org.slug}/proker/${p.id}`}
-                      className="block h-full"
+              <Saring
+                data={list.map((p) => ({
+                  id: p.id,
+                  cari: `${p.name} ${unitName.get(p.division_id ?? "") ?? ""} ${p.next_step ?? ""}`,
+                  status: PROGRAM_STATUS[p.status]?.label ?? p.status,
+                  urut: { baru: 0, hari: p.event_on ?? "9999", progres: p.progress, nama: p.name },
+                }))}
+                label="proker"
+                status={[...new Set(list.map((p) => PROGRAM_STATUS[p.status]?.label ?? p.status))]}
+                urut={[
+                  { key: "baru", label: "Terbaru" },
+                  { key: "hari", label: "Pelaksanaan terdekat" },
+                  { key: "progres", label: "Progres terendah" },
+                  { key: "nama", label: "Nama" },
+                ]}
+              >
+                <DaftarPadat label="Daftar proker">
+                  {list.map((p) => (
+                    <Baris
+                      key={p.id}
+                      id={p.id}
+                      className="group relative grid gap-2 px-4 py-3.5 transition-colors hover:bg-mint/10 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,0.8fr)] md:items-center md:gap-6 md:px-5"
                     >
-                      <Card lift index={i} className="h-full">
-                        <div className="flex items-start justify-between gap-3">
-                          <h2 className="text-lg font-bold">{p.name}</h2>
-                          <Badge
-                            tone={PROGRAM_STATUS[p.status]?.tone ?? "neutral"}
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <Link
+                            href={`/org/${org.slug}/proker/${p.id}`}
+                            className="truncate font-bold after:absolute after:inset-0 group-hover:text-teal-strong"
                           >
+                            {p.name}
+                          </Link>
+                          <Badge tone={PROGRAM_STATUS[p.status]?.tone ?? "neutral"}>
                             {PROGRAM_STATUS[p.status]?.label ?? p.status}
                           </Badge>
                         </div>
-                        <p className="mt-1 text-sm text-ink-3">
+                        <p className="mt-0.5 truncate text-sm text-ink-3">
                           {[
                             unitName.get(p.division_id ?? ""),
-                            p.event_on
-                              ? `Pelaksanaan ${fmtDate(p.event_on)}`
-                              : null,
+                            p.event_on ? `Pelaksanaan ${fmtDate(p.event_on)}` : null,
                             leadIds.has(p.id) ? "Kamu inti proker" : null,
                           ]
                             .filter(Boolean)
                             .join(" · ") || "Tanggal belum diatur"}
                         </p>
-                        <div className="mt-4">
-                          <Progress value={p.progress} />
-                        </div>
-                        <p className="mt-2 text-sm text-ink-2">
-                          {p.progress}% ·{" "}
+                        <p className="mt-0.5 truncate text-sm text-ink-2">
                           {p.next_step || "Langkah berikutnya belum ditulis"}
                         </p>
-                        {(isCore || leadIds.has(p.id)) && (
-                          <p className="mt-2 text-sm text-ink-3">
-                            Anggaran {fmtRp(Number(p.budget))}
-                          </p>
-                        )}
-                      </Card>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <Progress value={p.progress} />
+                        <span className="w-10 shrink-0 text-right text-sm font-semibold tabular-nums">
+                          {p.progress}%
+                        </span>
+                      </div>
+                      <p className="text-sm text-ink-2 md:text-right">
+                        {isCore || leadIds.has(p.id) ? fmtRp(Number(p.budget)) : ""}
+                      </p>
+                    </Baris>
+                  ))}
+                </DaftarPadat>
+              </Saring>
             )}
           </>
         );

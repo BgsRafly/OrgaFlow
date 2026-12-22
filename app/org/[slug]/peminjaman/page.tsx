@@ -77,7 +77,7 @@ export default function PeminjamanPage({
                       : "xl:col-span-2"
                   }
                 >
-                  <h2 className="text-xl font-bold">
+                  <h2 className="text-lg font-bold">
                     Menunggu keputusan ({queue.length})
                   </h2>
                   <p className="mt-1 text-sm text-ink-2">
@@ -97,7 +97,7 @@ export default function PeminjamanPage({
 
               {org.status === "active" && usable.length > 0 && (
                 <Card>
-                  <h2 id="buat" className="scroll-mt-24 text-xl font-bold">
+                  <h2 id="buat" className="scroll-mt-24 text-lg font-bold">
                     Ajukan pinjam
                   </h2>
                   <ActForm
@@ -150,7 +150,7 @@ export default function PeminjamanPage({
               )}
 
               <Card>
-                <h2 className="text-xl font-bold">Pinjamanku</h2>
+                <h2 className="text-lg font-bold">Pinjamanku</h2>
                 <div className="mt-3">
                   <LoanList rows={mine} resourceName={resourceName} uid={uid} />
                 </div>
@@ -158,7 +158,7 @@ export default function PeminjamanPage({
 
               {isCore && (
                 <Card>
-                  <h2 className="text-xl font-bold">Sedang berjalan</h2>
+                  <h2 className="text-lg font-bold">Sedang berjalan</h2>
                   <div className="mt-3">
                     <LoanList
                       rows={running}
@@ -172,7 +172,7 @@ export default function PeminjamanPage({
               )}
 
               <Card className="xl:col-span-2">
-                <h2 className="text-xl font-bold">Daftar barang dan ruangan</h2>
+                <h2 className="text-lg font-bold">Daftar barang dan ruangan</h2>
                 {res.length === 0 ? (
                   <EmptyLine
                     icon="package"

@@ -52,7 +52,7 @@ export default function AdminPage() {
         </div>
       </header>
       <main className="mx-auto w-full max-w-4xl px-5 py-12 md:px-8">
-        <h1 className="text-5xl font-bold">Verifikasi organisasi</h1>
+        <h1 className="text-2xl font-bold leading-tight md:text-[28px]">Verifikasi organisasi</h1>
         <p className="mt-2 max-w-[60ch] text-ink-2">Organisasi baru bisa memakai modulnya setelah kamu setujui. Penolakan wajib disertai alasan.</p>
         <Suspense fallback={<p className="mt-10 text-ink-3">Memuat pengajuan…</p>}>
           <Queue />
@@ -85,7 +85,7 @@ async function Queue() {
           <li key={o.id} className="panel p-6">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xl font-bold">{o.name}</p>
+                <p className="text-lg font-bold">{o.name}</p>
                 <p className="mt-0.5 text-sm text-ink-2">
                   {typeLabel(o.org_type)}. Didaftarkan {o.creator_name || "tanpa nama"}
                   {o.creator_email ? ` (${o.creator_email})` : ""} pada {date(o.created_at)}.

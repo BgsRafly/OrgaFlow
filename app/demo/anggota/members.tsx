@@ -5,6 +5,7 @@ import { MEMBERS, PROKERS } from "@/lib/demo-data";
 import { Btn, Confirm, INPUT } from "../_kit";
 import { useOrg } from "../org-store";
 import { Badge, Card } from "../_ui";
+import { Baris, DaftarPadat, Saring } from "@/app/_components/saring";
 
 const ROLES = ["Ketua Umum", "Sekretaris", "Bendahara", "Ketua Unit", "Wakil Unit", "Anggota"];
 
@@ -24,7 +25,7 @@ export function Members() {
   return (
     <>
       {pending.length > 0 && (
-        <Card className="mb-6">
+        <Card className="mb-5">
           <h2 className="font-bold">Menunggu persetujuan ({pending.length})</h2>
           <ul className="mt-3 divide-y divide-line">
             {pending.map((n) => (
@@ -41,28 +42,42 @@ export function Members() {
           </ul>
         </Card>
       )}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {list.map((m, i) => (
-          <Card key={m.name} index={i} lift className="!p-4">
-            <div className="flex items-center gap-4">
-              <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-mint-soft font-bold text-teal-strong">
+      <Saring
+        data={list.map((m) => ({ id: m.name, cari: `${m.name} ${m.unit} ${roleLabel(m.role)} ${intiOf(m.name) ?? ""}`, status: m.unit, urut: { nama: m.name, jabatan: ROLES.indexOf(m.role) } }))}
+        label="anggota"
+        status={[...new Set(list.map((m) => m.unit))]}
+        urut={[{ key: "nama", label: "Nama" }, { key: "jabatan", label: "Jabatan" }]}
+      >
+        <DaftarPadat label="Daftar anggota">
+          {list.map((m) => (
+            <Baris key={m.name} id={m.name} className={`flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:flex-nowrap md:px-5 ${m.active ? "" : "bg-muted/50"}`}>
+              <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-mint-soft text-sm font-bold text-teal-strong">
                 {m.name.split(" ").map((p) => p[0]).slice(0, 2).join("")}
               </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{m.name}</p>
-                <p className="truncate text-sm text-ink-3">{m.unit}{intiOf(m.name) && `, inti ${intiOf(m.name)}`}</p>
+              <div className="min-w-0 flex-1 basis-40">
+                <p className="flex items-center gap-2 truncate font-semibold">
+                  {m.name}
+                  {!m.active && <Badge tone="neutral">Nonaktif</Badge>}
+                </p>
+                <p className="truncate text-sm text-ink-3">
+                  {m.unit}
+                  {intiOf(m.name) && ` · inti ${intiOf(m.name)}`}
+                </p>
               </div>
-              {!m.active && <Badge tone="neutral">Nonaktif</Badge>}
-            </div>
-            <select aria-label={`Jabatan ${m.name}`} value={m.role} disabled={!m.active} onChange={(e) => patch(m.name, { role: e.target.value })} className={`${INPUT} mt-3 h-11`}>
-              {ROLES.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
-            </select>
-            <Btn className="mt-2 w-full" variant={m.active ? "danger" : "secondary"} onClick={() => (m.active ? setOff(m.name) : patch(m.name, { active: true }))}>
-              {m.active ? "Nonaktifkan" : "Aktifkan lagi"}
-            </Btn>
-          </Card>
-        ))}
-      </div>
+              <select aria-label={`Jabatan ${m.name}`} value={m.role} disabled={!m.active} onChange={(e) => patch(m.name, { role: e.target.value })} className={`${INPUT} h-11 min-w-0 flex-1 md:!w-48 md:flex-none`}>
+                {ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {roleLabel(r)}
+                  </option>
+                ))}
+              </select>
+              <Btn variant={m.active ? "secondary" : "primary"} onClick={() => (m.active ? setOff(m.name) : patch(m.name, { active: true }))}>
+                {m.active ? "Nonaktifkan" : "Aktifkan"}
+              </Btn>
+            </Baris>
+          ))}
+        </DaftarPadat>
+      </Saring>
       <Confirm open={off !== null} title={`Nonaktifkan ${off}?`} confirmLabel="Nonaktifkan" danger
         onConfirm={() => off && patch(off, { active: false })}
         onClose={() => setOff(null)}>

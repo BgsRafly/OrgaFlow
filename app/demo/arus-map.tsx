@@ -221,7 +221,7 @@ export function ArusMap() {
             className="muncul glass glass-navy absolute inset-x-3 bottom-2 z-30 rounded-[32px] p-6 lg:inset-x-auto lg:bottom-auto lg:left-[min(calc(var(--x)+44px),calc(100%-400px))] lg:top-12 lg:w-[370px] lg:origin-left"
           >
             <div className="flex items-start justify-between gap-3">
-              <h2 className="text-2xl font-bold leading-tight">{drop.title}</h2>
+              <h2 className="text-lg font-bold leading-tight">{drop.title}</h2>
               <button type="button" aria-label="Tutup" data-sfx="toggle" onClick={() => setOpen(null)} className="press relative z-10 -mr-2 -mt-2 flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-white/15">
                 <Icon name="x" size={18} />
               </button>

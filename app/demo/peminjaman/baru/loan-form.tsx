@@ -27,7 +27,7 @@ export function LoanForm() {
   if (!purposes.length) {
     return (
       <Card>
-        <h2 className="text-2xl font-bold">Daftar kepanitiaan dulu</h2>
+        <h2 className="text-lg font-bold">Daftar kepanitiaan dulu</h2>
         <p className="mt-2 max-w-[60ch] text-ink-2">Barang dipinjamkan untuk kegiatan kepanitiaan. Kamu bisa meminjam setelah diterima jadi panitia.</p>
         <Link href="/demo/kepanitiaan" className="mt-3 inline-flex h-11 items-center font-semibold text-teal-strong">
           Lihat kepanitiaan

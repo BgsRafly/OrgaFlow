@@ -47,7 +47,7 @@ export function Templates() {
         <Card key={t.id} index={i}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-2xl font-bold">{t.name}</h2>
+              <h2 className="text-lg font-bold">{t.name}</h2>
               <p className="text-sm text-ink-3">Diperbarui {t.updated}</p>
             </div>
             <Badge tone="info">Versi {t.version}</Badge>
@@ -76,7 +76,7 @@ export function Templates() {
         </Card>
       ))}
       <Card index={2}>
-        <h2 className="text-2xl font-bold">Contoh format RAB</h2>
+        <h2 className="text-lg font-bold">Contoh format RAB</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-[34rem] text-left text-sm">
             <thead className="text-ink-3">

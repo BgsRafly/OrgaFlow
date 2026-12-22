@@ -15,7 +15,7 @@ export function CreateCommittee() {
   return (
     <div className="space-y-4">
       <Card>
-        <h2 className="text-2xl font-bold">Buat kepanitiaan</h2>
+        <h2 className="text-lg font-bold">Buat kepanitiaan</h2>
         <form noValidate className="mt-3 space-y-3" onSubmit={(e) => {
           e.preventDefault();
           const form = e.currentTarget;

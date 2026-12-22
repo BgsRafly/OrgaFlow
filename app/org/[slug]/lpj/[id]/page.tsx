@@ -97,7 +97,7 @@ export default function LpjDetail({
             <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
               <div className="space-y-6">
                 <Card>
-                  <h2 className="text-xl font-bold">Tahap pemeriksaan</h2>
+                  <h2 className="text-lg font-bold">Tahap pemeriksaan</h2>
                   <ol className="mt-4 space-y-3">
                     {stages.map((stage, i) => {
                       const n = i + 1;
@@ -148,7 +148,7 @@ export default function LpjDetail({
                 </Card>
 
                 <Card>
-                  <h2 className="text-xl font-bold">Catatan keputusan</h2>
+                  <h2 className="text-lg font-bold">Catatan keputusan</h2>
                   {ds.length === 0 ? (
                     <EmptyLine icon="clock" title="Belum ada keputusan">
                       Pemeriksa tahap ini sudah mendapat notifikasi.

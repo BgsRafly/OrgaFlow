@@ -27,7 +27,7 @@ export function MeetingForm() {
   if (done) {
     return (
       <Card>
-        <h2 className="text-xl font-bold">Agenda dijadwalkan</h2>
+        <h2 className="text-lg font-bold">Agenda dijadwalkan</h2>
         <p className="mt-2 text-ink-2">Mode demo: belum disimpan dan belum ada pengingat yang dikirim.</p>
         <Link href="/demo/rapat" className="mt-4 inline-block font-semibold text-teal-strong">Kembali ke daftar rapat</Link>
       </Card>

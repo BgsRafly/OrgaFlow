@@ -16,7 +16,7 @@ export function Manage({ name, lead, budget }: { name: string; lead: string; bud
   if (!allowed) return null;
   return (
     <Card>
-      <h2 className="text-2xl font-bold">Kelola proker</h2>
+      <h2 className="text-lg font-bold">Kelola proker</h2>
       <form className="mt-3 space-y-3" onChange={() => setSaved("")} onSubmit={(e) => { e.preventDefault(); setSaved("Perubahan tersimpan (mode demo)."); play("success"); }}>
         {[["Nama", name], ["Inti proker", lead], ["Anggaran", budget]].map(([l, v]) => (
           <label key={l} className="block text-sm font-semibold">{l}

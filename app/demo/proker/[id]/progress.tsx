@@ -45,7 +45,7 @@ export function Tracking({ initial, next, date }: { initial: Step[]; next: strin
         </p>
       </Card>
       <Card index={2}>
-        <h2 className="text-2xl font-bold">Milestone</h2>
+        <h2 className="text-lg font-bold">Milestone</h2>
         <ul className="mt-4 space-y-1">
           {steps.map((s, i) => (
             <li key={s.t + i}>
@@ -89,7 +89,7 @@ export function Tracking({ initial, next, date }: { initial: Step[]; next: strin
         </form>
       </Card>
       <Card index={3}>
-        <h2 className="text-2xl font-bold">Rangkaian acara</h2>
+        <h2 className="text-lg font-bold">Rangkaian acara</h2>
         <ol className="mt-4 space-y-4 border-l-2 border-line pl-5">
           {timeline.map((t) => (
             <li key={t.t} className="relative">
@@ -101,7 +101,7 @@ export function Tracking({ initial, next, date }: { initial: Step[]; next: strin
         </ol>
       </Card>
       <Card index={4}>
-        <h2 className="text-2xl font-bold">Hambatan dan evaluasi</h2>
+        <h2 className="text-lg font-bold">Hambatan dan evaluasi</h2>
         <textarea aria-label="Catatan hambatan atau evaluasi" rows={3} value={note} onChange={(e) => setNote(e.target.value)} className={`${INPUT} mt-3 py-3`} />
         <Btn className="mt-3" data-sfx="success" disabled={!note.trim()} onClick={() => { setNotes((n) => [note.trim(), ...n]); log("menambah catatan hambatan."); setNote(""); }}>Catat</Btn>
         <ul className="mt-3 space-y-2 text-ink-2">
@@ -109,7 +109,7 @@ export function Tracking({ initial, next, date }: { initial: Step[]; next: strin
         </ul>
       </Card>
       <Card index={5}>
-        <h2 className="text-2xl font-bold">Log riwayat</h2>
+        <h2 className="text-lg font-bold">Log riwayat</h2>
         {history.length === 0 ? (
           <p className="mt-3 text-ink-2">Belum ada perubahan.</p>
         ) : (

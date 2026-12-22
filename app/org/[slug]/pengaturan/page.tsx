@@ -49,7 +49,7 @@ export default function PengaturanPage({
             <Inactive status={org.status} />
             <div className="grid gap-6 xl:grid-cols-2">
               <Card>
-                <h2 className="text-xl font-bold">Organisasi</h2>
+                <h2 className="text-lg font-bold">Organisasi</h2>
                 <ActForm
                   action={saveSettingsAction}
                   submit="Simpan pengaturan"
@@ -97,7 +97,7 @@ export default function PengaturanPage({
                 </ActForm>
               </Card>
               <Card>
-                <h2 className="text-xl font-bold">Tahap pemeriksaan LPJ</h2>
+                <h2 className="text-lg font-bold">Tahap pemeriksaan LPJ</h2>
                 <p className="mt-1 text-sm leading-6 text-ink-2">
                   Tahap tanpa pemeriksa dilewati otomatis. Ketua Unit digantikan
                   Wakil bila tidak ada. Bila Ketua Umum yang mengajukan, tahap

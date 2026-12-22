@@ -24,7 +24,7 @@ export function SettingsForm() {
   return (
     <div className="space-y-6">
       <Card index={1}>
-        <h2 className="text-2xl font-bold">Profil</h2>
+        <h2 className="text-lg font-bold">Profil</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="pn" className="mb-1.5 block text-sm font-semibold">Nama lengkap</label>
@@ -48,7 +48,7 @@ export function SettingsForm() {
         </div>
       </Card>
       <Card index={2}>
-        <h2 className="text-2xl font-bold">Notifikasi dalam aplikasi</h2>
+        <h2 className="text-lg font-bold">Notifikasi dalam aplikasi</h2>
         <ul className="mt-4 divide-y divide-line">
           {shown.map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0">

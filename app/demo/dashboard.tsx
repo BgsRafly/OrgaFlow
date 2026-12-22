@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { Icon } from "@/app/_components/icon";
-import { DIVISIONS, LPJS, MY_TASKS, PROKERS, REMINDERS, STATS } from "@/lib/demo-data";
+import { DIVISIONS, LPJS, MY_TASKS, PROKERS, REMINDERS, STATS, type Tone } from "@/lib/demo-data";
 import { AgendaCard, SeriesCard } from "./agenda-cards";
 import { Announcements } from "./announcements";
 import { ArusMap } from "./arus-map";
@@ -19,10 +20,13 @@ export function Dashboard() {
   return inti ? <ProkerDashboard /> : <MemberDashboard />;
 }
 
-function Head({ children, link }: { children: React.ReactNode; link?: { href: string; label: string } }) {
+function Head({ title, sub, link }: { title: string; sub: string; link?: { href: string; label: string } }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-5">
-      <h1 className="rise max-w-[24ch] text-balance text-4xl font-bold leading-[1.02] md:text-5xl">{children}</h1>
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div>
+        <h1 className="text-2xl font-bold leading-tight md:text-[28px]">{title}</h1>
+        <p className="mt-0.5 text-sm text-ink-2">{sub}</p>
+      </div>
       {link && <More href={link.href}>{link.label}</More>}
     </div>
   );
@@ -30,20 +34,19 @@ function Head({ children, link }: { children: React.ReactNode; link?: { href: st
 
 function More({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="nudge press flex h-11 items-center gap-1.5 text-[15px] font-semibold text-teal-strong">
+    <Link href={href} className="nudge press flex h-11 items-center gap-1.5 text-sm font-semibold text-teal-strong">
       {children}
-      <Icon name="arrowRight" size={17} className="nudge-icon" />
+      <Icon name="arrowRight" size={16} className="nudge-icon" />
     </Link>
   );
 }
 
 function Stats({ rows }: { rows: readonly { label: string; value: string; note: string; href?: string }[] }) {
   return (
-    <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4">
+    <dl className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
       {rows.map((s) => (
-        <div key={s.label} className="relative flex items-center gap-3">
-          <dd className="display text-5xl font-bold leading-none">{s.value}</dd>
-          <dt className="text-sm leading-5">
+        <div key={s.label} className="panel relative flex flex-col-reverse p-4">
+          <dt className="mt-1 text-sm leading-5">
             {s.href ? (
               <Link href={s.href} className="block font-semibold after:absolute after:inset-0 hover:text-teal-strong">
                 {s.label}
@@ -51,68 +54,120 @@ function Stats({ rows }: { rows: readonly { label: string; value: string; note: 
             ) : (
               <span className="block font-semibold">{s.label}</span>
             )}
-            <span className="text-ink-3">{s.note}</span>
+            <span className="block truncate text-ink-3">{s.note}</span>
           </dt>
+          <dd className="text-2xl font-bold leading-none tabular-nums">{s.value}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
+/** Daftar hal yang menunggu tindakan, paling atas di beranda. */
+function Tindakan({ rows }: { rows: readonly { text: string; when: string; tone: Tone; href?: string }[] }) {
+  return (
+    <Card className="!p-0">
+      <h2 className="px-4 pt-4 font-bold md:px-5">Perlu tindakan</h2>
+      <ul className="mt-2 divide-y divide-line">
+        {rows.map((r) => (
+          <li key={r.text} className="relative flex items-center gap-3 px-4 py-3 md:px-5">
+            <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${r.tone === "warn" ? "bg-warn" : r.tone === "bad" ? "bg-bad" : "bg-teal"}`} />
+            {r.href ? (
+              <Link href={r.href} className="min-w-0 flex-1 text-[15px] font-medium leading-6 after:absolute after:inset-0 hover:text-teal-strong">
+                {r.text}
+              </Link>
+            ) : (
+              <p className="min-w-0 flex-1 text-[15px] font-medium leading-6">{r.text}</p>
+            )}
+            <Badge tone={r.tone}>{r.when}</Badge>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+/** Ringkasan proker sebagai tabel kecil. */
+function ProkerRingkas() {
+  return (
+    <Card className="!p-0">
+      <div className="flex items-center justify-between gap-3 px-4 pt-4 md:px-5">
+        <h2 className="font-bold">Proker berjalan</h2>
+        <More href="/demo/proker">Semua proker</More>
+      </div>
+      <ul className="divide-y divide-line">
+        {PROKERS.map((p) => (
+          <li key={p.id} className="relative grid grid-cols-[minmax(0,1fr)_88px_40px] items-center gap-3 px-4 py-3 md:px-5">
+            <div className="min-w-0">
+              <Link href={`/demo/proker/${p.id}`} className="block truncate font-semibold after:absolute after:inset-0 hover:text-teal-strong">
+                {p.name}
+              </Link>
+              <p className={`truncate text-sm ${p.status.tone === "warn" ? "text-warn" : "text-ink-3"}`}>{p.next}</p>
+            </div>
+            <Progress value={p.progress} />
+            <span className="text-right text-sm font-semibold tabular-nums">{p.progress}%</span>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+/** Peta arus tetap ada, tapi hanya dibuka bila diminta. */
+function PetaOpsional({ label, children }: { label: string; children: React.ReactNode }) {
+  const [buka, setBuka] = useState(false);
+  return (
+    <div className="mt-6">
+      <button type="button" aria-expanded={buka} onClick={() => setBuka((b) => !b)} className="press inline-flex h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--line)] hover:text-ink">
+        <Icon name="arus" size={16} />
+        {buka ? `Sembunyikan ${label}` : `Tampilkan ${label}`}
+      </button>
+      {buka && <div className="mt-4">{children}</div>}
+    </div>
+  );
+}
+
+const HARI_INI = "Jumat, 18 Desember 2026";
+
 function OrgDashboard() {
   const lpj = LPJS[0];
+  const tindakan = [
+    { ...REMINDERS[1], href: `/demo/lpj/${lpj.id}` },
+    { ...REMINDERS[0], href: "/demo/rapat/m1" },
+    { text: "Dana sponsor Hari Jadi belum cair, lewat 3 hari", when: "Tertahan", tone: "bad" as Tone, href: "/demo/proker/p2" },
+    { ...REMINDERS[2] },
+  ];
   return (
     <>
-      <Head link={{ href: "/demo/proker", label: "Semua proker" }}>Rapat koordinasi mulai dua jam lagi, dan LPJ Bakti Sosial menunggu tanda tanganmu.</Head>
-      <ArusMap />
+      <Head title="Beranda" sub={HARI_INI} />
       <Stats rows={STATS} />
-      <div className="mt-12">
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="text-3xl font-bold">
-            <Link href={`/demo/lpj/${lpj.id}`} className="hover:text-teal-strong">
-              {lpj.name}
-            </Link>
-          </h2>
-          <More href="/demo/lpj">Semua LPJ</More>
-        </div>
-        <LpjPipe stage={lpj.stage} />
-      </div>
-      <div className="mt-12 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <AgendaCard />
-        <div className="space-y-6">
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="space-y-4">
+          <Tindakan rows={tindakan} />
+          <ProkerRingkas />
           <Card>
-            <h2 className="text-2xl font-bold">Pengingat</h2>
-            <ul className="mt-4 divide-y divide-line">
-              {REMINDERS.map((r) => (
-                <li key={r.text} className="flex items-center justify-between gap-3 py-3">
-                  <p className="text-[15px] font-medium leading-6">{r.text}</p>
-                  <Badge tone={r.tone}>{r.when}</Badge>
-                </li>
-              ))}
-            </ul>
-          </Card>
-          <Card>
-            <h2 className="text-2xl font-bold">Isi tiap proker</h2>
-            <ul className="mt-5 space-y-5">
-              {PROKERS.slice(0, 3).map((p) => (
-                <li key={p.id}>
-                  <div className="mb-2 flex items-center justify-between gap-3">
-                    <Link href={`/demo/proker/${p.id}`} className="-my-3 min-w-0 truncate py-3 font-semibold hover:text-teal-strong">
-                      {p.name}
-                    </Link>
-                    <span className="shrink-0 text-sm font-semibold text-ink-2">{p.progress}%</span>
-                  </div>
-                  <Progress value={p.progress} />
-                </li>
-              ))}
-            </ul>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-bold">
+                <Link href={`/demo/lpj/${lpj.id}`} className="hover:text-teal-strong">
+                  {lpj.name}
+                </Link>
+              </h2>
+              <More href="/demo/lpj">Semua LPJ</More>
+            </div>
+            <LpjPipe stage={lpj.stage} />
           </Card>
         </div>
+        <div className="space-y-4">
+          <AgendaCard />
+          <Announcements />
+        </div>
       </div>
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+      <div className="mt-4">
         <SeriesCard />
-        <Announcements />
       </div>
+      <PetaOpsional label="peta arus proker">
+        <ArusMap />
+      </PetaOpsional>
     </>
   );
 }
@@ -126,8 +181,7 @@ function ProkerDashboard() {
   const mine = loans.use().filter((l) => l.by === name).length;
   return (
     <>
-      <Head link={{ href: `/demo/proker/${p.id}`, label: `Buka ${p.name}` }}>{p.name} tinggal 10 hari lagi.</Head>
-      <DivisionFlow list={DIVISIONS[p.id]} period={p.period} />
+      <Head title="Beranda" sub={`${HARI_INI} · ${p.name} tinggal 10 hari lagi`} link={{ href: `/demo/proker/${p.id}`, label: `Buka ${p.name}` }} />
       <Stats
         rows={[
           { label: "Proker terisi", value: `${p.progress}%`, note: p.next, href: `/demo/proker/${p.id}` },
@@ -136,13 +190,16 @@ function ProkerDashboard() {
           { label: "Peminjaman", value: String(mine), note: "Barang dan ruangan", href: "/demo/peminjaman" },
         ]}
       />
-      <div className="mt-12 grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
         <AgendaCard />
         <SeriesCard />
       </div>
-      <div className="mt-6">
+      <div className="mt-4">
         <Announcements />
       </div>
+      <PetaOpsional label="aliran tugas divisi">
+        <DivisionFlow list={DIVISIONS[p.id]} period={p.period} />
+      </PetaOpsional>
     </>
   );
 }
@@ -150,20 +207,19 @@ function ProkerDashboard() {
 function MemberDashboard() {
   return (
     <>
-      <Head link={{ href: "/demo/saya", label: "Kegiatanku" }}>Rapat koordinasi mulai dua jam lagi.</Head>
-      <ArusMap />
-      <div className="mt-12 grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <Head title="Beranda" sub={`${HARI_INI} · Rapat koordinasi mulai dua jam lagi`} link={{ href: "/demo/saya", label: "Kegiatanku" }} />
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <AgendaCard />
-        <div className="space-y-6">
+        <div className="space-y-4">
           <Card>
-            <h2 className="text-2xl font-bold">Rapat pleno Desember</h2>
+            <h2 className="font-bold">Rapat pleno Desember</h2>
             <p className="mt-2 text-ink-2">20 Des. Kehadiranmu ditunggu sampai 19 Des.</p>
             <Link href="/demo/partisipasi" className="cair cair-teal press mt-4 inline-flex h-11 items-center px-5 text-sm font-semibold">
               Isi kehadiran
             </Link>
           </Card>
           <Card>
-            <h2 className="text-2xl font-bold">Tugasku</h2>
+            <h2 className="font-bold">Tugasku</h2>
             <ul className="mt-3 divide-y divide-line">
               {MY_TASKS.filter((t) => !t.done).map((t) => (
                 <li key={t.t} className="flex items-center justify-between gap-3 py-3">
@@ -175,9 +231,12 @@ function MemberDashboard() {
           </Card>
         </div>
       </div>
-      <div className="mt-6">
+      <div className="mt-4">
         <Announcements />
       </div>
+      <PetaOpsional label="peta arus proker">
+        <ArusMap />
+      </PetaOpsional>
     </>
   );
 }

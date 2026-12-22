@@ -12,7 +12,7 @@ export function Announcements() {
   const [text, setText] = useState("");
   return (
     <Card>
-      <h2 className="text-2xl font-bold">Pengumuman</h2>
+      <h2 className="font-bold">Pengumuman</h2>
       <ul className="mt-3 space-y-2">
         {list.map((a, i) => <li key={list.length - i} className="rounded-md border border-line bg-canvas p-3.5">{a}</li>)}
       </ul>

@@ -162,7 +162,7 @@ export default function RapatDetail({
 
                 <Card>
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="text-xl font-bold">Notulen</h2>
+                    <h2 className="text-lg font-bold">Notulen</h2>
                     {a.minutes_by && (
                       <span className="text-sm text-ink-3">
                         Notulis: {who(a.minutes_by)}
@@ -196,7 +196,7 @@ export default function RapatDetail({
                 {manage && (
                   <Card>
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <h2 className="text-xl font-bold">Peserta</h2>
+                      <h2 className="text-lg font-bold">Peserta</h2>
                       {list.length > 0 && (
                         <span className="flex flex-wrap gap-2">
                           <PrintLink

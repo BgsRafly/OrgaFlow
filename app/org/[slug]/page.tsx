@@ -128,55 +128,32 @@ export default function OrgHome({ params }: PageProps<"/org/[slug]">) {
             />
             <Inactive status={org.status} />
 
-            {(lpjWaiting > 0 || loanCount > 0) && (
-              <div className="mb-6 grid gap-3 sm:grid-cols-2">
-                {lpjWaiting > 0 && (
-                  <Link
-                    href={`${base}/lpj`}
-                    className="panel lift press flex items-center gap-4 p-5"
-                  >
-                    <Icon name="lpj" size={24} className="text-teal-strong" />
-                    <span>
-                      <span className="block font-bold">
-                        {lpjWaiting} LPJ menunggu keputusanmu
-                      </span>
-                      <span className="text-sm text-ink-2">
-                        Buka untuk memeriksa
-                      </span>
-                    </span>
+            <dl className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {[
+                on("proker") && { label: "Proker berjalan", value: (programs.data ?? []).filter((p) => p.status === "ongoing").length, href: `${base}/proker` },
+                on("rapat") && { label: "Agenda mendatang", value: upcoming.length, href: `${base}/rapat` },
+                canManageSome && on("lpj") && { label: "LPJ menunggumu", value: lpjWaiting, href: `${base}/lpj`, tone: lpjWaiting > 0 },
+                isCore && on("peminjaman") && { label: "Permohonan pinjam", value: loanCount, href: `${base}/peminjaman`, tone: loanCount > 0 },
+                isCore && { label: "Anggota aktif", value: memberCount.count ?? 0, href: `${base}/anggota` },
+              ]
+                .filter((x): x is { label: string; value: number; href: string; tone?: boolean } => Boolean(x))
+                .slice(0, 4)
+                .map((x) => (
+                  <Link key={x.label} href={x.href} className={`panel press block p-4 transition-colors hover:bg-mint/10 ${x.tone ? "ring-2 ring-teal" : ""}`}>
+                    <dt className="text-sm text-ink-2">{x.label}</dt>
+                    <dd className="mt-1 text-2xl font-bold tabular-nums">{x.value}</dd>
                   </Link>
-                )}
-                {loanCount > 0 && (
-                  <Link
-                    href={`${base}/peminjaman`}
-                    className="panel lift press flex items-center gap-4 p-5"
-                  >
-                    <Icon
-                      name="package"
-                      size={24}
-                      className="text-teal-strong"
-                    />
-                    <span>
-                      <span className="block font-bold">
-                        {loanCount} permohonan pinjam baru
-                      </span>
-                      <span className="text-sm text-ink-2">
-                        Setujui atau tolak
-                      </span>
-                    </span>
-                  </Link>
-                )}
-              </div>
-            )}
+                ))}
+            </dl>
 
             {setup && (
-              <section className="panel mb-6 p-6 md:p-8">
-                <h2 className="text-2xl font-bold">Mulai di sini</h2>
+              <section className="panel mb-4 p-4 md:p-5">
+                <h2 className="text-lg font-bold">Mulai di sini</h2>
                 <p className="mt-1 text-ink-2">
                   {steps.filter((x) => x.done).length} dari {steps.length}{" "}
                   langkah selesai. Panduan ini hilang setelah semuanya beres.
                 </p>
-                <ol className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+                <ol className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                   {steps.map((x, i) => (
                     <li key={x.title}>
                       <Link
@@ -206,9 +183,9 @@ export default function OrgHome({ params }: PageProps<"/org/[slug]">) {
               </section>
             )}
 
-            <div className="grid gap-6 xl:grid-cols-2">
+            <div className="grid items-start gap-4 xl:grid-cols-2">
               <Card>
-                <h2 className="text-xl font-bold">Agenda untukmu</h2>
+                <h2 className="text-lg font-bold">Agenda untukmu</h2>
                 {upcoming.length === 0 ? (
                   <EmptyLine
                     icon="calendar"
@@ -258,7 +235,7 @@ export default function OrgHome({ params }: PageProps<"/org/[slug]">) {
               </Card>
 
               <Card>
-                <h2 className="text-xl font-bold">Pengumuman</h2>
+                <h2 className="text-lg font-bold">Pengumuman</h2>
                 {isCore && (
                   <ActForm
                     action={postAnnouncementAction}
@@ -303,9 +280,9 @@ export default function OrgHome({ params }: PageProps<"/org/[slug]">) {
             </div>
 
             {on("proker") && (
-              <Card className="mt-6">
+              <Card className="mt-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-xl font-bold">
+                  <h2 className="text-lg font-bold">
                     {isCore ? "Proker organisasi" : "Proker yang melibatkanmu"}
                   </h2>
                   <Link
@@ -335,28 +312,28 @@ export default function OrgHome({ params }: PageProps<"/org/[slug]">) {
                       : "Proker muncul saat kamu ditunjuk atau diterima jadi panitia."}
                   </EmptyLine>
                 ) : (
-                  <ul className="mt-4 grid gap-4 md:grid-cols-2">
+                  <ul className="-mx-4 mt-2 divide-y divide-line md:-mx-5">
                     {(programs.data ?? []).map((p) => (
                       <li key={p.id}>
                         <Link
                           href={`${base}/proker/${p.id}`}
-                          className="press block rounded-md p-1"
+                          className="press grid gap-2 px-4 py-3 transition-colors hover:bg-mint/10 sm:grid-cols-[minmax(0,1fr)_12rem] sm:items-center md:px-5"
                         >
-                          <div className="flex items-center justify-between gap-3">
-                            <span className="font-semibold">{p.name}</span>
-                            <Badge
-                              tone={PROGRAM_STATUS[p.status]?.tone ?? "neutral"}
-                            >
-                              {PROGRAM_STATUS[p.status]?.label ?? p.status}
-                            </Badge>
-                          </div>
-                          <div className="mt-3">
+                          <span className="min-w-0">
+                            <span className="flex items-center gap-2">
+                              <span className="truncate font-semibold">{p.name}</span>
+                              <Badge tone={PROGRAM_STATUS[p.status]?.tone ?? "neutral"}>
+                                {PROGRAM_STATUS[p.status]?.label ?? p.status}
+                              </Badge>
+                            </span>
+                            <span className="block truncate text-sm text-ink-2">
+                              {p.next_step || "Langkah berikutnya belum ditulis"}
+                            </span>
+                          </span>
+                          <span className="flex items-center gap-3">
                             <Progress value={p.progress} />
-                          </div>
-                          <p className="mt-2 text-sm text-ink-2">
-                            {p.progress}% ·{" "}
-                            {p.next_step || "Langkah berikutnya belum ditulis"}
-                          </p>
+                            <span className="w-10 shrink-0 text-right text-sm font-semibold tabular-nums">{p.progress}%</span>
+                          </span>
                         </Link>
                       </li>
                     ))}
@@ -366,8 +343,8 @@ export default function OrgHome({ params }: PageProps<"/org/[slug]">) {
             )}
 
             {isCore && (
-              <Card className="mt-6">
-                <h2 className="text-xl font-bold">Kode undangan anggota</h2>
+              <Card className="mt-4">
+                <h2 className="text-lg font-bold">Kode undangan anggota</h2>
                 <p className="mt-1 text-sm leading-6 text-ink-2">
                   Bagikan ke calon anggota. Mereka memasukkannya saat mendaftar
                   atau di beranda.

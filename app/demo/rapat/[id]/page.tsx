@@ -35,7 +35,7 @@ async function Content({ params }: { params: PageProps<"/demo/rapat/[id]">["para
       </div>
       <div className="mt-12 grid items-start gap-6 lg:grid-cols-2">
         <Card>
-          <h2 className="text-2xl font-bold">Agenda</h2>
+          <h2 className="text-lg font-bold">Agenda</h2>
           <p className="mb-5 mt-2 text-ink-2">{m.agenda}</p>
           <AgendaTubes items={AGENDA_ITEMS[m.id]} done={done} />
         </Card>

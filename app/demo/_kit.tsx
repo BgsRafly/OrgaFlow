@@ -42,7 +42,7 @@ export function Tabs<T extends string>({
   onChange: (t: T) => void;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="mb-5 flex flex-wrap gap-2">
+    <div role="tablist" aria-label={label} className="mb-4 inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-muted p-1 [scrollbar-width:none]">
       {tabs.map((t) => (
         <button
           key={t}
@@ -51,7 +51,7 @@ export function Tabs<T extends string>({
           aria-selected={t === value}
           data-sfx="toggle"
           onClick={() => onChange(t)}
-          className={`cair press h-11 px-5 text-sm font-semibold ${t === value ? "cair-teal" : "cair-kaca"}`}
+          className={`press h-9 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors ${t === value ? "bg-surface text-ink shadow-[0_1px_3px_rgb(10_51_61/0.18)]" : "text-ink-2 hover:text-ink"}`}
         >
           {t}
         </button>
@@ -91,7 +91,7 @@ export function Confirm({
       onClose={onClose}
       className="muncul panel m-auto w-[min(28rem,calc(100%-2.5rem))] p-6 text-ink backdrop:bg-[#0b2a30]/50"
     >
-      <h2 className="text-2xl font-bold">{title}</h2>
+      <h2 className="text-lg font-bold">{title}</h2>
       <div className="mt-2 leading-7 text-ink-2">{children}</div>
       <div className="mt-6 flex justify-end gap-3">
         <Btn onClick={onClose}>Batal</Btn>

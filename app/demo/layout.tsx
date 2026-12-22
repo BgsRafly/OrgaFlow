@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Demo — OrgaFlow" };
 
 export default function DemoLayout({ children }: LayoutProps<"/demo">) {
   return (
-    <div className="relative min-h-screen overflow-x-clip pb-32 lg:pb-12">
+    <div className="relative min-h-screen overflow-x-clip pb-24 lg:pb-10">
       <aside data-lens className="glass glass-milk fixed bottom-4 left-4 top-4 z-30 hidden w-[224px] flex-col rounded-[36px] px-3 pb-4 pt-5 lg:flex">
         <div className="px-4">
           <Logo />
@@ -32,7 +32,7 @@ export default function DemoLayout({ children }: LayoutProps<"/demo">) {
         </div>
       </aside>
 
-      <header className="kepala relative z-20 flex h-20 items-center justify-between gap-2 px-5 lg:pl-[272px] lg:pr-8">
+      <header className="kepala relative z-20 flex h-16 items-center justify-between gap-2 px-5 lg:pl-[272px] lg:pr-8">
         <div className="lg:hidden">
           <Logo />
         </div>

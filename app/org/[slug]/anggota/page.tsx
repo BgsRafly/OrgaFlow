@@ -2,6 +2,7 @@ import { Download } from "@/app/_components/download";
 import { regenerateInviteAction, setMemberAction } from "@/app/_actions/org";
 import { ActButton, ActForm } from "@/app/_components/act";
 import { Sel } from "@/app/_components/inputs";
+import { Baris, DaftarPadat, Saring } from "@/app/_components/saring";
 import { Badge, Card, PageHead } from "@/app/demo/_ui";
 import { divisions, JABATAN, members, roleLabel } from "@/lib/org";
 import { Inactive, OrgPage } from "../_page";
@@ -56,10 +57,21 @@ export default function AnggotaPage({
                 </div>
               </Card>
             )}
-            <ul className="space-y-3">
+            <Saring
+              data={list.map((p) => ({
+                id: p.id,
+                cari: `${p.name} ${roleLabel(p.role, p.jabatan)} ${unit.get(p.division ?? "") ?? ""}`,
+                status: p.active ? roleLabel(p.role, p.jabatan) : "Nonaktif",
+                urut: { nama: p.name },
+              }))}
+              label="anggota"
+              status={[...new Set(list.map((p) => (p.active ? roleLabel(p.role, p.jabatan) : "Nonaktif")))]}
+              urut={[{ key: "nama", label: "Nama" }]}
+            >
+            <DaftarPadat label="Daftar anggota">
               {list.map((p) => (
-                <li key={p.id}>
-                  <Card className="!p-4 md:!p-5">
+                <Baris key={p.id} id={p.id}>
+                  <div className="px-4 py-3 md:px-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <p className="font-bold">
@@ -80,8 +92,8 @@ export default function AnggotaPage({
                       {!p.active && <Badge tone="neutral">Nonaktif</Badge>}
                     </div>
                     {isCore && p.id !== uid && org.status === "active" && (
-                      <details className="mt-3">
-                        <summary className="cursor-pointer text-sm font-semibold text-teal-strong">
+                      <details className="mt-1">
+                        <summary className="flex h-11 cursor-pointer items-center text-sm font-semibold text-teal-strong">
                           Ubah peran
                         </summary>
                         <ActForm
@@ -133,10 +145,11 @@ export default function AnggotaPage({
                         </ActForm>
                       </details>
                     )}
-                  </Card>
-                </li>
+                  </div>
+                </Baris>
               ))}
-            </ul>
+            </DaftarPadat>
+            </Saring>
             {isCore && (
               <p className="mt-4 text-sm text-ink-3">
                 Peranmu sendiri diubah oleh Inti Organisasi lain. Semua

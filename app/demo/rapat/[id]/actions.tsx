@@ -18,7 +18,7 @@ export function MeetingActions({ id, title, day, time, place, done }: { id: stri
   const manage = lead && !done && !cancelled;
   return (
     <Card>
-      <h2 className="text-2xl font-bold">Tindakan</h2>
+      <h2 className="text-lg font-bold">Tindakan</h2>
       <div className="mt-3 flex flex-wrap gap-3">
         <Btn onClick={() => download(`${id}.ics`, ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//OrgaFlow//Demo//ID", "BEGIN:VEVENT", `UID:${id}@orgaflow.demo`, "DTSTAMP:20261218T000000Z", `DTSTART:${stamp}`, `SUMMARY:${title}`, `LOCATION:${place}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n"), "text/calendar")}>Pasang di kalender</Btn>
         {core && (

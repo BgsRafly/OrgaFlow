@@ -86,7 +86,7 @@ export function Peran() {
   }, []);
 
   return (
-    <section ref={root} id="peran" className="relative overflow-hidden px-5 py-20 md:px-[4.4vw] lg:flex lg:h-[min(62vw,920px)] lg:min-h-[740px] lg:items-center lg:justify-end lg:py-0">
+    <section ref={root} id="peran" className="relative overflow-hidden px-5 py-20 md:px-[4.4vw] lg:flex lg:min-h-[max(740px,min(62vw,920px))] lg:items-center lg:justify-end lg:py-14">
       <h2 className="text-4xl font-bold leading-none md:text-6xl lg:hidden">Satu akun, sesuai peranmu.</h2>
       {/* Desktop: kolam separuh, pusatnya di tepi kiri layar. */}
       <div
@@ -136,15 +136,6 @@ export function Peran() {
             </li>
           ))}
         </ul>
-        <p className="mt-5 flex items-center gap-4 rounded-[28px] bg-mint-soft p-3 pr-5 leading-snug">
-          <span className="tetes flex size-12 shrink-0 items-center justify-center">
-            <Icon name="bag" size={21} className="text-white" />
-          </span>
-          <span>
-            <strong className="block">Semua peran bisa belanja di toko</strong>
-            <span className="text-[15px] text-ink-2">Beli merchandise dari program kerja yang sedang diadakan.</span>
-          </span>
-        </p>
         <LinkButton href={`/daftar?sebagai=${ROLES[role].href}`} variant="secondary" className="mt-7">
           {ROLES[role].cta}
         </LinkButton>

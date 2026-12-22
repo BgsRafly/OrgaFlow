@@ -98,6 +98,9 @@ export const fmtDate = (v: string | null | undefined) =>
   v ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeZone: TZ }).format(new Date(v)) : "—";
 export const fmtDateTime = (v: string | null | undefined) =>
   v ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: TZ }).format(new Date(v)) : "—";
+/** Tanggal saja ("18") dan bulan singkat ("Des"), untuk blok tanggal di daftar. */
+export const fmtDay = (v: string) => new Intl.DateTimeFormat("id-ID", { day: "numeric", timeZone: TZ }).format(new Date(v));
+export const fmtMonth = (v: string) => new Intl.DateTimeFormat("id-ID", { month: "short", timeZone: TZ }).format(new Date(v));
 export const fmtRp = (n: number) => `Rp${new Intl.NumberFormat("id-ID").format(n)}`;
 
 /** Anggota aktif organisasi beserta namanya, untuk pilihan di form. */

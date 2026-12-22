@@ -75,7 +75,7 @@ export function Participation() {
             <Card key={e.id} index={i}>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h2 className="text-2xl font-bold">{e.name}</h2>
+                  <h2 className="text-lg font-bold">{e.name}</h2>
                   <p className="text-sm text-ink-3">{e.date}, {e.due}</p>
                 </div>
                 {!core && <Badge tone={mine[e.id] ? "ok" : "warn"}>{mine[e.id]?.status ?? "Belum diisi"}</Badge>}
@@ -110,7 +110,7 @@ export function Participation() {
         <div className="space-y-4">
           <Btn onClick={() => download("rekap-partisipasi.csv", ["Nama,Unit,Status", ...MEMBERS.map((m) => `${m.name},${m.unit},${all[m.name] ?? "Belum mengisi"}`)].join("\n"), "text/csv")}>Ekspor CSV</Btn>
           <Card>
-            <h2 className="text-2xl font-bold">{EVENTS[0].name}: per unit</h2>
+            <h2 className="text-lg font-bold">{EVENTS[0].name}: per unit</h2>
             <ul className="mt-4 space-y-4">
               {units.map((u) => {
                 const people = MEMBERS.filter((m) => m.unit === u);
@@ -125,7 +125,7 @@ export function Participation() {
             </ul>
           </Card>
           <Card>
-            <h2 className="text-2xl font-bold">Belum mengisi ({missing.length})</h2>
+            <h2 className="text-lg font-bold">Belum mengisi ({missing.length})</h2>
             <p className="mt-2 leading-7 text-ink-2">{missing.map((m) => m.name).join(", ") || "Semua sudah mengisi."}</p>
           </Card>
         </div>

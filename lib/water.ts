@@ -54,6 +54,8 @@ export type Scene =
       wave?: number;
       /** Genangan bebas alih-alih elips: lekuk dua sisi, lekuk tiga sisi, arah lekuk, dan kekotakan (2 = bulat). */
       shape?: readonly [number, number, number, number];
+      /** Pusaran: batas warna dan riak melengkung menjadi spiral yang berputar. 0 = kolam biasa. */
+      swirl?: number;
     }
   | { kind: "vessel"; up?: boolean; radius: number; inset?: number; a: Rgb; b: Rgb };
 
@@ -163,7 +165,7 @@ F field(vec2 p){
 float extra(vec2 p,F f){return 0.;}
 `,
   pool: `
-uniform vec4 uE; uniform vec3 uB; uniform vec3 uCo[4]; uniform float uSoft; uniform float uPour; uniform float uWave; uniform float uBand; uniform vec4 uShape;
+uniform vec4 uE; uniform vec3 uB; uniform vec3 uCo[4]; uniform float uSoft; uniform float uPour; uniform float uWave; uniform float uBand; uniform vec4 uShape; uniform float uSwirl;
 float BEAD(){return 22.;}
 F field(vec2 p){
  float grow=uPour>0.?smoothstep(.28,1.,uProg):uProg; vec2 R=max(uE.zw*mix(uPour>0.?.04:.0,1.,grow),vec2(1.));
@@ -179,8 +181,19 @@ F field(vec2 p){
  vec3 c=uCo[0]; c=mix(c,uCo[1],smoothstep(uB.x-s,uB.x+s,ee)); c=mix(c,uCo[2],smoothstep(uB.y-s,uB.y+s,ee)); c=mix(c,uCo[3],smoothstep(uB.z-s,uB.z+s,ee));
  float lo=uBand<.5?0.:(uBand<1.5?uB.x:(uBand<2.5?uB.y:uB.z)); float hi=uBand<.5?uB.x:(uBand<1.5?uB.y:(uBand<2.5?uB.z:1.));
  if(uBand>=0.) c=mix(c,c*.86+vec3(0.,.07,.07),smoothstep(lo-s,lo+s,ee)*smoothstep(hi+s,hi-s,ee));
+ if(uSwirl>0.){
+  // Pusaran: gelap dan dalam di pusat, lengan spiral logaritmik terang yang berputar masuk.
+  float ph=a*4.+log(max(ee,.03))*7.-uT*1.3*uSwirl+.35*vn(p/120.+uT*.08);
+  float arm=smoothstep(.72,1.,sin(ph))*smoothstep(.28,.78,ee);
+  float fine=smoothstep(.86,1.,sin(ph*2.+1.))*smoothstep(.4,.9,ee);
+  c=mix(uCo[0],uCo[1],smoothstep(.12,.68,ee)); c=mix(c,uCo[2],smoothstep(.62,1.,ee));
+  c=mix(c,uCo[3],clamp(arm*.55+fine*.3,0.,1.));
+  c*=.62+.38*smoothstep(0.,.5,ee);
+ }
  F f; f.d=d; f.uv=p; f.col=c; f.clr=0.; return f;}
 float extra(vec2 p,F f){vec2 v=(p-uE.xy)/max(uE.zw,vec2(1.)); float r=length(v)*min(uE.z,uE.w);
+ if(uSwirl>0.){ float e=max(length(v),.03); float ph=atan(v.y,v.x)*4.+log(e)*7.-uT*1.3*uSwirl;
+  return uWave*(sin(ph)*smoothstep(.15,.7,e)+.4*sin(ph*2.+1.)*smoothstep(.3,.85,e)-2.*exp(-e*e*10.)); }
  return uWave*sin(r/11.-uT*2.2)*exp(-r/(min(uE.z,uE.w)*.8));}
 `,
   vessel: `
@@ -434,6 +447,7 @@ function draw(e: Entry, now: number): boolean {
     g.uniform1f(u("uWave"), scene.wave ?? 2);
     g.uniform1f(u("uBand"), v.band);
     g.uniform4f(u("uShape"), ...(scene.shape ?? ([0, 0, 0, 2] as const)));
+    g.uniform1f(u("uSwirl"), scene.swirl ?? 0);
   } else {
     g.uniform1f(u("uUp"), scene.up ? 1 : 0);
     g.uniform1f(u("uRad"), scene.radius);

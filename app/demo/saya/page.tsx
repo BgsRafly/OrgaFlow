@@ -13,7 +13,7 @@ export default function DemoSaya() {
       <PageHead title="Kegiatanku" subtitle="Tugas, rapat, dan kepanitiaan yang kamu ikuti." />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card index={1}>
-          <h2 className="text-2xl font-bold">Tugasku</h2>
+          <h2 className="text-lg font-bold">Tugasku</h2>
           <ul className="mt-4 space-y-3">
             {MY_TASKS.filter((t) => seesProker(role, t.proker)).map((t) => (
               <li key={t.t} className="flex items-start gap-3">
@@ -30,7 +30,7 @@ export default function DemoSaya() {
           </ul>
         </Card>
         <Card index={2}>
-          <h2 className="text-2xl font-bold">Rapat yang kuikuti</h2>
+          <h2 className="text-lg font-bold">Rapat yang kuikuti</h2>
           <ul className="mt-4 space-y-3">
             {next.map((m) => (
               <li key={m.id} className="rounded-md border border-line bg-canvas p-3.5">

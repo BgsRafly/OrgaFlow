@@ -3,23 +3,29 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/app/_components/icon";
+import { Baris, DaftarPadat, Saring } from "@/app/_components/saring";
 import { MEETINGS } from "@/lib/demo-data";
+import { angkaTanggal } from "@/lib/tanggal";
 import { seesProker, useRole } from "../role";
-import { Badge, Card } from "../_ui";
+import { Badge } from "../_ui";
 
-const TABS = [
-  { id: "upcoming", label: "Mendatang" },
-  { id: "done", label: "Selesai" },
-  { id: "all", label: "Semua" },
-] as const;
-
-type Tab = (typeof TABS)[number]["id"];
+const STATUS = { upcoming: "Mendatang", done: "Selesai" } as const;
+const URUT = [
+  { key: "tanggal", label: "Tanggal" },
+  { key: "judul", label: "Judul" },
+];
 
 export function MeetingList() {
   const role = useRole();
-  const [tab, setTab] = useState<Tab>("upcoming");
   const [reminded, setReminded] = useState<Set<string>>(new Set(["m1"]));
-  const items = MEETINGS.filter((m) => seesProker(role, m.proker) && (tab === "all" || m.status === tab));
+  const items = MEETINGS.filter((m) => seesProker(role, m.proker));
+  const data = items.map((m) => ({
+    id: m.id,
+    cari: `${m.title} ${m.proker} ${m.place} ${m.agenda}`,
+    status: STATUS[m.status],
+    // Mendatang dulu, yang terdekat di atas; yang selesai menyusul, terbaru di atas.
+    urut: { tanggal: m.status === "upcoming" ? angkaTanggal(m.date) : 1e9 - angkaTanggal(m.date), judul: m.title },
+  }));
 
   function toggle(id: string) {
     setReminded((prev) => {
@@ -31,84 +37,49 @@ export function MeetingList() {
   }
 
   return (
-    <>
-      <div role="tablist" aria-label="Filter rapat" className="mb-5 flex gap-2">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            role="tab"
-            type="button"
-            aria-selected={tab === t.id}
-            onClick={() => setTab(t.id)}
-            className={`cair press h-11 px-5 text-sm font-semibold ${
-              tab === t.id
-                ? "cair-teal"
-                : "cair-kaca"
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      {items.length === 0 ? (
-        <Card>
-          <p className="text-ink-2">Belum ada rapat di kategori ini.</p>
-        </Card>
-      ) : (
-        <ul className="space-y-3">
-          {items.map((m, i) => {
-            const on = reminded.has(m.id);
-            return (
-              <li key={m.id}>
-                <Card index={i} lift className="relative flex flex-wrap items-center gap-4">
-                  <div className="w-16 shrink-0 text-center">
-                    <p className="text-xs font-semibold text-ink-3">
-                      {m.date.split(",")[0]}
-                    </p>
-                    <p className="display text-4xl font-bold leading-none">
-                      {m.date.split(" ")[1]}
-                    </p>
-                    <p className="text-xs text-ink-3">{m.date.split(" ")[2]}</p>
-                  </div>
-                  <div className="min-w-0 flex-1 basis-56">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-xl font-bold">
-                        <Link href={`/demo/rapat/${m.id}`} className="after:absolute after:inset-0 after:rounded-xl">
-                          {m.title}
-                        </Link>
-                      </h2>
-                      <Badge tone="info">{m.proker}</Badge>
-                      {m.status === "done" && <Badge tone={m.id === "m4" ? "ok" : "warn"}>{m.id === "m4" ? "Notulen diisi" : "Notulen belum diisi"}</Badge>}
-                    </div>
-                    <p className="mt-1 text-sm text-ink-2">
-                      {m.time}, {m.place}
-                    </p>
-                    <p className="mt-2 text-[15px] leading-6 text-ink-2">{m.agenda}</p>
-                  </div>
-                  {m.status === "upcoming" && (
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={on}
-                      onClick={() => toggle(m.id)}
-                      data-sfx={on ? "off" : "success"}
-                      className={`press relative z-10 inline-flex h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold ${
-                        on
-                          ? "border-teal bg-mint-soft text-teal-strong"
-                          : "border-line-strong bg-surface text-ink-2 hover:bg-muted"
-                      }`}
-                    >
-                      <Icon name={on ? "check" : "bell"} size={16} />
-                      {on ? "Pengingat aktif" : "Ingatkan saya"}
-                    </button>
-                  )}
-                </Card>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </>
+    <Saring data={data} label="rapat" status={Object.values(STATUS)} urut={URUT}>
+      <DaftarPadat label="Daftar rapat">
+        {items.map((m) => {
+          const on = reminded.has(m.id);
+          const [hari, tgl, bln] = m.date.replace(",", "").split(" ");
+          return (
+            <Baris key={m.id} id={m.id} className="group relative flex items-start gap-4 px-4 py-3.5 transition-colors hover:bg-mint/10 md:items-center md:px-5">
+              <div className="w-11 shrink-0 text-center leading-tight">
+                <p className="text-[11px] font-semibold text-ink-3">{hari}</p>
+                <p className="text-xl font-bold">{tgl}</p>
+                <p className="text-[11px] text-ink-3">{bln}</p>
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <Link href={`/demo/rapat/${m.id}`} className="font-bold after:absolute after:inset-0 group-hover:text-teal-strong">
+                    {m.title}
+                  </Link>
+                  <Badge tone="info">{m.proker}</Badge>
+                  {m.status === "done" && <Badge tone={m.id === "m4" ? "ok" : "warn"}>{m.id === "m4" ? "Notulen diisi" : "Notulen belum diisi"}</Badge>}
+                </div>
+                <p className="mt-0.5 text-sm text-ink-2">
+                  {m.time} · {m.place}
+                </p>
+                <p className="mt-0.5 truncate text-sm text-ink-3">{m.agenda}</p>
+              </div>
+              {m.status === "upcoming" && (
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={on}
+                  aria-label={`Pengingat ${m.title}`}
+                  onClick={() => toggle(m.id)}
+                  data-sfx={on ? "off" : "success"}
+                  className={`press relative z-10 inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-semibold md:px-4 ${on ? "bg-mint-soft text-teal-strong" : "text-ink-2 shadow-[inset_0_0_0_1px_var(--line)] hover:bg-muted"}`}
+                >
+                  <Icon name={on ? "check" : "bell"} size={16} />
+                  <span className="max-md:sr-only">{on ? "Pengingat aktif" : "Ingatkan saya"}</span>
+                </button>
+              )}
+            </Baris>
+          );
+        })}
+      </DaftarPadat>
+    </Saring>
   );
 }

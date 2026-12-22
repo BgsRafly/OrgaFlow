@@ -157,7 +157,7 @@ export default function KepanitiaanPage({
                   <Card key={c.id}>
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
-                        <h2 className="text-xl font-bold">{c.name}</h2>
+                        <h2 className="text-lg font-bold">{c.name}</h2>
                         <p className="mt-0.5 text-sm text-ink-3">
                           {prog.get(String(c.program_id)) ?? "Proker"} · tutup{" "}
                           {fmtDate(c.closes_on)} · periode{" "}
@@ -287,7 +287,7 @@ export default function KepanitiaanPage({
 
               {others.length > 0 && (
                 <Card>
-                  <h2 className="text-xl font-bold">Sedang dibuka</h2>
+                  <h2 className="text-lg font-bold">Sedang dibuka</h2>
                   <ul className="mt-3 space-y-2">
                     {others.map((c) => (
                       <li key={c.id}>

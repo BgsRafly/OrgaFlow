@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Empty, Loading, Shell } from "@/app/_app/shell";
 import { Icon, type IconName } from "@/app/_components/icon";
+import { Baris, DaftarPadat, Saring } from "@/app/_components/saring";
 import { PageHead } from "@/app/demo/_ui";
 import { fmtDateTime } from "@/lib/org";
 import { loadTasks, type Task } from "@/lib/tasks";
@@ -65,26 +66,33 @@ async function Tasks() {
           Undangan, LPJ yang perlu diperiksa, permohonan pinjam, pendaftar panitia, dan pesanan muncul di sini begitu ada.
         </Empty>
       ) : (
-        <div className="space-y-8">
-          {GROUPS.map((g) => {
-            const list = tasks.filter((t) => (KIND[t.kind]?.group ?? "Perlu kamu kerjakan") === g);
-            if (!list.length) return null;
-            return (
-              <section key={g}>
-                <h2 className="mb-3 text-xl font-bold">
-                  {g} <span className="font-normal text-ink-3">{list.length}</span>
-                </h2>
-                <ul className="grid gap-3 lg:grid-cols-2">
-                  {list.map((t, i) => (
-                    <li key={`${t.kind}-${t.href}-${i}`}>
-                      <TaskCard t={t} now={now} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            );
-          })}
-        </div>
+        <Saring
+          data={tasks.map((t, i) => ({
+            id: `${t.kind}-${t.href}-${i}`,
+            cari: `${t.title} ${t.detail} ${t.organization_name}`,
+            status: KIND[t.kind]?.group ?? "Perlu kamu kerjakan",
+            urut: {
+              mendesak: GROUPS.indexOf(KIND[t.kind]?.group ?? "Perlu kamu kerjakan") * 1e13 + (t.due ? new Date(t.due).getTime() : 9e12),
+              tenggat: t.due ? new Date(t.due).getTime() : 9e15,
+              org: t.organization_name,
+            },
+          }))}
+          label="tugas"
+          status={GROUPS.filter((g) => tasks.some((t) => (KIND[t.kind]?.group ?? "Perlu kamu kerjakan") === g))}
+          urut={[
+            { key: "mendesak", label: "Paling mendesak" },
+            { key: "tenggat", label: "Batas waktu" },
+            { key: "org", label: "Organisasi" },
+          ]}
+        >
+          <DaftarPadat label="Daftar tugas">
+            {tasks.map((t, i) => (
+              <Baris key={`${t.kind}-${t.href}-${i}`} id={`${t.kind}-${t.href}-${i}`}>
+                <TaskCard t={t} now={now} />
+              </Baris>
+            ))}
+          </DaftarPadat>
+        </Saring>
       )}
     </>
   );
@@ -94,18 +102,19 @@ function TaskCard({ t, now }: { t: Task; now: number }) {
   const k = KIND[t.kind] ?? { icon: "arus" as IconName, verb: "Buka" };
   const when = dueLabel(t.due, now);
   return (
-    <Link href={t.href} className="panel lift press flex h-full items-start gap-4 p-5">
-      <span aria-hidden="true" className="tetes flex size-11 shrink-0 items-center justify-center text-white">
-        <Icon name={k.icon} size={19} />
+    <Link href={t.href} className="press flex items-center gap-3 px-4 py-3 transition-colors hover:bg-mint/10 md:gap-4 md:px-5">
+      <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-mint-soft text-teal-strong">
+        <Icon name={k.icon} size={17} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm text-ink-3">{t.organization_name}</span>
-        <span className="block text-lg font-bold leading-snug">{t.title}</span>
-        <span className="mt-0.5 block text-ink-2">{t.detail}</span>
-        {when && <span className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-semibold ${when.tone}`}>{when.text}</span>}
+        <span className="block truncate font-semibold leading-snug">{t.title}</span>
+        <span className="block truncate text-sm text-ink-2">
+          {t.organization_name} · {t.detail}
+        </span>
       </span>
-      <span className="hidden shrink-0 items-center gap-1 self-center text-sm font-semibold text-teal-strong sm:inline-flex">
-        {k.verb} <Icon name="chevronRight" size={16} />
+      {when && <span className={`hidden shrink-0 rounded-full px-3 py-1 text-xs font-semibold sm:inline-block ${when.tone}`}>{when.text}</span>}
+      <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-teal-strong">
+        <span className="max-sm:sr-only">{k.verb}</span> <Icon name="chevronRight" size={16} />
       </span>
     </Link>
   );

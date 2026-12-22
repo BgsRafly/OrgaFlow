@@ -3,8 +3,9 @@ import { createAgendaAction } from "@/app/_actions/org";
 import { ActForm } from "@/app/_components/act";
 import { Area, In, Sel } from "@/app/_components/inputs";
 import { Empty, EmptyLine } from "@/app/_app/shell";
-import { Badge, Card, PageHead } from "@/app/demo/_ui";
-import { divisions, fmtDateTime } from "@/lib/org";
+import { Baris, DaftarPadat, Saring } from "@/app/_components/saring";
+import { Badge, PageHead } from "@/app/demo/_ui";
+import { divisions, fmtDateTime, fmtDay, fmtMonth } from "@/lib/org";
 import { Inactive, OrgPage } from "../_page";
 
 export default function RapatList({ params }: PageProps<"/org/[slug]/rapat">) {
@@ -56,32 +57,16 @@ export default function RapatList({ params }: PageProps<"/org/[slug]/rapat">) {
           { value: "", label: "Nanti saja, pilih orangnya di halaman agenda" },
         ];
 
-        const row = (a: (typeof list)[number], i: number) => (
-          <li key={a.id}>
-            <Link href={`/org/${org.slug}/rapat/${a.id}`} className="block">
-              <Card lift index={i} className="!p-4 md:!p-5">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <p className="font-bold">{a.title}</p>
-                    <p className="mt-0.5 text-sm text-ink-2">
-                      {fmtDateTime(a.starts_at)}
-                      {a.place ? ` · ${a.place}` : ""}
-                      {a.program_id && prog.get(String(a.program_id))
-                        ? ` · ${prog.get(String(a.program_id))}`
-                        : ""}
-                    </p>
-                  </div>
-                  <span className="flex gap-2">
-                    <Badge tone="neutral">
-                      {a.kind === "acara" ? "Acara" : "Rapat"}
-                    </Badge>
-                    {a.cancelled && <Badge tone="bad">Batal</Badge>}
-                  </span>
-                </div>
-              </Card>
-            </Link>
-          </li>
-        );
+        // Akan datang (terdekat dulu), lalu yang sudah lewat (terbaru dulu).
+        const ordered = [...upcoming, ...past];
+        const statusOf = (a: (typeof list)[number]) =>
+          a.cancelled ? "Batal" : a.ends_at >= now ? "Akan datang" : "Sudah lewat";
+        const data = ordered.map((a, i) => ({
+          id: String(a.id),
+          cari: `${a.title} ${a.place ?? ""} ${prog.get(String(a.program_id)) ?? ""} ${a.kind === "acara" ? "acara" : "rapat"}`,
+          status: statusOf(a),
+          urut: { waktu: i, judul: a.title },
+        }));
 
         return (
           <>
@@ -92,7 +77,7 @@ export default function RapatList({ params }: PageProps<"/org/[slug]/rapat">) {
             <Inactive status={org.status} />
 
             {(isCore || progOptions.length > 0) && org.status === "active" && (
-              <details id="buat" className="panel mb-6 p-5 md:p-6">
+              <details id="buat" className="panel mb-4 p-4 md:p-5">
                 <summary className="cursor-pointer text-lg font-bold">
                   Buat agenda
                 </summary>
@@ -175,25 +160,54 @@ export default function RapatList({ params }: PageProps<"/org/[slug]/rapat">) {
                 Agenda muncul di sini setelah kamu diundang.
               </Empty>
             ) : (
-              <>
-                <h2 className="mb-3 text-xl font-bold">Akan datang</h2>
-                {upcoming.length === 0 ? (
-                  <div className="mb-6">
-                    <EmptyLine
-                      icon="calendar"
-                      title="Tidak ada agenda yang akan datang"
-                    />
+              <Saring
+                data={data}
+                label="agenda"
+                status={["Akan datang", "Sudah lewat", "Batal"].filter((x) => data.some((d) => d.status === x))}
+                urut={[
+                  { key: "waktu", label: "Waktu" },
+                  { key: "judul", label: "Judul" },
+                ]}
+              >
+                {upcoming.length === 0 && (
+                  <div className="mb-4">
+                    <EmptyLine icon="calendar" title="Tidak ada agenda yang akan datang" />
                   </div>
-                ) : (
-                  <ul className="mb-8 space-y-3">{upcoming.map(row)}</ul>
                 )}
-                {past.length > 0 && (
-                  <>
-                    <h2 className="mb-3 text-xl font-bold">Sudah lewat</h2>
-                    <ul className="space-y-3">{past.map(row)}</ul>
-                  </>
-                )}
-              </>
+                <DaftarPadat label="Daftar agenda">
+                  {ordered.map((a) => (
+                    <Baris
+                      key={a.id}
+                      id={String(a.id)}
+                      className={`group relative flex items-center gap-4 px-4 py-3 transition-colors hover:bg-mint/10 md:px-5 ${a.ends_at < now ? "text-ink-2" : ""}`}
+                    >
+                      <div className="w-11 shrink-0 text-center leading-tight">
+                        <p className="text-xl font-bold text-ink">{fmtDay(a.starts_at)}</p>
+                        <p className="text-[11px] text-ink-3">{fmtMonth(a.starts_at)}</p>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <Link
+                          href={`/org/${org.slug}/rapat/${a.id}`}
+                          className="block truncate font-bold text-ink after:absolute after:inset-0 group-hover:text-teal-strong"
+                        >
+                          {a.title}
+                        </Link>
+                        <p className="mt-0.5 truncate text-sm text-ink-2">
+                          {fmtDateTime(a.starts_at)}
+                          {a.place ? ` · ${a.place}` : ""}
+                          {a.program_id && prog.get(String(a.program_id))
+                            ? ` · ${prog.get(String(a.program_id))}`
+                            : ""}
+                        </p>
+                      </div>
+                      <span className="flex shrink-0 gap-2">
+                        <Badge tone="neutral">{a.kind === "acara" ? "Acara" : "Rapat"}</Badge>
+                        {a.cancelled && <Badge tone="bad">Batal</Badge>}
+                      </span>
+                    </Baris>
+                  ))}
+                </DaftarPadat>
+              </Saring>
             )}
           </>
         );

@@ -2,78 +2,78 @@
 
 import Link from "next/link";
 import { Icon } from "@/app/_components/icon";
-import { Water } from "@/app/_components/water";
-import { AIR, type Rgb, type Scene } from "@/lib/water";
+import { Baris, DaftarPadat, Saring } from "@/app/_components/saring";
+import { angkaTanggal } from "@/lib/tanggal";
 import { ProkerHead } from "../org-bits";
 import { prokersOf, useRole } from "../role";
-import { Badge } from "../_ui";
+import { Badge, Progress } from "../_ui";
 
-const pipa = (a: Rgb, b: Rgb): Scene => ({ kind: "vessel", radius: 60, inset: 5, a, b });
-// Warna aliran tiap proker sama dengan di peta arus.
-const COLOR: Record<string, Scene> = {
-  p1: pipa(AIR.teal, AIR.dalam),
-  p2: pipa(AIR.tinta, AIR.malam),
-  p3: pipa(AIR.mint, AIR.tengah),
-  p4: pipa(AIR.batu, AIR.tinta),
-};
+const URUT = [
+  { key: "hari", label: "Hari H terdekat" },
+  { key: "progres", label: "Progres terendah" },
+  { key: "nama", label: "Nama" },
+];
 
 export default function DemoProker() {
   const role = useRole();
+  const list = prokersOf(role);
+  const data = list.map((p) => ({
+    id: p.id,
+    cari: `${p.name} ${p.unit} ${p.lead}`,
+    status: p.status.label,
+    urut: { hari: angkaTanggal(p.period), progres: p.progress, nama: p.name },
+  }));
   return (
     <>
       <ProkerHead />
-      <ul className="space-y-12">
-        {prokersOf(role).map((p) => {
-          // Isi terlalu pendek untuk memuat angkanya: angka pindah ke kanan air.
-          const short = p.progress <= 18;
-          return (
-            <li key={p.id} className="group relative">
-              <div className="mb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <Saring data={data} label="proker" status={[...new Set(list.map((p) => p.status.label))]} urut={URUT}>
+        {/* Kepala kolom hanya di layar lebar. */}
+        <div aria-hidden="true" className="mb-2 hidden grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.3fr)] gap-6 px-5 text-xs font-semibold text-ink-3 lg:grid">
+          <span>Proker</span>
+          <span>Progres</span>
+          <span>Hari H</span>
+          <span>Anggaran terpakai</span>
+        </div>
+        <DaftarPadat label="Daftar proker">
+          {list.map((p) => {
+            const pakai = Math.round((Number(p.used.replace(/\D/g, "")) / Number(p.budget.replace(/\D/g, ""))) * 100);
+            return (
+              <Baris key={p.id} id={p.id} className="group relative grid gap-3 px-4 py-4 transition-colors hover:bg-mint/10 md:px-5 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.3fr)] lg:items-center lg:gap-6">
                 <div className="min-w-0">
-                  <h2 className="text-3xl font-bold leading-none group-hover:text-teal-strong">
-                    <Link href={`/demo/proker/${p.id}`} className="after:absolute after:inset-0 after:z-10">
+                  <div className="flex items-center gap-2">
+                    <Link href={`/demo/proker/${p.id}`} className="truncate font-bold after:absolute after:inset-0 group-hover:text-teal-strong">
                       {p.name}
                     </Link>
-                  </h2>
-                  <p className="mt-2 text-sm text-ink-2">
-                    {p.unit}, dipegang {p.lead}
+                    <Badge tone={p.status.tone}>{p.status.label}</Badge>
+                  </div>
+                  <p className="mt-0.5 truncate text-sm text-ink-2">
+                    {p.unit} · {p.lead}
+                  </p>
+                  <p className={`mt-1 flex items-center gap-1.5 text-sm ${p.status.tone === "warn" ? "text-warn" : "text-ink-3"}`}>
+                    <Icon name={p.status.tone === "warn" ? "warn" : "clock"} size={14} className="shrink-0" />
+                    <span className="truncate">{p.next}</span>
                   </p>
                 </div>
-                <Badge tone={p.status.tone}>{p.status.label}</Badge>
-              </div>
-              <div className="relative h-[72px]">
-                <Water scene={COLOR[p.id]} level={p.progress / 100} shadow={0} fps={30} />
-                <div className="glass glass-clear absolute inset-0 rounded-full" />
-                <p
-                  style={{ left: short ? `calc(${p.progress}% + 24px)` : 28 }}
-                  className={`display absolute inset-y-0 flex items-center text-2xl font-bold ${short ? "" : p.id === "p3" ? "text-[#202b37]" : "text-white"}`}
-                >
-                  {p.progress}%
+                <div className="flex items-center gap-3">
+                  <Progress value={p.progress} />
+                  <span className="w-10 shrink-0 text-right text-sm font-semibold tabular-nums">{p.progress}%</span>
+                </div>
+                <p className="text-sm">
+                  <span className="text-ink-3 lg:hidden">Hari H </span>
+                  <span className="font-semibold">{p.period}</span>
                 </p>
-              </div>
-              <dl className="mt-3 flex flex-wrap gap-x-8 gap-y-1 text-sm">
-                <div className="flex gap-1.5">
-                  <dt className="text-ink-3">Hari H</dt>
-                  <dd className="font-semibold">{p.period}</dd>
-                </div>
-                <div className="flex gap-1.5">
-                  <dt className="text-ink-3">Terpakai</dt>
-                  <dd>
-                    <span className="font-semibold">{p.used}</span> dari {p.budget}
-                  </dd>
-                </div>
-                <div className="flex items-center gap-1.5 text-ink-2">
-                  <dt>
-                    <Icon name={p.status.tone === "warn" ? "warn" : "clock"} size={15} className={p.status.tone === "warn" ? "text-warn" : "text-teal-strong"} />
-                    <span className="sr-only">Berikutnya</span>
-                  </dt>
-                  <dd>{p.next}</dd>
-                </div>
-              </dl>
-            </li>
-          );
-        })}
-      </ul>
+                <p className="text-sm">
+                  <span className="text-ink-3 lg:hidden">Terpakai </span>
+                  <span className="font-semibold tabular-nums">{p.used}</span>
+                  <span className="block text-xs text-ink-3">
+                    {pakai}% dari {p.budget}
+                  </span>
+                </p>
+              </Baris>
+            );
+          })}
+        </DaftarPadat>
+      </Saring>
     </>
   );
 }

@@ -111,7 +111,7 @@ function Structure({ only }: { only?: string }) {
     <div className="space-y-6">
       {COMMITTEES.filter((c) => !only || c.proker === only).map((c, i) => (
         <Card key={c.proker} index={i}>
-          <h2 className="text-2xl font-bold">{c.proker}</h2>
+          <h2 className="text-lg font-bold">{c.proker}</h2>
           <p className="text-sm text-ink-3">Inti proker: {c.chair}</p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {c.sections.map((s) => (

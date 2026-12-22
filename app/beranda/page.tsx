@@ -76,21 +76,21 @@ async function Account() {
 
   return (
     <>
-      <h1 className="text-4xl font-bold md:text-5xl">Halo, {name}</h1>
-      <p className="mt-2 text-ink-2">{user.email}</p>
+      <h1 className="text-2xl font-bold leading-tight md:text-[28px]">Halo, {name}</h1>
+      <p className="mt-0.5 text-sm text-ink-2">{user.email}</p>
 
       {user.isPlatformAdmin && (
         <Link
           href="/admin"
-          className="cair cair-teal press mt-6 inline-flex h-12 items-center px-6 text-[15px] font-semibold"
+          className="cair cair-teal press mt-4 inline-flex h-11 items-center px-5 text-sm font-semibold"
         >
           Buka verifikasi organisasi
         </Link>
       )}
 
-      <div className="mt-12 grid gap-8 xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-10">
+      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
-          <h2 className="text-2xl font-bold">Organisasimu</h2>
+          <h2 className="text-lg font-bold">Organisasimu</h2>
           {user.readError ? (
             <div className="panel mt-3 p-6 text-ink-2">
               <p className="font-semibold text-bad">
@@ -202,7 +202,7 @@ async function Account() {
             </div>
           )}
 
-          <h2 className="mt-12 text-2xl font-bold">Layanan untuk semua akun</h2>
+          <h2 className="mt-8 text-lg font-bold">Layanan untuk semua akun</h2>
           <ul className="mt-3 grid gap-3 md:grid-cols-3 xl:grid-cols-1 2xl:grid-cols-3">
             {SERVICES.map((s) => (
               <li key={s.href}>

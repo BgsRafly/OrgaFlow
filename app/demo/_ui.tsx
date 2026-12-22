@@ -13,10 +13,10 @@ export function PageHead({
   action?: ReactNode;
 }) {
   return (
-    <div className="rise mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="text-4xl font-bold leading-none md:text-5xl">{title}</h1>
-        <p className="mt-3 text-ink-2">{subtitle}</p>
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-bold leading-tight md:text-[28px]">{title}</h1>
+        <p className="mt-0.5 text-sm text-ink-2">{subtitle}</p>
       </div>
       {action}
     </div>
@@ -40,10 +40,10 @@ export function Progress({ value }: { value: number }) {
       aria-valuenow={value}
       aria-valuemin={0}
       aria-valuemax={100}
-      className="bejana h-4 w-full overflow-hidden rounded-full"
+      className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
     >
       <div
-        className="bejana-isi h-full rounded-full"
+        className="h-full rounded-full bg-teal"
         style={{ width: `${value}%` }}
       />
     </div>
@@ -64,7 +64,7 @@ export function Card({
   return (
     <div
       style={{ "--i": index } as CSSProperties}
-      className={`panel rise p-5 md:p-6 ${
+      className={`panel rise p-4 md:p-5 ${
         lift ? "lift" : ""
       } ${className}`}
     >
@@ -90,7 +90,7 @@ export function NewButton({ href, children }: { href: string; children: ReactNod
     <Link
       href={href}
       data-sfx="open"
-      className="cair cair-teal press inline-flex h-11 items-center gap-2 px-5 text-[15px] font-semibold"
+      className="cair cair-teal press inline-flex h-11 items-center gap-2 px-4 text-sm font-semibold"
     >
       <Icon name="plus" size={18} />
       {children}

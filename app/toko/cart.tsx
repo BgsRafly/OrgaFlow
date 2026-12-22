@@ -1,5 +1,6 @@
 "use client";
 
+import { Baris, Saring } from "@/app/_components/saring";
 import { useActionState, useEffect, useMemo, useState } from "react";
 import { placeOrderAction } from "@/app/_actions/org";
 import { BTN } from "@/app/_components/act";
@@ -48,44 +49,61 @@ export function Shop({ items }: { items: ShopItem[] }) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <div className="space-y-8">
-        {[...groups].map(([g, list]) => (
-          <section key={g}>
-            <h2 className="mb-3 text-lg font-bold">{g}</h2>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {list.map((i) => {
-                const q = cart[i.id] ?? 0;
-                return (
-                  <li key={i.id} className="panel p-5">
-                    <p className="font-bold">{i.name}</p>
-                    {i.description && <p className="mt-1 text-sm leading-6 text-ink-2">{i.description}</p>}
-                    <p className="mt-2 font-semibold">{rp(i.price)}</p>
-                    <p className="text-sm text-ink-3">{i.stock > 0 ? `Stok ${i.stock}` : "Habis"}</p>
-                    {i.stock > 0 &&
-                      (q === 0 ? (
-                        <button type="button" data-sfx="open" onClick={() => set(i.id, 1)} className={`${BTN} cair-teal mt-3`}>
-                          Tambah ke keranjang
+      <Saring
+        data={items.map((i) => ({
+          id: i.id,
+          cari: `${i.name} ${i.description} ${i.program} ${i.org}`,
+          status: `${i.org} · ${i.program}`,
+          urut: { baru: 0, nama: i.name, murah: i.price, mahal: -i.price },
+        }))}
+        label="barang"
+        status={[...groups.keys()]}
+        urut={[
+          { key: "baru", label: "Terbaru" },
+          { key: "nama", label: "Nama" },
+          { key: "murah", label: "Harga terendah" },
+          { key: "mahal", label: "Harga tertinggi" },
+        ]}
+      >
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {items.map((i) => {
+            const q = cart[i.id] ?? 0;
+            return (
+              <Baris key={i.id} id={i.id} className="panel flex flex-col p-4">
+                <p className="truncate text-xs text-ink-3">
+                  {i.org} · {i.program}
+                </p>
+                <p className="mt-0.5 font-bold">{i.name}</p>
+                {i.description && <p className="mt-1 line-clamp-2 text-sm leading-6 text-ink-2">{i.description}</p>}
+                <div className="mt-auto flex items-end justify-between gap-3 pt-3">
+                  <div>
+                    <p className="text-lg font-bold">{rp(i.price)}</p>
+                    <p className={`text-sm ${i.stock > 0 ? "text-ink-3" : "font-semibold text-bad"}`}>{i.stock > 0 ? `Stok ${i.stock}` : "Habis"}</p>
+                  </div>
+                  {i.stock > 0 &&
+                    (q === 0 ? (
+                      <button type="button" data-sfx="open" onClick={() => set(i.id, 1)} className={`${BTN} cair-teal`}>
+                        Tambah
+                      </button>
+                    ) : (
+                      <div className="flex items-center gap-1">
+                        <button type="button" aria-label={`Kurangi ${i.name}`} onClick={() => set(i.id, q - 1)} className={`${BTN} cair-kaca w-11 !px-0`}>
+                          −
                         </button>
-                      ) : (
-                        <div className="mt-3 flex items-center gap-2">
-                          <button type="button" aria-label={`Kurangi ${i.name}`} onClick={() => set(i.id, q - 1)} className={`${BTN} cair-kaca w-11 !px-0`}>
-                            −
-                          </button>
-                          <span aria-live="polite" className="w-8 text-center font-semibold">
-                            {q}
-                          </span>
-                          <button type="button" aria-label={`Tambah ${i.name}`} disabled={q >= i.stock} onClick={() => set(i.id, q + 1)} className={`${BTN} cair-kaca w-11 !px-0`}>
-                            +
-                          </button>
-                        </div>
-                      ))}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
-      </div>
+                        <span aria-live="polite" className="w-7 text-center font-semibold">
+                          {q}
+                        </span>
+                        <button type="button" aria-label={`Tambah ${i.name}`} disabled={q >= i.stock} onClick={() => set(i.id, q + 1)} className={`${BTN} cair-kaca w-11 !px-0`}>
+                          +
+                        </button>
+                      </div>
+                    ))}
+                </div>
+              </Baris>
+            );
+          })}
+        </ul>
+      </Saring>
 
       <aside className="panel h-fit p-5 lg:sticky lg:top-6">
         <h2 className="text-lg font-bold">Keranjang</h2>

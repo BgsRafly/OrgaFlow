@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { readNotifAction } from "@/app/_actions/org";
 import { ActButton } from "@/app/_components/act";
 import { Empty, Loading, Shell } from "@/app/_app/shell";
-import { Badge, Card, PageHead } from "@/app/demo/_ui";
+import { Baris, DaftarPadat, Saring } from "@/app/_components/saring";
+import { Badge, PageHead } from "@/app/demo/_ui";
 import { fmtDateTime, getSession } from "@/lib/org";
 
 export const metadata: Metadata = { title: "Notifikasi — OrgaFlow" };
@@ -36,30 +37,39 @@ async function List() {
       {list.length === 0 ? (
         <Empty title="Belum ada notifikasi" icon="bell">Undangan rapat, keputusan LPJ, status pendaftaran, dan pesanan muncul di sini.</Empty>
       ) : (
-        <ul className="space-y-3">
-          {list.map((n) => (
-            <li key={n.id}>
-              <Card className={`!p-4 md:!p-5 ${n.read_at ? "" : "ring-2 ring-teal"}`}>
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <p className="font-bold">{n.title}</p>
-                    {n.body && <p className="text-ink-2">{n.body}</p>}
-                    <p className="mt-1 text-sm text-ink-3">{fmtDateTime(n.created_at)}</p>
-                  </div>
-                  <Badge tone={n.read_at ? "neutral" : "info"}>{KIND[n.kind] ?? n.kind}</Badge>
+        <Saring
+          data={list.map((n) => ({
+            id: String(n.id),
+            cari: `${n.title} ${n.body ?? ""} ${KIND[n.kind] ?? n.kind}`,
+            status: n.read_at ? "Sudah dibaca" : "Belum dibaca",
+          }))}
+          label="notifikasi"
+          status={["Belum dibaca", "Sudah dibaca"]}
+        >
+          <DaftarPadat label="Daftar notifikasi">
+            {list.map((n) => (
+              <Baris key={n.id} id={String(n.id)} className={`flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:px-5 ${n.read_at ? "" : "bg-mint-soft/60"}`}>
+                <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${n.read_at ? "bg-transparent" : "bg-teal"}`} />
+                <div className="min-w-0 flex-1">
+                  <p className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold">{n.title}</span>
+                    <Badge tone={n.read_at ? "neutral" : "info"}>{KIND[n.kind] ?? n.kind}</Badge>
+                  </p>
+                  {n.body && <p className="text-sm text-ink-2">{n.body}</p>}
+                  <p className="text-xs text-ink-3">{fmtDateTime(n.created_at)}</p>
                 </div>
-                <div className="mt-3 flex flex-wrap items-center gap-3">
+                <div className="flex shrink-0 items-center gap-2">
+                  {!n.read_at && <ActButton action={readNotifAction} fields={{ id: n.id }} label="Tandai dibaca" />}
                   {n.href && (
-                    <Link href={n.href} className="cair cair-teal press inline-flex h-11 items-center px-5 text-sm font-semibold">
+                    <Link href={n.href} className="cair cair-teal press inline-flex h-11 items-center px-4 text-sm font-semibold">
                       Buka
                     </Link>
                   )}
-                  {!n.read_at && <ActButton action={readNotifAction} fields={{ id: n.id }} label="Tandai dibaca" />}
                 </div>
-              </Card>
-            </li>
-          ))}
-        </ul>
+              </Baris>
+            ))}
+          </DaftarPadat>
+        </Saring>
       )}
     </>
   );

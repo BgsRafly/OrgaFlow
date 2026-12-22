@@ -29,7 +29,7 @@ export function AgendaCard() {
   const rows = AGENDA.filter((a) => seesProker(role, a.proker) && a.day - TODAY <= 7 && (filter === "Semua" || a.kind === filter));
   return (
     <Card>
-      <h2 className="mb-3 text-lg font-bold">Pengingat rapat dan acara (7 hari)</h2>
+      <h2 className="mb-3 font-bold">Pengingat rapat dan acara (7 hari)</h2>
       <Tabs label="Jenis agenda" tabs={FILTERS} value={filter} onChange={setFilter} />
       <ul className="divide-y divide-line">
         {rows.map((a) => {
@@ -74,7 +74,7 @@ export function SeriesCard() {
   return (
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold">Rangkaian proker</h2>
+        <h2 className="font-bold">Rangkaian proker</h2>
         {list.length > 1 && <select aria-label="Pilih proker" value={id} onChange={(e) => setId(e.target.value)} className={`${INPUT} h-11 !w-auto`}>
           {list.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
         </select>}

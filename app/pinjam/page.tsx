@@ -62,7 +62,7 @@ async function Content() {
           const ended = c ? c.period_end < today : true;
           return (
             <Card key={r.id}>
-              <h2 className="text-xl font-bold">{c?.name}</h2>
+              <h2 className="text-lg font-bold">{c?.name}</h2>
               <p className="mt-1 text-sm text-ink-2">
                 Periode {fmtDate(c?.period_start)} – {fmtDate(c?.period_end)}
               </p>
@@ -86,7 +86,7 @@ async function Content() {
       )}
 
       <Card>
-        <h2 className="text-xl font-bold">Pinjamanku</h2>
+        <h2 className="text-lg font-bold">Pinjamanku</h2>
         <div className="mt-3">
           <LoanList rows={(loans.data ?? []) as LoanRow[]} resourceName={(id) => rname.get(id) ?? "Barang"} uid={uid} />
         </div>

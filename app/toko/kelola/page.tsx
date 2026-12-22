@@ -84,11 +84,11 @@ async function List() {
 
   return (
     <>
-      <h2 className="mb-3 text-xl font-bold">Perlu diproses ({open.length})</h2>
+      <h2 className="mb-3 text-lg font-bold">Perlu diproses ({open.length})</h2>
       {open.length === 0 ? <p className="mb-6 text-ink-2">Semua pesanan sudah diproses.</p> : <ul className="mb-8 space-y-4">{open.map(card)}</ul>}
       {done.length > 0 && (
         <>
-          <h2 className="mb-3 text-xl font-bold">Selesai dan batal</h2>
+          <h2 className="mb-3 text-lg font-bold">Selesai dan batal</h2>
           <ul className="space-y-4">{done.map(card)}</ul>
         </>
       )}

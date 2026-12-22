@@ -664,3 +664,50 @@ body {
     animation: none;
   }
 }
+
+/* Kilau yang mengalir turun di sungai section "Administrasinya ikut mengalir". */
+.sungai-alir {
+  animation: sungai-alir 1.6s linear infinite;
+}
+@keyframes sungai-alir {
+  to {
+    stroke-dashoffset: -0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sungai-alir {
+    animation: none;
+  }
+}
+
+
+/* Pembuka landing (app/_landing/pembuka.tsx). Hanya tampil bila skrip di <head>
+   memasang data-pembuka: kunjungan baru, di "/", tanpa reduced motion. */
+.pembuka {
+  display: none;
+}
+[data-pembuka] .pembuka {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--canvas);
+  /* Bila skrip halaman gagal dimuat, lapisan ini tetap terbuka sendiri. */
+  animation: pembuka-lepas 0.3s 6s forwards;
+}
+.pembuka > span {
+  position: relative;
+  /* Ruang untuk ekor huruf g, karena warnanya dari latar. */
+  padding-block: 0.2em;
+  color: transparent;
+  background-clip: text;
+  clip-path: inset(0 100% 0 0);
+}
+@keyframes pembuka-lepas {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

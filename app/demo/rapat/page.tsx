@@ -11,8 +11,14 @@ export default function DemoRapat() {
         subtitle="Pengingat muncul di aplikasi sebelum rapat dimulai."
         action={<LeadOnly><NewButton href="/demo/rapat/baru">Jadwalkan rapat</NewButton></LeadOnly>}
       />
-      <Calendar />
-      <MeetingList />
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0">
+          <MeetingList />
+        </div>
+        <aside aria-label="Kalender rapat" className="xl:sticky xl:top-6">
+          <Calendar />
+        </aside>
+      </div>
     </>
   );
 }
