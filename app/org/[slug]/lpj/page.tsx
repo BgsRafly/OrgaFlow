@@ -16,7 +16,7 @@ export default function LpjList({ params }: PageProps<"/org/[slug]/lpj">) {
         if (!canManageSome)
           return (
             <Empty
-              title="LPJ dikelola inti proker dan Inti Organisasi"
+              title="LPJ dikelola pengurus proker dan Inti Organisasi"
               icon="lpj"
               action={{
                 href: `/org/${org.slug}`,
@@ -89,7 +89,7 @@ export default function LpjList({ params }: PageProps<"/org/[slug]/lpj">) {
                     return (
                       <li key={p.id}>
                         <Link
-                          href={`/org/${org.slug}/proker/${p.id}`}
+                          href={`/org/${org.slug}/proker/${p.id}/lpj`}
                           className="font-semibold text-teal-strong"
                         >
                           {p.name}
@@ -117,7 +117,7 @@ export default function LpjList({ params }: PageProps<"/org/[slug]/lpj">) {
                   label: "Buka proker",
                 }}
               >
-                LPJ muncul di sini setelah inti proker mengajukannya dari
+                LPJ muncul di sini setelah pengurus proker mengajukannya dari
                 halaman proker.
               </Empty>
             ) : (

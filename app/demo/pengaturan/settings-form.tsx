@@ -17,7 +17,7 @@ const PREFS = [
 
 export function SettingsForm() {
   const { core, name, role } = useCan();
-  const shown = PREFS.filter((p) => (core ? p.id !== "status" : ["status", "umum", ...(role === "Umum" ? [] : ["rapat"])].includes(p.id)));
+  const shown = PREFS.filter((p) => (core || ["status", "umum", ...(role === "Umum" ? [] : ["rapat"])].includes(p.id)));
   const [prefs, setPrefs] = useState<Record<string, boolean>>({ rapat: true, lpj: true, pinjam: false, partisipasi: true, umum: true, status: true });
   const [saved, setSaved] = useState(false);
 

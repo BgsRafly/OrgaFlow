@@ -1,12 +1,8 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Icon } from "@/app/_components/icon";
-import { DIVISIONS, MEETINGS, MILESTONES, PROKERS } from "@/lib/demo-data";
-import { Badge, BackLink, Card, PageHead } from "../../_ui";
-import { DivisionFlow } from "./divisions";
-import { Manage } from "./manage";
-import { Tracking } from "./progress";
+import { PROKERS } from "@/lib/demo-data";
+import { Kerangka } from "./kerangka";
+import { Ringkasan } from "./ringkasan";
 
 export function generateStaticParams() {
   return PROKERS.map((p) => ({ id: p.id }));
@@ -25,47 +21,9 @@ async function Content({ params }: { params: PageProps<"/demo/proker/[id]">["par
   const { id } = await params;
   const p = PROKERS.find((x) => x.id === id);
   if (!p) notFound();
-  const steps = MILESTONES[p.id] ?? [];
-  const related = MEETINGS.filter((m) => m.proker === p.name);
-
   return (
-    <>
-      <BackLink href="/demo/proker">Semua proker</BackLink>
-      <PageHead title={p.name} subtitle={`${p.unit}, dipegang ${p.lead}. Hari H ${p.period}.`} action={<Badge tone={p.status.tone}>{p.status.label}</Badge>} />
-      <DivisionFlow list={DIVISIONS[p.id]} period={p.period} />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <div className="space-y-6">
-          <Tracking initial={steps} next={p.next} date={p.period} />
-        </div>
-        <div className="space-y-6">
-          <Manage name={p.name} lead={p.lead} budget={p.budget} />
-          <Card index={3}>
-            <h2 className="text-lg font-bold">Anggaran</h2>
-            <p className="mt-3 text-2xl font-bold">{p.used}</p>
-            <p className="text-sm text-ink-3">terpakai dari {p.budget}</p>
-          </Card>
-          <Card index={4}>
-            <h2 className="text-lg font-bold">Rapat terkait</h2>
-            {related.length === 0 ? (
-              <p className="mt-3 text-ink-2">Belum ada rapat.</p>
-            ) : (
-              <ul className="mt-3 space-y-2">
-                {related.map((m) => (
-                  <li key={m.id}>
-                    <Link href={`/demo/rapat/${m.id}`} className="press nudge flex items-center justify-between gap-2 rounded-md border border-line p-3 hover:bg-canvas">
-                      <span className="min-w-0 truncate text-[15px] font-medium">{m.title}</span>
-                      <Icon name="chevronRight" size={16} className="nudge-icon shrink-0 text-ink-3" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <Link href="/demo/kepanitiaan" className="nudge press mt-2 inline-flex h-11 items-center gap-1 text-sm font-semibold text-teal-strong">
-              Lihat kepanitiaan <Icon name="arrowRight" size={16} className="nudge-icon" />
-            </Link>
-          </Card>
-        </div>
-      </div>
-    </>
+    <Kerangka id={p.id} bagian="">
+      <Ringkasan p={p} />
+    </Kerangka>
   );
 }

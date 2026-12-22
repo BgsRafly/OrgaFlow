@@ -106,7 +106,14 @@ export default function RapatDetail({
 
         return (
           <>
-            <BackLink href={`/org/${org.slug}/rapat`}>Semua agenda</BackLink>
+            <div className="flex flex-wrap gap-x-6">
+              <BackLink href={`/org/${org.slug}/rapat`}>Semua agenda</BackLink>
+              {program.data && (
+                <BackLink href={`/org/${org.slug}/proker/${program.data.id}/rapat`}>
+                  Rapat {program.data.name}
+                </BackLink>
+              )}
+            </div>
             <PageHead
               title={a.title}
               subtitle={`${fmtDateTime(a.starts_at)} – ${fmtDateTime(a.ends_at)}${a.place ? ` · ${a.place}` : ""}`}
@@ -451,7 +458,7 @@ export default function RapatDetail({
                               ? [
                                   {
                                     value: "panitia",
-                                    label: "Inti proker dan panitia",
+                                    label: "Seluruh tim dan panitia",
                                   },
                                 ]
                               : []),

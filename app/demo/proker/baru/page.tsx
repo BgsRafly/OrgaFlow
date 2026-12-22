@@ -6,7 +6,7 @@ export default function ProkerBaru() {
   return (
     <>
       <BackLink href="/demo/proker">Semua proker</BackLink>
-      <PageHead title="Proker baru" subtitle="Isi data dasar dan tunjuk inti prokernya. Tahapan dan panitia diatur oleh inti proker." />
+      <PageHead title="Masukkan proker" subtitle="Isi datanya, lalu masukkan ketua dan timnya. Mereka yang menjalankan prokernya." />
       <DemoForm
         submitLabel="Simpan proker"
         backHref="/demo/proker"
@@ -16,7 +16,9 @@ export default function ProkerBaru() {
         fields={[
           { name: "name", label: "Nama proker", placeholder: "Contoh: Temu Anggota 2027" },
           { name: "unit", label: "Unit penyelenggara", type: "select", options: ["Acara", "Pelatihan", "Sosial", "Kemitraan"] },
-          { name: "lead", label: "Inti proker", type: "select", options: MEMBERS.map((m) => m.name), hint: "Orang ini bisa mengatur proker ini, dan hanya proker ini." },
+          { name: "lead", label: "Ketua proker", type: "select", options: MEMBERS.map((m) => m.name), hint: "Boleh dari Inti Organisasi atau Anggota. Ketua mengatur proker ini saja." },
+          { name: "koor", label: "Koordinator", type: "people", options: MEMBERS.map((m) => m.name), required: false, hint: "Membantu ketua mengurus satu seksi." },
+          { name: "members", label: "Anggota proker", type: "people", options: MEMBERS.map((m) => m.name), required: false },
           { name: "date", label: "Tanggal pelaksanaan", type: "date" },
           { name: "budget", label: "Anggaran (Rp)", type: "number" },
           { name: "goal", label: "Tujuan", type: "textarea", required: false },

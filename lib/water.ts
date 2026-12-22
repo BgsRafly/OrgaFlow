@@ -9,6 +9,8 @@ const hex = (h: string): Rgb => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2),
 export const AIR = {
   tinta: hex("#24384A"),
   teal: hex("#0F8B8D"),
+  /** Teal yang cukup gelap untuk teks putih kecil di atasnya. */
+  tealTeks: hex("#0C7779"),
   mint: hex("#7FD0C9"),
   batu: hex("#3E5F78"),
   dalam: hex("#0A5F66"),

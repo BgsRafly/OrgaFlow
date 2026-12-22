@@ -19,12 +19,10 @@ export async function loginAction(
   const password = String(formData.get("password") ?? "");
   const values = { email };
 
-  if (!EMAIL_RE.test(email)) {
-    return { errors: { email: "Masukkan alamat email yang valid." }, values };
-  }
-  if (!password) {
-    return { errors: { password: "Masukkan kata sandi." }, values };
-  }
+  const errors: Record<string, string> = {};
+  if (!EMAIL_RE.test(email)) errors.email = "Masukkan alamat email yang valid.";
+  if (!password) errors.password = "Masukkan kata sandi.";
+  if (Object.keys(errors).length > 0) return { errors, values };
 
   const supabase = await createClient();
   if (!supabase) return { error: NOT_CONFIGURED, values };

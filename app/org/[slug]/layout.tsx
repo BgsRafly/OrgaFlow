@@ -6,7 +6,7 @@ import { getOrg } from "@/lib/org";
 import { orgMenu } from "./modules";
 
 // Ruang kerja organisasi memakai kerangka yang sama dengan halaman akun.
-// Menu dihitung dari peran: Inti Organisasi, Inti Proker, atau Anggota.
+// Menu dihitung dari peran: Inti Organisasi atau Anggota, ditambah proker yang diikuti.
 
 export default function OrgLayout({
   children,

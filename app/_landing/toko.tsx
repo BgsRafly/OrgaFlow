@@ -22,7 +22,7 @@ const BARANG = [
 ];
 
 const POIN = [
-  ["Inti proker yang berjualan", "untuk program kerjanya sendiri."],
+  ["Pengurus proker yang berjualan", "untuk program kerjanya sendiri."],
   ["Semua peran bisa memesan", "anggota sampai pengguna umum."],
   ["Pesanan terpantau", "dari masuk sampai diambil."],
 ] as const;
@@ -179,7 +179,7 @@ export function Toko() {
       </div>
 
         <div className="relative z-20 order-first flex justify-center md:pointer-events-none md:absolute md:inset-0 md:items-center">
-          <div ref={teks} className="glass-navy pointer-events-auto mx-auto flex w-full max-w-md flex-col items-center rounded-[2rem] px-5 py-6 text-center shadow-[0_20px_50px_-20px_rgb(4_30_38/0.6)] ring-1 ring-white/20 backdrop-blur-xl md:max-w-[28rem] md:px-8 md:py-8">
+          <div ref={teks} className="glass-navy pointer-events-auto mx-auto flex w-full max-w-md flex-col items-center rounded-[2rem] px-5 py-6 text-center shadow-[0_20px_50px_-20px_rgb(4_30_38/0.6)] ring-1 ring-white/20 backdrop-blur-xl md:max-w-[34rem] md:px-8 md:py-8">
             <h2 className="text-balance text-[1.85rem] font-bold leading-none text-white [text-shadow:0_2px_18px_rgb(4_30_38/0.55)] md:text-[clamp(2.6rem,3.6vw,3.5rem)]">Merchandise, satu toko untuk semua.</h2>
             <ul className="mx-auto mt-5 flex w-fit flex-col gap-2 text-left">
               {POIN.map(([judul, isi]) => (

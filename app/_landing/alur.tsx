@@ -191,7 +191,7 @@ export function Alur() {
   ];
 
   return (
-    <section ref={root} id="cara-kerja" className="relative h-[420svh]">
+    <section ref={root} id="cara-kerja" className="relative h-[260svh]">
       <h2 className="sr-only">Cara kerja</h2>
       <div className="sticky top-0 h-[100svh] min-h-[640px] overflow-clip">
         {/* Nama tahap berdiri di belakang sungai, kakinya terendam. */}

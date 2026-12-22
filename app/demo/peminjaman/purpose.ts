@@ -9,7 +9,7 @@ import { applicants } from "../store";
  * Umum: hanya barang, hanya untuk kepanitiaan yang sudah menerimanya.
  */
 export function useLoanRules() {
-  const { core, inti, role, name } = useCan();
+  const { core, holds, role, name } = useCan();
   const mine = applicants.use().filter((a) => a.name === name && a.status === "Diterima");
   const umum = role === "Umum";
   const open = prokersOf(role).filter((p) => p.progress < 100);
@@ -17,8 +17,8 @@ export function useLoanRules() {
     core,
     umum,
     name,
-    label: umum ? "Untuk kepanitiaan" : inti ? "Untuk proker" : "Untuk kegiatan",
-    purposes: umum ? mine.map((a) => `Panitia ${a.proker}`) : [...open.map((p) => p.name), ...(inti ? [] : ["Kegiatan organisasi"])],
+    label: umum ? "Untuk kepanitiaan" : !core && holds.length ? "Untuk proker" : "Untuk kegiatan",
+    purposes: umum ? mine.map((a) => `Panitia ${a.proker}`) : [...open.map((p) => p.name), "Kegiatan organisasi", ...mine.map((a) => `Panitia ${a.proker}`)],
     allows: (kind: string) => !umum || kind === "Barang",
     items: ITEMS.filter((i) => !umum || i.kind === "Barang"),
   };

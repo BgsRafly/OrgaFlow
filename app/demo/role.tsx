@@ -5,30 +5,37 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { MEETINGS, PROKERS } from "@/lib/demo-data";
+import { MEETINGS, PROKERS, type Proker } from "@/lib/demo-data";
+import { tim, type Posisi } from "./store";
 
-export const ROLES = ["Inti Organisasi", "Inti Proker", "Anggota", "Umum", "Super Admin"] as const;
+// Tiga peran di organisasi, ditambah Super Admin yang mengelola platform.
+// Ketua, koordinator, dan anggota proker bukan peran: itu tugas per proker (lihat `tim`).
+export const ROLES = ["Inti Organisasi", "Anggota", "Umum", "Super Admin"] as const;
 export type Role = (typeof ROLES)[number];
 
 /** Orang contoh di balik tiap peran. */
 const PERSON: Record<Role, { name: string; position: string }> = {
   "Inti Organisasi": { name: "Nadia Putri", position: "Bendahara" },
-  "Inti Proker": { name: "Raka Mahendra", position: "Inti Temu Anggota" },
-  Anggota: { name: "Bagas Wicaksono", position: "Anggota" },
+  Anggota: { name: "Raka Mahendra", position: "Anggota" },
   Umum: { name: "Budi Santoso", position: "Umum" },
   "Super Admin": { name: "Admin OrgaFlow", position: "Super Admin" },
 };
 
-/** Proker yang terlihat oleh tiap peran. Inti Proker hanya memegang satu. */
-const SEES: Record<Role, string[]> = {
-  "Inti Organisasi": PROKERS.map((p) => p.id),
-  "Inti Proker": ["p1"],
-  Anggota: ["p1", "p2"],
-  Umum: [],
-  "Super Admin": [],
-};
+/** Tugas orang ini di sebuah proker. */
+const posisiDi = (role: Role, id: string): Posisi | undefined =>
+  role === "Umum" ? undefined : tim.get()[id]?.find((t) => t.nama === PERSON[role].name)?.posisi;
 
-export const prokersOf = (role: Role) => PROKERS.filter((p) => SEES[role].includes(p.id));
+/** Ketua dan koordinator mengurus prokernya; anggota proker hanya mengikuti. */
+const mengurus = (role: Role, id: string) => ["Ketua", "Koordinator"].includes(posisiDi(role, id) ?? "");
+
+/** Proker yang diikuti, beserta tugasnya. Ini yang tampil di menu samping. */
+export const prokerKu = (role: Role) => PROKERS.flatMap((p) => { const posisi = posisiDi(role, p.id); return posisi ? [{ ...p, posisi }] : []; });
+
+/** Proker yang diurus langsung. */
+export const heldBy = (role: Role) => PROKERS.filter((p) => mengurus(role, p.id));
+
+/** Proker yang terlihat: semuanya untuk Inti Organisasi, yang diikuti untuk Anggota. */
+export const prokersOf = (role: Role): Proker[] => (role === "Inti Organisasi" ? PROKERS : prokerKu(role));
 
 /** Rapat dan acara tingkat organisasi (bukan milik satu proker) hanya untuk Inti Organisasi. */
 export const seesProker = (role: Role, name: string) => role === "Inti Organisasi" || prokersOf(role).some((p) => p.name === name);
@@ -44,10 +51,10 @@ function subscribe(cb: () => void) {
 }
 
 export function useRole() {
+  // Tim proker ikut menentukan apa yang terlihat, jadi perubahannya ikut dipantau.
+  tim.use();
   return useSyncExternalStore(subscribe, () => role, () => "Inti Organisasi" as Role);
 }
-
-const HOME: Partial<Record<Role, string>> = { Umum: "/demo/kepanitiaan", "Super Admin": "/demo/admin" };
 
 export function RoleSwitch() {
   const current = useRole();
@@ -61,7 +68,7 @@ export function RoleSwitch() {
         onChange={(e) => {
           role = e.target.value as Role;
           listeners.forEach((l) => l());
-          if (!canOpen(role, path)) router.push(HOME[role] ?? "/demo");
+          if (!canOpen(role, path)) router.push("/demo");
         }}
         className="cair cair-kaca h-11 max-w-[10.5rem] px-4 text-sm font-semibold"
       >
@@ -73,40 +80,43 @@ export function RoleSwitch() {
   );
 }
 
-/** Ringkasan matriks hak akses PRD bagian 7. */
+/**
+ * Peran bertingkat: Umum, Anggota, Inti Organisasi.
+ * Yang lebih tinggi selalu membawa semua fitur di bawahnya.
+ */
 export function useCan() {
   const role = useRole();
   const core = role === "Inti Organisasi";
-  const inti = role === "Inti Proker";
+  const holds = heldBy(role);
   return {
     role,
     /** Mengurus organisasi secara keseluruhan. */
     core,
-    /** Memegang satu proker. */
-    inti,
-    /** Boleh mengelola isi proker yang sedang terlihat. Inti Proker hanya melihat prokernya sendiri. */
-    lead: core || inti,
+    /** Proker yang diurus langsung sebagai ketua atau koordinator. */
+    holds,
+    /** Mengurus minimal satu proker. */
+    lead: core || holds.length > 0,
     /** Boleh mengelola data milik proker ini. */
-    manages: (proker: string) => core || (inti && seesProker(role, proker)),
+    manages: (proker: string) => core || holds.some((p) => p.name === proker),
     ...PERSON[role],
   };
 }
 
-const PUBLIC = ["/demo/peminjaman", "/demo/kepanitiaan", "/demo/toko", "/demo/notifikasi", "/demo/lainnya", "/demo/pengaturan", "/o/"];
+const PUBLIC = ["/demo/peminjaman", "/demo/kepanitiaan", "/demo/toko", "/demo/notifikasi", "/demo/lainnya", "/demo/pengaturan", "/demo/gabung", "/o/"];
 const CORE_ONLY = ["/demo/unit", "/demo/audit", "/demo/anggota", "/demo/proker/baru"];
 
 export function canOpen(role: Role, path: string) {
   const at = (p: string) => path.startsWith(p);
-  if (role === "Super Admin") return at("/demo/admin") || at("/demo/lainnya");
+  if (role === "Super Admin") return path === "/demo" || at("/demo/admin") || at("/demo/lainnya");
   if (at("/demo/admin")) return false;
-  if (at("/demo/lpj/baru")) return role === "Inti Proker";
+  if (at("/demo/lpj/baru")) return heldBy(role).length > 0;
   if (role === "Inti Organisasi") return true;
-  if (role === "Umum") return PUBLIC.some(at);
+  if (role === "Umum") return path === "/demo" || PUBLIC.some(at);
   if (CORE_ONLY.some(at)) return false;
   const proker = path.match(/^\/demo\/proker\/(\w+)/)?.[1];
-  if (proker) return SEES[role].includes(proker);
+  if (proker) return prokersOf(role).some((p) => p.id === proker);
   const meeting = MEETINGS.find((m) => path === `/demo/rapat/${m.id}`);
   if (meeting) return seesProker(role, meeting.proker);
-  if (role === "Inti Proker") return !at("/demo/lpj/");
+  if (heldBy(role).length) return !at("/demo/lpj/");
   return !at("/demo/lpj") && path !== "/demo/rapat/baru";
 }

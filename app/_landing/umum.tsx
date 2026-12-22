@@ -11,7 +11,7 @@ import { gsap, scroll } from "./scroll";
 // Tiap genangan punya lekuknya sendiri, jadi tidak ada dua yang sama.
 type Bentuk = readonly [number, number, number, number];
 const genangan = (colors: readonly [Rgb, Rgb, Rgb, Rgb], shape: Bentuk): Scene => ({ kind: "pool", cx: 0.5, cy: 0.5, rx: 0.405, ry: 0.4, bands: [0.5, 0.78, 0.97], colors, soft: 0.16, wave: 1.6, shape });
-const HIJAU = [AIR.teal, AIR.teal, AIR.dalam, AIR.dalam] as const;
+const HIJAU = [AIR.dalam, AIR.dalam, AIR.teal, AIR.teal] as const;
 const TERANG = [AIR.pucat, AIR.muda, AIR.mint, AIR.mint] as const;
 const GELAP = [AIR.tinta, AIR.tinta, AIR.malam, AIR.malam] as const;
 
@@ -105,7 +105,7 @@ export function Umum() {
   return (
     <section ref={root} id="umum" className="relative scroll-mt-10 overflow-hidden pb-16 pt-24 lg:pb-24 lg:pt-32">
       <div className="relative z-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 px-5 md:px-[4.4vw]">
-        <h2 className="max-w-[12ch] text-4xl font-bold leading-none md:text-[clamp(3rem,6vw,5.6rem)]">Bukan anggota? Tetap bisa ikut.</h2>
+        <h2 className="max-w-[17ch] text-4xl font-bold leading-none md:text-[clamp(3rem,6vw,5.6rem)]">Bukan anggota? Tetap bisa ikut.</h2>
         <p className="max-w-[42ch] text-lg leading-8 text-ink-2">
           Organisasi bisa membuka kepanitiaannya untuk umum. Seret tetesmu ke kegiatan yang kamu suka, atau sentuh genangannya.
         </p>

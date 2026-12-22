@@ -4,39 +4,52 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/app/_components/icon";
+import { MenuProker } from "@/app/_components/menu-proker";
+import { ProkerNav } from "@/app/_components/proker-nav";
 import { isOff, menuLabel, useOrg } from "./org-store";
-import { canOpen, useRole } from "./role";
+import { canOpen, prokerKu, useRole } from "./role";
+import { useMenuProker } from "./proker/menu";
 
-type Item = { href: string; label: string; icon: IconName; also?: string[] };
+type Item = { href: string; label: string; icon: IconName };
 
-const MAIN: Item[] = [
-  { href: "/demo", label: "Arus", icon: "arus", also: ["/demo/proker"] },
+export const MAIN: Item[] = [
+  { href: "/demo", label: "Beranda", icon: "home" },
+  { href: "/demo/proker", label: "Proker", icon: "flag" },
   { href: "/demo/rapat", label: "Rapat", icon: "calendar" },
   { href: "/demo/lpj", label: "LPJ", icon: "lpj" },
   { href: "/demo/peminjaman", label: "Pinjam", icon: "package" },
   { href: "/demo/kepanitiaan", label: "Panitia", icon: "users" },
+  { href: "/demo/gabung", label: "Organisasi", icon: "layers" },
   { href: "/demo/toko", label: "Toko", icon: "bag" },
+  { href: "/demo/admin", label: "Verifikasi", icon: "shield" },
 ];
-const MORE: Item = { href: "/demo/lainnya", label: "Modul lain", icon: "grid" };
+const MORE: Item = { href: "/demo/lainnya", label: "Menu lainnya", icon: "grid" };
 
 
-const isOn = (path: string, i: Item) => (i.href === "/demo" ? path === "/demo" : path.startsWith(i.href)) || Boolean(i.also?.some((a) => path.startsWith(a)));
+const isOn = (path: string, i: Item) => (i.href === "/demo" ? path === "/demo" : path.startsWith(i.href));
 
 function useMenu() {
   const path = usePathname();
   const role = useRole();
   const org = useOrg();
-  const items = MAIN.filter((i) => !isOff(org, i.href) && canOpen(role, i.href));
+  const items = MAIN.filter((i) => !isOff(org, i.href) && canOpen(role, i.href) && (i.href !== "/demo/gabung" || role === "Umum"));
+  const proker = isOff(org, "/demo/proker") ? [] : prokerKu(role);
   const active = items.findIndex((i) => isOn(path, i));
-  return { path, org, items, active };
+  return { path, org, items, active, proker };
 }
 
 export function SideNav() {
-  const { org, items, active, path } = useMenu();
-  // Halaman di luar menu utama (anggota, pengaturan, dst.) masuk ke "Modul lain".
-  const list = [...items, MORE];
+  const { org, items, active, path, proker } = useMenu();
+  const role = useRole();
+  // Halaman di luar menu utama (anggota, pengaturan, dst.) masuk ke "Menu lainnya".
+  // Super Admin hanya punya dua halaman, jadi tidak perlu menu tambahan.
+  const list = role === "Super Admin" ? items : [...items, MORE];
+  const di = useMenuProker(path.split("/")[3]);
+  const ikut = proker.map((p) => ({ id: p.id, nama: p.name, posisi: p.posisi }));
+  if (di && path.startsWith("/demo/proker/") && canOpen(role, path)) return <MenuProker base="/demo/proker" home="/demo/proker" proker={di.proker} bagian={di.bagian} path={path} lain={ikut} />;
   const on = active >= 0 ? active : path === "/demo" ? -1 : items.length;
   return (
+    <>
     <nav aria-label="Menu utama" className="space-y-1">
       {list.map((it, i) => (
         <Link
@@ -44,7 +57,7 @@ export function SideNav() {
           href={it.href}
           aria-current={on === i ? "page" : undefined}
           className={`press relative flex h-11 items-center gap-3 overflow-hidden rounded-full px-4 text-[15px] font-semibold transition-colors ${
-            on === i ? "bg-teal text-white" : "text-ink-2 hover:bg-mint/25 hover:text-ink"
+            on === i ? "bg-teal-strong text-white" : "text-ink-2 hover:bg-mint/25 hover:text-ink"
           }`}
         >
           <Icon name={it.icon} size={21} className="relative" />
@@ -52,12 +65,14 @@ export function SideNav() {
         </Link>
       ))}
     </nav>
+    <ProkerNav base="/demo/proker" list={ikut} />
+    </>
   );
 }
 
 type New = { href: string; label: string; icon: IconName };
 const NEW: New[] = [
-  { href: "/demo/proker/baru", label: "Proker", icon: "arus" },
+  { href: "/demo/proker/baru", label: "Proker", icon: "flag" },
   { href: "/demo/rapat/baru", label: "Rapat", icon: "calendar" },
   { href: "/demo/lpj/baru", label: "LPJ", icon: "lpj" },
   { href: "/demo/peminjaman/baru", label: "Peminjaman", icon: "package" },
@@ -69,6 +84,7 @@ export function CreateMenu({ drop = false }: { drop?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const role = useRole();
   const org = useOrg();
+  const path = usePathname();
   const items = NEW.filter((n) => canOpen(role, n.href) && !isOff(org, n.href));
 
   useEffect(() => {
@@ -87,7 +103,8 @@ export function CreateMenu({ drop = false }: { drop?: boolean }) {
     };
   }, [open]);
 
-  if (!items.length) return null;
+  // Di dalam proker tiap sub menu punya tombolnya sendiri; tombol ini akan membawa keluar dari proker.
+  if (!items.length || (!drop && /^\/demo\/proker\/p\d/.test(path))) return null;
   return (
     <div ref={box} className={`relative ${drop ? "flex justify-center" : ""}`}>
       {open && (
@@ -132,7 +149,7 @@ export function BottomNav() {
   const { items } = useMenu();
   // Empat tempat saja di ponsel; sisanya lewat "Lainnya".
   const skip = role === "Umum" ? [] : ["/demo/peminjaman", "/demo/toko"];
-  const main = items.filter((i) => !skip.includes(i.href));
+  const main = items.filter((i) => !skip.includes(i.href)).slice(0, 4);
   const list = main.length < 4 ? [...main, MORE] : main;
   const cut = Math.ceil(list.length / 2);
   const create = NEW.some((n) => canOpen(role, n.href));
@@ -147,7 +164,7 @@ export function BottomNav() {
               key={it.href}
               href={it.href}
               aria-current={i === on ? "page" : undefined}
-              className={`press relative flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${i === on ? "text-teal-strong" : "text-ink-3"}`}
+              className={`press relative flex h-14 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${i === on ? "text-teal-strong" : "text-ink-3"}`}
             >
               {i === on && <span aria-hidden="true" className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-teal" />}
               <Icon name={it.icon} size={21} />

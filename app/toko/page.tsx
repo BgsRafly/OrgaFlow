@@ -49,6 +49,6 @@ async function Catalog() {
       program: prog.get(String(i.program_id))!.name,
       org: prog.get(String(i.program_id))!.organization_name,
     }));
-  if (items.length === 0) return <Empty title="Belum ada merchandise yang dijual" icon="bag">Barang muncul di sini setelah inti proker menambahkannya.</Empty>;
+  if (items.length === 0) return <Empty title="Belum ada merchandise yang dijual" icon="bag">Barang muncul di sini setelah pengurus proker menambahkannya.</Empty>;
   return <Shop items={items} />;
 }

@@ -11,7 +11,7 @@ import { useLoanRules } from "../purpose";
 // Jadwal yang sudah disetujui (contoh), untuk deteksi bentrok.
 const BOOKED = [{ item: "Aula serbaguna", date: "2026-12-22", from: "08:00", to: "16:00" }, { item: "Ruang rapat", date: "2026-12-18", from: "18:00", to: "21:00" }];
 
-export function LoanForm() {
+export function LoanForm({ khusus }: { khusus?: string }) {
   const { items, label, purposes, umum, name: me } = useLoanRules();
   const [picked, setName] = useState("");
   const [err, setErr] = useState("");
@@ -53,7 +53,7 @@ export function LoanForm() {
         setSent((s) => [...s, key]);
         const day = (d: string) => new Date(`${d}T00:00`).toLocaleDateString("id-ID", { day: "numeric", month: "short" });
         const when = room ? `${day(v.date)}, ${v.from} – ${v.to}` : v.back === v.date ? day(v.date) : `${day(v.date)} – ${day(v.back)}`;
-        loans.set((s) => [{ id: newId(), item: !room && Number(v.qty) > 1 ? `${v.qty} ${name}` : name, by: me, date: `${when} untuk ${v.for}`, status: { label: "Menunggu", tone: "warn" } }, ...s]);
+        loans.set((s) => [{ id: newId(), item: !room && Number(v.qty) > 1 ? `${v.qty} ${name}` : name, by: me, proker: (khusus ?? v.for).replace("Panitia ", ""), date: khusus ? when : `${when} untuk ${v.for}`, status: { label: "Menunggu", tone: "warn" } }, ...s]);
         play("success");
       }}>
         <label className="block text-sm font-semibold">{umum ? "Barang" : "Barang atau ruangan"}
@@ -61,11 +61,11 @@ export function LoanForm() {
             {items.map((i) => <option key={i.id}>{i.name}</option>)}
           </select>
         </label>
-        <label className="block text-sm font-semibold">{label}
+        {!khusus && <label className="block text-sm font-semibold">{label}
           <select name="for" className={`${INPUT} mt-1.5 h-11 font-normal`}>
             {purposes.map((p) => <option key={p}>{p}</option>)}
           </select>
-        </label>
+        </label>}
         <div className="grid gap-4 sm:grid-cols-2">
           {field("date", room ? "Tanggal pakai" : "Tanggal pinjam", "date")}
           {room ? field("people", "Jumlah peserta", "number", { min: 1 }) : field("back", "Tanggal kembali", "date")}
@@ -78,7 +78,7 @@ export function LoanForm() {
         {err && <p role="alert" className="text-sm text-bad">{err}</p>}
         <Btn type="submit" variant="primary" data-sfx="off">Ajukan peminjaman</Btn>
       </form>
-      {sent.length > 0 && !err && <p role="status" className="mt-3 text-sm text-ok">Pengajuan terkirim (mode demo). <Link href="/demo/peminjaman" className="font-semibold underline">Kembali ke peminjaman</Link></p>}
+      {sent.length > 0 && !err && <p role="status" className="mt-3 text-sm text-ok">Pengajuan terkirim (mode demo). {!khusus && <Link href="/demo/peminjaman" className="font-semibold underline">Kembali ke peminjaman</Link>}</p>}
     </Card>
   );
 }

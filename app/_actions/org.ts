@@ -50,8 +50,10 @@ export async function deleteAnnouncementAction(_: S, fd: FormData): Promise<S> {
 }
 
 export async function setMemberAction(_: S, fd: FormData): Promise<S> {
-  const role = str(fd, "role");
-  const jabatan = role === "core_admin" ? str(fd, "jabatan") || "lainnya" : null;
+  // Satu pilihan: "anggota", atau salah satu jabatan Inti Organisasi.
+  const pilih = str(fd, "jabatan") || "anggota";
+  const role = pilih === "anggota" ? "member" : "core_admin";
+  const jabatan = pilih === "anggota" ? null : pilih;
   return act("Peran anggota disimpan.", async ({ db }) => {
     const { error } = await db.rpc("set_member", {
       p_org: str(fd, "org"),
@@ -67,6 +69,26 @@ export async function setMemberAction(_: S, fd: FormData): Promise<S> {
 
 export async function regenerateInviteAction(_: S, fd: FormData): Promise<S> {
   return act("Kode undangan baru dibuat. Kode lama tidak berlaku lagi.", async ({ db }) => (await db.rpc("regenerate_invite", { p_org: str(fd, "org") })).error);
+}
+
+export async function saveRecruitmentAction(_: S, fd: FormData): Promise<S> {
+  const open = fd.get("open") === "on";
+  const closes_on = str(fd, "closes_on");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(closes_on)) return { error: "Isi tanggal penutupan." };
+  if (open && closes_on < new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date())) return { error: "Tanggal penutupan sudah lewat." };
+  return act(open ? "Pendaftaran anggota dibuka." : "Pendaftaran anggota ditutup.", async ({ db }) =>
+    (await db.from("org_recruitment").upsert({ organization_id: str(fd, "org"), open, closes_on, message: str(fd, "message").slice(0, 500), updated_at: new Date().toISOString() })).error);
+}
+
+export async function applyOrgAction(_: S, fd: FormData): Promise<S> {
+  const motive = str(fd, "motive");
+  if (motive.length < 3) return { error: "Tulis alasanmu ingin bergabung." };
+  return act("Lamaran terkirim. Kamu akan diberi tahu hasilnya.", async ({ db }) => (await db.rpc("apply_organization", { p_org: str(fd, "org"), p_motive: motive })).error);
+}
+
+export async function decideApplicationAction(_: S, fd: FormData): Promise<S> {
+  const terima = str(fd, "accept") === "1";
+  return act(terima ? "Pelamar diterima sebagai anggota." : "Lamaran ditolak.", async ({ db }) => (await db.rpc("decide_application", { p_id: str(fd, "id"), p_accept: terima })).error);
 }
 
 export async function addDivisionAction(_: S, fd: FormData): Promise<S> {
@@ -116,12 +138,22 @@ export async function saveStageAction(_: S, fd: FormData): Promise<S> {
 
 // ---------------------------------------------------------------- Proker
 
+/** Simpan ketua, koordinator, dan anggota proker sekaligus. */
+async function saveTeam(db: Db, program: string, fd: FormData) {
+  const ids = (k: string) => fd.getAll(k).map(String).filter(Boolean);
+  const [lead, koor, anggota] = [str(fd, "lead"), ids("koor"), ids("anggota")];
+  const { error } = await db.rpc("set_program_team", { p_program: program, p_lead: lead, p_koor: koor, p_anggota: anggota });
+  // Migrasi 0009 belum dijalankan: ketua dan koordinator tetap bisa disimpan cara lama.
+  if (error?.code === "PGRST202" && anggota.length === 0)
+    return (await db.rpc("set_program_core", { p_program: program, p_users: [lead, ...koor.filter((k) => k !== lead)] })).error;
+  return error;
+}
+
 export async function createProgramAction(_: S, fd: FormData): Promise<S> {
   const name = str(fd, "name");
-  const cores = fd.getAll("cores").map(String).filter(Boolean);
   const budget = num(fd, "budget") || 0;
   if (name.length < 3) return { error: "Nama proker minimal 3 huruf." };
-  if (cores.length === 0) return { error: "Pilih minimal satu inti proker." };
+  if (!str(fd, "lead")) return { error: "Pilih ketua proker." };
   if (budget < 0) return { error: "Anggaran tidak boleh negatif." };
   const { db, uid } = await getSession();
   const { data, error } = await db
@@ -140,8 +172,8 @@ export async function createProgramAction(_: S, fd: FormData): Promise<S> {
     .select("id")
     .single();
   if (error) return { error: explain(error) };
-  const set = await db.rpc("set_program_core", { p_program: data.id, p_users: cores });
-  if (set.error) return { error: `Proker dibuat, tetapi inti proker belum tersimpan: ${explain(set.error)}` };
+  const gagal = await saveTeam(db, data.id, fd);
+  if (gagal) return { error: `Proker sudah masuk, tetapi timnya belum tersimpan: ${explain(gagal)} Lanjutkan dari halaman proker, jangan kirim ulang.` };
   redirect(`/org/${str(fd, "slug")}/proker/${data.id}`);
 }
 
@@ -177,10 +209,9 @@ export async function progressAction(_: S, fd: FormData): Promise<S> {
   });
 }
 
-export async function setProgramCoreAction(_: S, fd: FormData): Promise<S> {
-  const cores = fd.getAll("cores").map(String).filter(Boolean);
-  if (cores.length === 0) return { error: "Pilih minimal satu inti proker." };
-  return act("Inti proker disimpan.", async ({ db }) => (await db.rpc("set_program_core", { p_program: str(fd, "program"), p_users: cores })).error);
+export async function setProgramTeamAction(_: S, fd: FormData): Promise<S> {
+  if (!str(fd, "lead")) return { error: "Pilih ketua proker." };
+  return act("Tim proker disimpan.", ({ db }) => saveTeam(db, str(fd, "program"), fd));
 }
 
 export async function addTaskAction(_: S, fd: FormData): Promise<S> {

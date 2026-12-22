@@ -11,7 +11,7 @@ function Kepala({ title, note }: { title: string; note: string }) {
   return (
     <header className="mb-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 md:mb-6">
       <h3 className="text-2xl font-bold md:text-3xl">{title}</h3>
-      <p aria-live="polite" className="text-[15px] font-semibold text-mint">{note}</p>
+      <p aria-live="polite" className="text-[15px] font-semibold text-[#e3f4f2]">{note}</p>
     </header>
   );
 }

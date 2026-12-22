@@ -44,7 +44,7 @@ export default function DemoLayout({ children }: LayoutProps<"/demo">) {
           <ThemeToggle />
           <SfxToggle className="max-sm:hidden!" />
           <NotifBell />
-          <Link href="/demo/lainnya" aria-label="Modul lain" className="cair cair-kaca press inline-flex size-11 items-center justify-center lg:hidden">
+          <Link href="/demo/lainnya" aria-label="Menu lainnya" className="cair cair-kaca press inline-flex size-11 items-center justify-center lg:hidden">
             <Icon name="grid" size={18} />
           </Link>
         </div>

@@ -78,7 +78,7 @@ const narrow = (cb: () => void) => {
 
 export function ArusMap() {
   const small = useSyncExternalStore(narrow, () => window.matchMedia("(max-width: 640px)").matches, () => false);
-  const { core, lead, role } = useCan();
+  const { core, role } = useCan();
   // Tiap peran hanya melihat aliran proker yang melibatkannya.
   const lanes = useMemo(() => {
     const own = LANES.filter((l) => prokersOf(role).some((p) => p.id === l.id));
@@ -238,7 +238,7 @@ export function ArusMap() {
               <strong>{drop.yes} hadir</strong>, {drop.wait} belum menjawab
             </p>
             <div className="relative z-10 mt-5 flex flex-wrap gap-2">
-              {lead && (
+              {core && (
                 <Btn disabled={sent.includes(drop.id)} data-sfx="success" onClick={() => setSent((s) => [...s, drop.id])}>
                   {sent.includes(drop.id) ? "Pengingat terkirim" : `Ingatkan ${drop.wait} orang`}
                 </Btn>

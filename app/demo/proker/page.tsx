@@ -5,7 +5,8 @@ import { Icon } from "@/app/_components/icon";
 import { Baris, DaftarPadat, Saring } from "@/app/_components/saring";
 import { angkaTanggal } from "@/lib/tanggal";
 import { ProkerHead } from "../org-bits";
-import { prokersOf, useRole } from "../role";
+import { prokerKu, prokersOf, useRole } from "../role";
+import { tim } from "../store";
 import { Badge, Progress } from "../_ui";
 
 const URUT = [
@@ -17,9 +18,12 @@ const URUT = [
 export default function DemoProker() {
   const role = useRole();
   const list = prokersOf(role);
+  const isiTim = tim.use();
+  const ketua = (id: string) => isiTim[id]?.find((t) => t.posisi === "Ketua")?.nama ?? "Belum ada ketua";
+  const tugasku = new Map(prokerKu(role).map((p) => [p.id, p.posisi]));
   const data = list.map((p) => ({
     id: p.id,
-    cari: `${p.name} ${p.unit} ${p.lead}`,
+    cari: `${p.name} ${p.unit} ${ketua(p.id)}`,
     status: p.status.label,
     urut: { hari: angkaTanggal(p.period), progres: p.progress, nama: p.name },
   }));
@@ -47,7 +51,7 @@ export default function DemoProker() {
                     <Badge tone={p.status.tone}>{p.status.label}</Badge>
                   </div>
                   <p className="mt-0.5 truncate text-sm text-ink-2">
-                    {p.unit} · {p.lead}
+                    {p.unit}, ketua {ketua(p.id)}{tugasku.has(p.id) && `. Kamu ${tugasku.get(p.id)!.toLowerCase()} di sini`}
                   </p>
                   <p className={`mt-1 flex items-center gap-1.5 text-sm ${p.status.tone === "warn" ? "text-warn" : "text-ink-3"}`}>
                     <Icon name={p.status.tone === "warn" ? "warn" : "clock"} size={14} className="shrink-0" />

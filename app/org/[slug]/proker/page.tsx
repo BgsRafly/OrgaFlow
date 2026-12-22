@@ -7,7 +7,7 @@ import { Baris, DaftarPadat, Saring } from "@/app/_components/saring";
 import { Badge, PageHead, Progress } from "@/app/demo/_ui";
 import { divisions, fmtDate, fmtRp, members } from "@/lib/org";
 import { Inactive, OrgPage } from "../_page";
-import { PeoplePicker } from "./people";
+import { TimPicker } from "./people";
 import { PROGRAM_STATUS } from "./labels";
 
 export default function ProkerList({
@@ -17,7 +17,8 @@ export default function ProkerList({
     <OrgPage
       params={params}
       module="proker"
-      render={async ({ db, org, isCore, leadIds }) => {
+      render={async ({ db, org, isCore, leadIds, proker }) => {
+        const posisi = new Map(proker.map((p) => [p.id, p.posisi]));
         const { data } = await db
           .from("programs")
           .select(
@@ -46,11 +47,11 @@ export default function ProkerList({
             {isCore && org.status === "active" && (
               <details id="buat" className="panel mb-4 p-4 md:p-5">
                 <summary className="flex h-11 cursor-pointer items-center font-bold">
-                  Buat proker baru
+                  Masukkan proker baru
                 </summary>
                 <ActForm
                   action={createProgramAction}
-                  submit="Buat proker"
+                  submit="Simpan proker"
                   hidden={{ org: org.id, slug: org.slug }}
                   className="mt-5 grid gap-4 md:grid-cols-2"
                 >
@@ -100,13 +101,8 @@ export default function ProkerList({
                     required={false}
                     hint="Dipakai untuk menghitung batas LPJ."
                   />
-                  <div className="md:col-span-2">
-                    <PeoplePicker
-                      name="cores"
-                      label="Inti proker"
-                      hint="Yang memegang proker ini. Orang paling atas yang dicentang jadi ketua proker."
-                      people={people.filter((p) => p.active)}
-                    />
+                  <div className="grid items-start gap-4 md:col-span-2 xl:grid-cols-3">
+                    <TimPicker people={people.filter((p) => p.active)} />
                   </div>
                 </ActForm>
               </details>
@@ -120,8 +116,8 @@ export default function ProkerList({
                 }
               >
                 {isCore
-                  ? "Buat proker pertama di atas."
-                  : "Proker muncul di sini setelah kamu ditunjuk jadi inti proker, diterima jadi panitia, atau diundang ke agendanya."}
+                  ? "Masukkan proker pertama di atas."
+                  : "Proker muncul di sini setelah Inti Organisasi memasukkanmu ke timnya, kamu diterima jadi panitia, atau kamu diundang ke agendanya."}
               </Empty>
             ) : (
               <Saring
@@ -163,7 +159,7 @@ export default function ProkerList({
                           {[
                             unitName.get(p.division_id ?? ""),
                             p.event_on ? `Pelaksanaan ${fmtDate(p.event_on)}` : null,
-                            leadIds.has(p.id) ? "Kamu inti proker" : null,
+                            posisi.has(p.id) ? `Kamu ${posisi.get(p.id)!.toLowerCase()} di sini` : null,
                           ]
                             .filter(Boolean)
                             .join(" · ") || "Tanggal belum diatur"}

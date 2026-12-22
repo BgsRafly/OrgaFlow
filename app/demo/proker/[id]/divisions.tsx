@@ -7,8 +7,8 @@ import { Btn } from "../../_kit";
 import { useCan } from "../../role";
 
 /** Progres tugas tiap divisi menuju Hari H, dengan divisi yang tertahan ditandai. */
-export function DivisionFlow({ list, period }: { list: Division[]; period: string }) {
-  const { lead } = useCan();
+export function DivisionFlow({ proker, list, period }: { proker: string; list: Division[]; period: string }) {
+  const lead = useCan().manages(proker);
   const [moved, setMoved] = useState(false);
   const total = list.reduce((a, d) => a + d.total, 0);
   const done = list.reduce((a, d) => a + d.done, 0);

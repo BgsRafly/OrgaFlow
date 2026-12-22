@@ -3,18 +3,20 @@
 import { useState } from "react";
 import { play } from "@/lib/sfx";
 import { Btn, INPUT } from "../_kit";
-import { prokersOf, useRole } from "../role";
+import { prokersOf, useCan } from "../role";
 import { Badge, Card } from "../_ui";
 
-type Committee = { name: string; until: string; quota: string; positions: string; status: string };
+type Committee = { proker: string; name: string; until: string; quota: string; positions: string; status: string };
 
-export function CreateCommittee() {
-  const prokers = prokersOf(useRole()).filter((p) => p.progress < 100);
-  const [list, setList] = useState<Committee[]>([{ name: "Panitia Temu Anggota", until: "2026-12-22", quota: "17", positions: "Acara, Humas, Perlengkapan, Dokumentasi", status: "Dibuka" }]);
+export function CreateCommittee({ khusus }: { khusus?: string }) {
+  const { role, manages } = useCan();
+  const prokers = prokersOf(role).filter((p) => p.progress < 100 && (khusus ? p.name === khusus : manages(p.name)));
+  const [list, setList] = useState<Committee[]>([{ proker: "Temu Anggota", name: "Panitia Temu Anggota", until: "2026-12-22", quota: "17", positions: "Acara, Humas, Perlengkapan, Dokumentasi", status: "Dibuka" }]);
   const [err, setErr] = useState("");
   return (
     <div className="space-y-4">
-      <Card>
+      {prokers.length === 0 && <p className="text-ink-2">Proker ini sudah selesai, jadi kepanitiaan baru tidak bisa dibuka.</p>}
+      {prokers.length > 0 && <Card>
         <h2 className="text-lg font-bold">Buat kepanitiaan</h2>
         <form noValidate className="mt-3 space-y-3" onSubmit={(e) => {
           e.preventDefault();
@@ -25,7 +27,7 @@ export function CreateCommittee() {
             return play("error");
           }
           setErr("");
-          setList((l) => [{ name: v.name, until: v.until, quota: v.quota, positions: v.positions, status: "Draf" }, ...l]);
+          setList((l) => [{ proker: v.proker, name: v.name, until: v.until, quota: v.quota, positions: v.positions, status: "Draf" }, ...l]);
           form.reset();
           play("success");
         }}>
@@ -49,9 +51,9 @@ export function CreateCommittee() {
           {err && <p role="alert" className="text-sm text-bad">{err}</p>}
           <Btn type="submit" variant="primary" data-sfx="off">Simpan sebagai draf</Btn>
         </form>
-      </Card>
+      </Card>}
       {list.map((c, i) => (
-        <Card key={list.length - i} className="flex flex-wrap items-center justify-between gap-3 !p-4">
+        (khusus && c.proker !== khusus) ? null : <Card key={list.length - i} className="flex flex-wrap items-center justify-between gap-3 !p-4">
           <div className="min-w-0 flex-1 basis-52">
             <p className="font-semibold">{c.name}</p>
             <p className="text-sm text-ink-3">Tutup {c.until}, kuota {c.quota}. {c.positions}</p>

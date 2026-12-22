@@ -7,15 +7,15 @@ import { saveOrg, useOrg } from "../../org-store";
 import { useCan } from "../../role";
 import { Card } from "../../_ui";
 
-export function MeetingActions({ id, title, day, time, place, done }: { id: string; title: string; day: string; time: string; place: string; done: boolean }) {
-  const { core, lead } = useCan();
+export function MeetingActions({ id, proker, title, day, time, place, done }: { id: string; proker: string; title: string; day: string; time: string; place: string; done: boolean }) {
+  const { core, manages } = useCan();
   const org = useOrg();
   const [msg, setMsg] = useState("");
   const [ask, setAsk] = useState(false);
   const [cancelled, setCancelled] = useState(false);
   const stamp = `202612${day.padStart(2, "0")}T${time.replace(".", "")}00`;
   const hasActivity = org.events.some((e) => e.id === id);
-  const manage = lead && !done && !cancelled;
+  const manage = manages(proker) && !done && !cancelled;
   return (
     <Card>
       <h2 className="text-lg font-bold">Tindakan</h2>

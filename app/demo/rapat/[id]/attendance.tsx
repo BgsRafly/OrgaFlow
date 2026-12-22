@@ -5,6 +5,7 @@ import { MEMBERS } from "@/lib/demo-data";
 import { play } from "@/lib/sfx";
 import { Btn, INPUT } from "../../_kit";
 import { useCan } from "../../role";
+import { rsvp } from "../../store";
 import { Card } from "../../_ui";
 
 type Answer = "Hadir" | "Tidak bisa" | "Belum menjawab";
@@ -13,9 +14,11 @@ const QUIET = ["Yoga Prasetyo", "Maya Puspita", "Ilham Maulana", "Joko Susilo", 
 const PEOPLE = [...MEMBERS].sort((a, b) => Number(QUIET.includes(a.name)) - Number(QUIET.includes(b.name)));
 const initials = (n: string) => n.split(" ").slice(0, 2).map((w) => w[0]).join("");
 
-export function Attendance({ done }: { done: boolean }) {
-  const { lead, name: ME } = useCan();
-  const [mine, setMine] = useState<"Hadir" | "Tidak bisa" | null>(done ? "Hadir" : null);
+export function Attendance({ id, proker, done }: { id: string; proker: string; done: boolean }) {
+  const { manages, name: ME } = useCan();
+  const lead = manages(proker);
+  const kunci = `${ME}|${id}`;
+  const mine = rsvp.use()[kunci] ?? (done ? "Hadir" : null);
   const [reason, setReason] = useState("");
   const [nudged, setNudged] = useState<string[]>([]);
   const answer = (n: string): Answer => (n === ME ? (mine ?? "Belum menjawab") : QUIET.includes(n) && !done ? "Belum menjawab" : "Hadir");
@@ -79,7 +82,7 @@ export function Attendance({ done }: { done: boolean }) {
         <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-3">
           <p className="font-semibold">Kamu hadir?</p>
           {(["Hadir", "Tidak bisa"] as const).map((a) => (
-            <Btn key={a} data-sfx="success" variant={mine === a ? "primary" : "secondary"} aria-pressed={mine === a} onClick={() => setMine(a)}>
+            <Btn key={a} data-sfx="success" variant={mine === a ? "primary" : "secondary"} aria-pressed={mine === a} onClick={() => rsvp.set((s) => ({ ...s, [kunci]: a }))}>
               {a}
             </Btn>
           ))}
@@ -103,8 +106,8 @@ export function Attendance({ done }: { done: boolean }) {
   );
 }
 
-export function Minutes({ done }: { done: boolean }) {
-  const { lead } = useCan();
+export function Minutes({ proker, done }: { proker: string; done: boolean }) {
+  const lead = useCan().manages(proker);
   const [minutes, setMinutes] = useState("");
   const [saved, setSaved] = useState(false);
   return (

@@ -9,7 +9,10 @@ import { canOpen, RoleSwitch, useCan, useRole } from "./role";
 import { Card, NewButton, PageHead } from "./_ui";
 
 export function OrgName() {
-  return <>{useOrg().name}</>;
+  const role = useRole();
+  const { name } = useOrg();
+  // Super Admin dan Umum tidak berada di dalam organisasi.
+  return <>{role === "Super Admin" ? "Pengelola platform" : role === "Umum" ? "Akun umum" : name}</>;
 }
 
 export function ModuleGate({ children }: { children: React.ReactNode }) {
@@ -41,12 +44,12 @@ export function UnitHead() {
 
 export function ProkerHead() {
   const { program } = useOrg();
-  const { core, inti } = useCan();
+  const { core } = useCan();
   return (
     <PageHead
       title={program}
-      subtitle={core ? "Pantau progres, anggaran, dan inti tiap proker." : inti ? "Proker yang kamu pegang." : "Proker yang melibatkanmu."}
-      action={core ? <NewButton href="/demo/proker/baru">{`Tambah ${program}`}</NewButton> : undefined}
+      subtitle={core ? "Masukkan proker, isi timnya, lalu pantau progres dan anggarannya." : "Proker yang kamu ikuti, beserta tugasmu di sana."}
+      action={core ? <NewButton href="/demo/proker/baru">{`Masukkan ${program}`}</NewButton> : undefined}
     />
   );
 }
@@ -80,7 +83,7 @@ export function NotifBell() {
       <Link href="/demo/notifikasi" aria-label={`Notifikasi, ${count} belum dibaca`} className="cair cair-kaca press inline-flex size-11 items-center justify-center">
         <Icon name="bell" size={18} />
       </Link>
-      <span aria-hidden="true" className="pointer-events-none absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full bg-teal-strong text-[11px] font-bold text-surface">
+      <span aria-hidden="true" className="pointer-events-none absolute -right-0.5 -top-0.5 flex size-5 items-center justify-center rounded-full bg-teal-strong text-xs font-bold text-white">
         {count}
       </span>
     </span>
@@ -95,6 +98,6 @@ const SUB: Record<string, [umum: string, inti: string, lain: string]> = {
 
 /** Judul halaman dengan keterangan dan tombol yang mengikuti peran. */
 export function RoleHead({ title, href, label }: { title: keyof typeof SUB; href?: string; label?: string }) {
-  const { role, inti } = useCan();
-  return <PageHead title={title} subtitle={SUB[title][role === "Umum" ? 0 : inti ? 1 : 2]} action={href && canOpen(role, href) ? <NewButton href={href}>{label}</NewButton> : undefined} />;
+  const { role, core, holds } = useCan();
+  return <PageHead title={title} subtitle={SUB[title][role === "Umum" ? 0 : !core && holds.length ? 1 : 2]} action={href && canOpen(role, href) ? <NewButton href={href}>{label}</NewButton> : undefined} />;
 }

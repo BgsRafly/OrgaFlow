@@ -47,11 +47,25 @@ export const getOrg = cache(async (slug: string) => {
     .eq("active", true)
     .maybeSingle<Me>();
   if (!me) notFound();
-  const { data: leads } = await db
-    .from("program_core_members")
-    .select("program_id")
-    .eq("organization_id", org.id)
-    .eq("user_id", uid);
+  type P = { name: string; status: string };
+  const milikku = (tabel: string, kolom: string) => db.from(tabel).select(kolom).eq("organization_id", org.id).eq("user_id", uid);
+  const [{ data: leads }, { data: ikut }, { data: panitia }, { data: semua }] = await Promise.all([
+    milikku("program_core_members", "program_id, is_lead, programs(name, status)").returns<{ program_id: string; is_lead: boolean; programs: P | null }[]>(),
+    milikku("program_members", "program_id, programs(name, status)").returns<{ program_id: string; programs: P | null }[]>(),
+    milikku("committee_registrations", "committees(program_id, programs(name, status))").eq("status", "accepted").returns<{ committees: { program_id: string; programs: P | null } | null }[]>(),
+    // Inti Organisasi bisa membuka semua proker, jadi menunya butuh semua namanya.
+    me.role === "core_admin"
+      ? db.from("programs").select("id, name").eq("organization_id", org.id).returns<{ id: string; name: string }[]>()
+      : Promise.resolve({ data: [] as { id: string; name: string }[] }),
+  ]);
+  // Tugas di tiap proker. Bila tercatat dua kali, yang paling tinggi yang dipakai.
+  const proker = new Map<string, { id: string; nama: string; posisi: "Ketua" | "Koordinator" | "Anggota" | "Panitia" }>();
+  const catat = (id: string | undefined, p: P | null | undefined, posisi: "Ketua" | "Koordinator" | "Anggota" | "Panitia") => {
+    if (id && p && p.status !== "cancelled" && !proker.has(id)) proker.set(id, { id, nama: p.name, posisi });
+  };
+  for (const l of leads ?? []) catat(l.program_id, l.programs, l.is_lead ? "Ketua" : "Koordinator");
+  for (const l of ikut ?? []) catat(l.program_id, l.programs, "Anggota");
+  for (const l of panitia ?? []) catat(l.committees?.program_id, l.committees?.programs, "Panitia");
   const leadIds = new Set((leads ?? []).map((l) => String(l.program_id)));
   return {
     db,
@@ -60,7 +74,14 @@ export const getOrg = cache(async (slug: string) => {
     me,
     isCore: me.role === "core_admin",
     leadIds,
-    /** Inti Organisasi atau Inti Proker di minimal satu proker. */
+    /** Proker yang diikuti beserta tugasnya, untuk menu samping. */
+    proker: [...proker.values()],
+    /** Semua proker yang bisa dibuka, untuk sub menunya. */
+    prokerBuka: [
+      ...[...proker.values()].map((p) => ({ ...p, posisi: `Kamu ${p.posisi.toLowerCase()}` })),
+      ...(semua ?? []).filter((p) => !proker.has(p.id)).map((p) => ({ id: p.id, nama: p.name, posisi: "Kamu pantau sebagai inti" })),
+    ],
+    /** Inti Organisasi, atau ketua/koordinator di minimal satu proker. */
     canManageSome: me.role === "core_admin" || leadIds.size > 0,
     on: (module: string) => org.modules.includes(module),
   };
@@ -81,6 +102,7 @@ export async function names(db: Db, ids: Iterable<string | null | undefined>) {
 
 export const JABATAN: Record<string, string> = {
   ketua_umum: "Ketua Umum",
+  wakil_ketua: "Wakil Ketua",
   sekretaris: "Sekretaris",
   bendahara: "Bendahara",
   ketua_unit: "Ketua Unit",

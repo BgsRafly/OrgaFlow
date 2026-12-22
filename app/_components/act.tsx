@@ -7,7 +7,7 @@ import type { FormState } from "@/lib/auth-shared";
 export type Action = (prev: FormState, fd: FormData) => Promise<FormState>;
 
 const INITIAL: FormState = {};
-const VARIANT = { primary: "cair-teal", secondary: "cair-kaca", danger: "cair-bad" } as const;
+const VARIANT = { primary: "cair-teal", secondary: "cair-kaca", danger: "cair-bad", fokus: "cair-mint" } as const;
 export const BTN = "cair press inline-flex min-h-11 items-center justify-center gap-2 px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60";
 
 /** Form yang menjalankan server action dan menampilkan hasilnya di dekat tombol. */

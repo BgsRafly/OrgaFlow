@@ -85,7 +85,7 @@ export default function TemplatePage({
             {list.length === 0 ? (
               <Empty title="Belum ada template" icon="file">
                 {isCore
-                  ? "Unggah format LPJ atau RAB di atas supaya inti proker memakai format yang sama."
+                  ? "Unggah format LPJ atau RAB di atas supaya pengurus proker memakai format yang sama."
                   : "Template muncul di sini setelah Inti Organisasi mengunggahnya."}
               </Empty>
             ) : (

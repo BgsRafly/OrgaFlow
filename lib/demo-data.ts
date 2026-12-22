@@ -51,7 +51,7 @@ export const PROKERS: Proker[] = [
   { id: "p1", name: "Temu Anggota", lead: "Raka Mahendra", unit: "Acara", period: "28 Des 2026", progress: 57, budget: "Rp 18.000.000", used: "Rp 9.400.000", status: { label: "Berjalan", tone: "ok" }, next: "Geladi resik 27 Des" },
   { id: "p2", name: "Hari Jadi", lead: "Salsabila Nur", unit: "Kemitraan", period: "24 Jan 2027", progress: 38, budget: "Rp 12.500.000", used: "Rp 3.100.000", status: { label: "Perlu perhatian", tone: "warn" }, next: "Dana sponsor belum cair, lewat 3 hari" },
   { id: "p3", name: "Bakti Sosial", lead: "Fikri Alamsyah", unit: "Sosial", period: "7 Des 2026", progress: 100, budget: "Rp 9.000.000", used: "Rp 8.450.000", status: { label: "Selesai", tone: "neutral" }, next: "LPJ menunggu tanda tanganmu" },
-  { id: "p4", name: "Kelas Relawan", lead: "Anindya Sari", unit: "Pelatihan", period: "21 Feb 2027", progress: 15, budget: "Rp 8.000.000", used: "Rp 0", status: { label: "Persiapan", tone: "info" }, next: "Survei lokasi 28 Des" },
+  { id: "p4", name: "Kelas Relawan", lead: "Nadia Putri", unit: "Pelatihan", period: "21 Feb 2027", progress: 15, budget: "Rp 8.000.000", used: "Rp 0", status: { label: "Persiapan", tone: "info" }, next: "Survei lokasi 28 Des" },
 ];
 
 /** Aliran tugas per divisi. `stuck` = alasan tertahan. Jumlahnya cocok dengan `progress`. */
@@ -200,11 +200,11 @@ export const ITEMS = [
   { id: "i7", name: "Aula serbaguna", kind: "Ruangan", total: 1, free: 0, place: "Lantai 1" },
 ];
 
-export const LOANS: { id: string; item: string; by: string; date: string; returnBy?: number; status: { label: string; tone: Tone } }[] = [
-  { id: "b1", item: "Proyektor", by: "Raka Mahendra", date: "19 Des, 18.00 – 21.00", status: { label: "Disetujui", tone: "ok" } },
-  { id: "b2", item: "Aula serbaguna", by: "Salsabila Nur", date: "24 Jan, 08.00 – 16.00", status: { label: "Menunggu", tone: "warn" } },
-  { id: "b4", item: "Sound system", by: "Anindya Sari", date: "14 – 15 Des", returnBy: 15, status: { label: "Dipinjam", tone: "info" } },
-  { id: "b3", item: "Tenda", by: "Fikri Alamsyah", date: "7 Des, 08.00 – 17.00", status: { label: "Dikembalikan", tone: "neutral" } },
+export const LOANS: { id: string; item: string; by: string; proker?: string; date: string; returnBy?: number; status: { label: string; tone: Tone } }[] = [
+  { id: "b1", item: "Proyektor", by: "Raka Mahendra", proker: "Temu Anggota", date: "19 Des, 18.00 – 21.00", status: { label: "Disetujui", tone: "ok" } },
+  { id: "b2", item: "Aula serbaguna", by: "Salsabila Nur", proker: "Hari Jadi", date: "24 Jan, 08.00 – 16.00", status: { label: "Menunggu", tone: "warn" } },
+  { id: "b4", item: "Sound system", by: "Anindya Sari", proker: "Kelas Relawan", date: "14 – 15 Des", returnBy: 15, status: { label: "Dipinjam", tone: "info" } },
+  { id: "b3", item: "Tenda", by: "Fikri Alamsyah", proker: "Bakti Sosial", date: "7 Des, 08.00 – 17.00", status: { label: "Dikembalikan", tone: "neutral" } },
 ];
 
 export const COMMITTEES = [
@@ -257,16 +257,17 @@ export type Notif = {
   tone: Tone;
 };
 
-const INTERNAL = ["Inti Organisasi", "Inti Proker", "Anggota"];
+const INTERNAL = ["Inti Organisasi", "Anggota"];
 
 export const NOTIFS: Notif[] = [
   { id: "n1", to: INTERNAL, title: "Rapat koordinasi panitia malam ini", body: "Hari ini pukul 19.00 di Ruang rapat.", when: "1 jam lalu", day: "Hari ini", kind: "Pengingat", href: "/demo/rapat/m1", action: "Konfirmasi", read: false, tone: "info" },
   { id: "n2", to: ["Inti Organisasi"], title: "LPJ menunggu pemeriksaanmu", body: "LPJ Bakti Sosial ada di tahap Bendahara.", when: "3 jam lalu", day: "Hari ini", kind: "Persetujuan", href: "/demo/lpj/l1", action: "Periksa", read: false, tone: "warn" },
-  { id: "n6", to: ["Inti Proker"], title: "Pendaftar panitia menunggu", body: "Putri Maharani mendaftar di seksi Acara.", when: "4 jam lalu", day: "Hari ini", kind: "Persetujuan", href: "/demo/kepanitiaan", action: "Seleksi", read: false, tone: "warn" },
+  { id: "n10", to: ["Inti Organisasi"], title: "Laras Ayu ingin menjadi anggota", body: "Pendaftaran masuk lewat open recruitment.", when: "3 jam lalu", day: "Hari ini", kind: "Persetujuan", href: "/demo/anggota", action: "Tinjau", read: false, tone: "warn" },
+  { id: "n6", to: ["Anggota"], title: "Pendaftar panitia menunggu", body: "Putri Maharani mendaftar di seksi Acara.", when: "4 jam lalu", day: "Hari ini", kind: "Persetujuan", href: "/demo/kepanitiaan", action: "Seleksi", read: false, tone: "warn" },
   { id: "n7", to: ["Umum"], title: "Kamu diterima di Panitia Hari Jadi", body: "Sekarang kamu bisa meminjam barang untuk kepanitiaan itu.", when: "5 jam lalu", day: "Hari ini", kind: "Kabar", href: "/demo/peminjaman", action: "Pinjam barang", read: false, tone: "ok" },
   { id: "n3", to: ["Inti Organisasi"], title: "Peminjaman Aula menunggu persetujuan", body: "Diajukan Salsabila Nur untuk 24 Jan.", when: "Kemarin", day: "Kemarin", kind: "Persetujuan", href: "/demo/peminjaman", action: "Tinjau", read: false, tone: "warn" },
-  { id: "n8", to: ["Inti Proker"], title: "Pesanan merchandise baru", body: "Citra Lestari memesan 2 Kaus Temu Anggota.", when: "Kemarin", day: "Kemarin", kind: "Kabar", href: "/demo/toko", action: "Lihat pesanan", read: false, tone: "info" },
-  { id: "n9", to: ["Anggota", "Umum"], title: "Merchandise Temu Anggota sudah dibuka", body: "Kaus dan lanyard bisa dipesan di Toko.", when: "Kemarin", day: "Kemarin", kind: "Kabar", href: "/demo/toko", action: "Buka toko", read: false, tone: "info" },
+  { id: "n8", to: ["Anggota"], title: "Pesanan merchandise baru", body: "Citra Lestari memesan 2 Kaus Temu Anggota.", when: "Kemarin", day: "Kemarin", kind: "Kabar", href: "/demo/toko", action: "Lihat pesanan", read: false, tone: "info" },
+  { id: "n9", to: [...INTERNAL, "Umum"], title: "Merchandise Temu Anggota sudah dibuka", body: "Kaus dan lanyard bisa dipesan di Toko.", when: "Kemarin", day: "Kemarin", kind: "Kabar", href: "/demo/toko", action: "Buka toko", read: false, tone: "info" },
   { id: "n4", to: ["Inti Organisasi"], title: "Proposal Kelas Relawan disetujui", body: "Proker masuk tahap persiapan.", when: "2 hari lalu", day: "Sebelumnya", kind: "Kabar", href: "/demo/proker/p4", action: "Lihat", read: true, tone: "ok" },
   { id: "n5", to: INTERNAL, title: "Pengumuman baru", body: "Rapat pleno 20 Desember wajib dihadiri.", when: "2 hari lalu", day: "Sebelumnya", kind: "Pengumuman", href: "/demo", action: "Lihat", read: true, tone: "neutral" },
 ];
@@ -275,6 +276,20 @@ export const ORG_REQUESTS: { id: string; name: string; type: string; applicant: 
   { id: "o1", name: "Klub Fotografi Lensa", type: "UKM / klub", applicant: "Laras Ayu", date: "17 Des 2026" },
   { id: "o2", name: "Karang Taruna Mekar Jaya", type: "Karang taruna", applicant: "Hendra Saputra", date: "16 Des 2026" },
   { id: "o3", name: "Komunitas Pecinta Alam Rimba", type: "Komunitas", applicant: "Dewi Anggraini", date: "14 Des 2026" },
+];
+
+/** Organisasi lain yang sedang membuka pendaftaran anggota (contoh, untuk Umum). */
+export const OPEN_ORGS: { name: string; type: string; until: string; text: string }[] = [
+  { name: "Yayasan Langkah Baik", type: "Yayasan", until: "5 Jan 2027", text: "Mencari relawan tetap untuk kelas belajar akhir pekan." },
+  { name: "Klub Film Senja", type: "UKM / klub", until: "10 Jan 2027", text: "Terbuka untuk siapa saja yang suka menonton dan membuat film." },
+];
+
+/** Organisasi yang sudah terdaftar di platform (contoh, untuk Super Admin). */
+export const PLATFORM_ORGS: { name: string; type: string; members: number; since: string; suspended?: boolean }[] = [
+  { name: "Komunitas Ruang Bersama", type: "Komunitas", members: 48, since: "3 Agu 2026" },
+  { name: "Yayasan Langkah Baik", type: "Yayasan", members: 31, since: "19 Sep 2026" },
+  { name: "Klub Film Senja", type: "UKM / klub", members: 22, since: "7 Okt 2026" },
+  { name: "Karang Taruna Melati", type: "Karang taruna", members: 40, since: "12 Nov 2026", suspended: true },
 ];
 
 export const MY_TASKS = [

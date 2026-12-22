@@ -9,13 +9,13 @@ const INITIAL: FormState = {};
 const BTN = "press inline-flex h-11 items-center rounded-full px-5 text-sm font-semibold disabled:opacity-60";
 
 /** Tombol keputusan untuk satu organisasi. Pilihannya mengikuti status sekarang. */
-export function OrgDecision({ id, name, status }: { id: string; name: string; status: string }) {
+export function OrgDecision({ id, name, status, gelap = false }: { id: string; name: string; status: string; /** Dipakai di atas kartu fokus. */ gelap?: boolean }) {
   const [state, action, pending] = useActionState(setOrgStatusAction, INITIAL);
   const [rejecting, setRejecting] = useState(false);
   const reasonId = `reason-${id}`;
 
   return (
-    <form action={action} className="mt-5 space-y-3">
+    <form action={action} className="mt-3 w-full space-y-3">
       <input type="hidden" name="org" value={id} />
       {state.error && <FormAlert tone="error">{state.error}</FormAlert>}
       {state.success && <FormAlert tone="success">{state.success}</FormAlert>}
@@ -34,7 +34,7 @@ export function OrgDecision({ id, name, status }: { id: string; name: string; st
             className="w-full rounded-md border border-line-strong bg-surface px-4 py-3 text-[15px] text-ink"
           />
           {state.errors?.reason && (
-            <p id={`${reasonId}-err`} role="alert" className="mt-1.5 text-sm text-bad">
+            <p id={`${reasonId}-err`} role="alert" className="mt-1.5 inline-block rounded-md bg-bad-bg px-3 py-1.5 text-sm text-bad">
               {state.errors.reason}
             </p>
           )}
@@ -43,7 +43,7 @@ export function OrgDecision({ id, name, status }: { id: string; name: string; st
       <div className="flex flex-wrap gap-2">
         {status === "pending_verification" && !rejecting && (
           <>
-            <button name="status" value="active" disabled={pending} data-sfx="success" className={`${BTN} cair cair-teal`}>
+            <button name="status" value="active" disabled={pending} data-sfx="success" className={`${BTN} cair ${gelap ? "cair-mint" : "cair-teal"}`}>
               Setujui
             </button>
             <button type="button" onClick={() => setRejecting(true)} className={`${BTN} cair cair-kaca text-bad`}>

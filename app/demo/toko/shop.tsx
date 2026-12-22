@@ -1,6 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
+import { Icon } from "@/app/_components/icon";
 import { play } from "@/lib/sfx";
 import { Btn, Confirm, INPUT, Tabs } from "../_kit";
 import { useCan } from "../role";
@@ -9,8 +11,10 @@ import { Badge, Card } from "../_ui";
 import { ManageItems } from "./manage";
 import { Baris, Saring } from "@/app/_components/saring";
 
-const FLOW = ["Menunggu", "Dikonfirmasi", "Siap diambil", "Selesai"];
+export const FLOW = ["Menunggu", "Dikonfirmasi", "Siap diambil", "Selesai"];
 const TABS = ["Katalog", "Pesananku", "Pesanan masuk", "Kelola"] as const;
+// Foto contoh dari Freepik, sama dengan bagian toko di landing. Barang tanpa foto memakai ikon.
+export const FOTO: Record<string, string> = { s1: "kaus", s2: "lanyard", s3: "tote", s5: "buku" };
 const rp = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
 
 export function Shop() {
@@ -32,7 +36,7 @@ export function Shop() {
   const set = (id: string, n: number) => setQty((s) => ({ ...s, [id]: n }));
 
   function send() {
-    // Satu pesanan per proker, supaya tiap inti proker hanya memproses miliknya.
+    // Satu pesanan per proker, supaya tiap pengurus proker hanya memproses miliknya.
     const made: Order[] = [...new Set(cart.map((i) => i.proker))].map((p) => {
       const lines = cart.filter((i) => i.proker === p);
       return {
@@ -73,8 +77,19 @@ export function Shop() {
                 const n = count(it);
                 return (
                   <Baris key={it.id} id={it.id} className="panel flex flex-col p-4">
-                    <h2 className="font-bold">{it.name}</h2>
-                    <p className="text-sm text-ink-2">{it.proker}</p>
+                    <div className="flex items-center gap-4">
+                      <span className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-md bg-mint-soft text-teal-strong">
+                        {FOTO[it.id] ? (
+                          <Image src={`/merch/${FOTO[it.id]}.webp`} alt="" width={160} height={160} unoptimized className="size-full object-cover" />
+                        ) : (
+                          <Icon name="bag" size={26} />
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                        <h2 className="font-bold">{it.name}</h2>
+                        <p className="text-sm text-ink-2">{it.proker}</p>
+                      </div>
+                    </div>
                     <div className="mt-4 flex flex-1 flex-wrap items-end justify-between gap-3">
                       <div>
                         <p className="text-lg font-bold tabular-nums">{rp(it.price)}</p>
@@ -95,6 +110,13 @@ export function Shop() {
               })}
             </ul>
           </Saring>
+          <p className="mt-4 text-sm text-ink-3">
+            Foto contoh oleh{" "}
+            <a className="underline" href="https://www.freepik.com" rel="noopener noreferrer" target="_blank">
+              Freepik
+            </a>
+            , rawpixel.com, dan qalebstudio di Freepik.
+          </p>
           {cart.length > 0 && (
             <Card className="mt-4">
               <h2 className="text-lg font-bold">Ringkasan pesanan</h2>
@@ -130,7 +152,7 @@ export function Shop() {
   );
 }
 
-function Orders({ list, seller = false, empty }: { list: Order[]; seller?: boolean; empty: string }) {
+export function Orders({ list, seller = false, empty }: { list: Order[]; seller?: boolean; empty: string }) {
   if (!list.length) return <p className="text-ink-2">{empty}</p>;
   const active = list.filter((o) => !o.cancelled);
   const patch = (id: string, p: Partial<Order>) => orderStore.set((all) => all.map((o) => (o.id === id ? { ...o, ...p } : o)));

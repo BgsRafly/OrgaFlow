@@ -6,11 +6,16 @@ import { Baris, DaftarPadat, Saring } from "@/app/_components/saring";
 import { Badge, Card, PageHead } from "@/app/demo/_ui";
 import { divisions, JABATAN, members, roleLabel } from "@/lib/org";
 import { Inactive, OrgPage } from "../_page";
+import { Rekrutmen } from "./rekrutmen";
 
-const JABATAN_OPTIONS = Object.entries(JABATAN).map(([value, label]) => ({
-  value,
-  label,
-}));
+// Memilih jabatan berarti mengangkat seorang anggota menjadi Inti Organisasi.
+const JABATAN_OPTIONS = [
+  { value: "anggota", label: "Anggota" },
+  ...Object.entries(JABATAN).map(([value, label]) => ({
+    value,
+    label: value === "lainnya" ? "Inti Organisasi, jabatan lain" : `${label}, Inti Organisasi`,
+  })),
+];
 
 export default function AnggotaPage({
   params,
@@ -18,11 +23,18 @@ export default function AnggotaPage({
   return (
     <OrgPage
       params={params}
-      render={async ({ db, uid, org, isCore }) => {
-        const [people, units] = await Promise.all([
+      render={async (c) => {
+        const { db, uid, org, isCore } = c;
+        type T = { user_id: string; is_lead?: boolean; programs: { name: string } | null };
+        const [people, units, urus, ikut] = await Promise.all([
           members(db, org.id),
           divisions(db, org.id),
+          db.from("program_core_members").select("user_id, is_lead, programs(name)").eq("organization_id", org.id).returns<T[]>(),
+          db.from("program_members").select("user_id, programs(name)").eq("organization_id", org.id).returns<T[]>(),
         ]);
+        const tugas = new Map<string, string[]>();
+        for (const t of [...(urus.data ?? []), ...(ikut.data ?? [])])
+          if (t.programs) tugas.set(t.user_id, [...(tugas.get(t.user_id) ?? []), `${t.is_lead ? "Ketua" : t.is_lead === false ? "Koordinator" : "Anggota"} ${t.programs.name}`]);
         const unit = new Map(units.map((u) => [u.id, u.name]));
         const list = isCore ? people : people.filter((p) => p.active);
         return (
@@ -37,6 +49,7 @@ export default function AnggotaPage({
               }
             />
             <Inactive status={org.status} />
+            {isCore && org.status === "active" && <Rekrutmen c={c} />}
             {isCore && (
               <Card className="mb-6">
                 <h2 className="text-lg font-bold">Undang anggota</h2>
@@ -87,6 +100,7 @@ export default function AnggotaPage({
                           {p.division && unit.get(p.division)
                             ? ` · ${unit.get(p.division)}`
                             : ""}
+                          {tugas.has(p.id) && `. ${tugas.get(p.id)!.join(", ")}`}
                         </p>
                       </div>
                       {!p.active && <Badge tone="neutral">Nonaktif</Badge>}
@@ -94,7 +108,7 @@ export default function AnggotaPage({
                     {isCore && p.id !== uid && org.status === "active" && (
                       <details className="mt-1">
                         <summary className="flex h-11 cursor-pointer items-center text-sm font-semibold text-teal-strong">
-                          Ubah peran
+                          Ubah peran atau jabatan
                         </summary>
                         <ActForm
                           action={setMemberAction}
@@ -103,22 +117,9 @@ export default function AnggotaPage({
                           className="mt-3 grid gap-3 sm:grid-cols-2"
                         >
                           <Sel
-                            label="Peran"
-                            name="role"
-                            defaultValue={
-                              p.role === "unit_head" ? "core_admin" : p.role
-                            }
-                            options={[
-                              { value: "member", label: "Anggota" },
-                              { value: "core_admin", label: "Inti Organisasi" },
-                            ]}
-                          />
-                          <Sel
-                            label="Jabatan (Inti Organisasi)"
+                            label="Peran dan jabatan"
                             name="jabatan"
-                            required={false}
-                            empty="—"
-                            defaultValue={p.jabatan ?? ""}
+                            defaultValue={p.role === "member" ? "anggota" : p.jabatan ?? "lainnya"}
                             options={JABATAN_OPTIONS}
                           />
                           <Sel

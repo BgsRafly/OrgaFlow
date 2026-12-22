@@ -1,7 +1,7 @@
 import type { Menu, MenuItem } from "@/app/_app/menu";
 import type { OrgCtx } from "@/lib/org";
 
-/** Semua modul yang bisa dibuka peran ini. Dipakai juga halaman "Modul lain". */
+/** Semua modul yang bisa dibuka peran ini. Dipakai juga halaman "Menu lainnya". */
 export function orgModules(c: OrgCtx) {
   const base = `/org/${c.org.slug}`;
   const all: (MenuItem & { show: boolean; desc: string })[] = [
@@ -89,7 +89,7 @@ export function orgModules(c: OrgCtx) {
   return all.filter((i) => i.show);
 }
 
-const MAIN_KEYS = ["rapat", "lpj", "peminjaman", "kepanitiaan"];
+const MAIN_KEYS = ["proker", "rapat", "lpj", "peminjaman", "kepanitiaan"];
 
 export function orgMenu(c: OrgCtx): Menu {
   const base = `/org/${c.org.slug}`;
@@ -97,10 +97,9 @@ export function orgMenu(c: OrgCtx): Menu {
   const main: MenuItem[] = [
     {
       href: base,
-      label: "Arus",
-      icon: "arus",
+      label: "Beranda",
+      icon: "home",
       exact: true,
-      also: [`${base}/proker`],
     },
     { href: "/tugas", label: "Tugasku", short: "Tugas", icon: "check" },
     ...mods.filter((m) => MAIN_KEYS.some((k) => m.href === `${base}/${k}`)),
@@ -108,7 +107,7 @@ export function orgMenu(c: OrgCtx): Menu {
   ];
   const more: MenuItem = {
     href: `${base}/lainnya`,
-    label: "Modul lain",
+    label: "Menu lainnya",
     icon: "grid",
   };
   const active = c.org.status === "active";
@@ -118,7 +117,7 @@ export function orgMenu(c: OrgCtx): Menu {
       create.push({
         href: `${base}/proker?buat=1`,
         label: "Proker",
-        icon: "arus",
+        icon: "flag",
       });
     if (c.canManageSome && c.on("rapat"))
       create.push({
@@ -135,15 +134,16 @@ export function orgMenu(c: OrgCtx): Menu {
         icon: "package",
       });
   }
-  // Dok ponsel: empat tempat; sisanya lewat "Lainnya".
+  // Dok ponsel: empat tempat. Sisanya lewat tombol menu di kepala halaman,
+  // atau "Lainnya" bila modul yang aktif kurang dari empat.
   const dock = [
     main[0],
     main[1],
     ...main
       .slice(2, -1)
       .filter((m) => !m.href.endsWith("/peminjaman"))
-      .slice(0, 1),
-    more,
+      .slice(0, 2),
   ];
-  return { main, more, create, dock };
+  if (dock.length < 4) dock.push(more);
+  return { main, more, create, dock, proker: c.on("proker") ? { base: `${base}/proker`, list: c.proker, buka: c.prokerBuka, urus: c.isCore ? c.prokerBuka.map((p) => p.id) : [...c.leadIds], modul: c.org.modules } : undefined };
 }

@@ -176,6 +176,7 @@ export function Loans() {
                       id: newId(),
                       item: qty > 1 ? `${qty} ${item.name}` : item.name,
                       by: me,
+                      proker: proker.replace("Panitia ", ""),
                       date: `${date} untuk ${proker}`,
                       status: { label: "Menunggu", tone: "warn" },
                     },
@@ -500,7 +501,7 @@ function LoanPanel({
               aria-pressed={on}
               aria-label={`${d} Desember${off ? ", dipakai" : ""}`}
               onClick={() => day(d)}
-              className={`press relative z-10 flex h-11 items-center justify-center rounded-full text-[15px] font-semibold ${on ? "bg-teal text-white" : off ? "text-ink-3 line-through" : "bg-muted hover:bg-mint/30"}`}
+              className={`press relative z-10 flex h-11 items-center justify-center rounded-full text-[15px] font-semibold ${on ? "bg-teal-strong text-white" : off ? "text-ink-3 line-through" : "bg-muted hover:bg-mint/30"}`}
             >
               {d}
             </button>

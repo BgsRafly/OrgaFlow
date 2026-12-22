@@ -7,9 +7,12 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/app/_components/icon";
+import { MenuProker } from "@/app/_components/menu-proker";
+import { ProkerNav, type ProkerKu } from "@/app/_components/proker-nav";
+import { bagianUntuk } from "@/lib/menu-proker";
 
 export type MenuItem = { href: string; label: string; short?: string; icon: IconName; exact?: boolean; also?: string[] };
-export type Menu = { main: MenuItem[]; more?: MenuItem; create: MenuItem[]; dock: MenuItem[] };
+export type Menu = { main: MenuItem[]; more?: MenuItem; create: MenuItem[]; dock: MenuItem[]; /** Proker yang diikuti, tampil sebagai menu tersendiri. */ proker?: { base: string; list: ProkerKu[]; /** Semua yang bisa dibuka. */ buka: ProkerKu[]; /** Yang boleh diurus: sub menunya lengkap. */ urus: string[]; modul: string[] } };
 
 
 const isOn = (path: string | null, i: MenuItem) =>
@@ -41,12 +44,19 @@ function LiveDock({ menu }: NavProps) {
   return <Dock menu={menu} path={usePathname()} />;
 }
 
+/** Proker yang sedang dibuka, bila alamatnya di dalam sebuah proker. */
+const diProker = (menu: Menu, path: string | null) => menu.proker?.buka.find((p) => path === `${menu.proker!.base}/${p.id}` || path?.startsWith(`${menu.proker!.base}/${p.id}/`));
+
 function Side({ menu, path }: NavProps & { path: string | null }) {
   const list = menu.more ? [...menu.main, menu.more] : menu.main;
   const hit = list.findIndex((i) => isOn(path, i));
-  // Halaman di luar menu utama (anggota, pengaturan, dst.) masuk ke "Modul lain".
+  // Halaman di luar menu utama (anggota, pengaturan, dst.) masuk ke "Menu lainnya".
+  const m = menu.proker;
+  const di = diProker(menu, path);
+  if (m && di) return <MenuProker base={m.base} home={m.base} proker={di} bagian={bagianUntuk(m.urus.includes(di.id), (x) => m.modul.includes(x))} path={path ?? ""} lain={m.list} />;
   const on = hit >= 0 ? hit : path === null || !menu.more ? -1 : list.length - 1;
   return (
+    <>
     <nav aria-label="Menu utama" className="space-y-1">
       {list.map((it, i) => (
         <Link
@@ -54,7 +64,7 @@ function Side({ menu, path }: NavProps & { path: string | null }) {
           href={it.href}
           aria-current={on === i ? "page" : undefined}
           className={`press relative flex h-11 items-center gap-3 overflow-hidden rounded-full px-4 text-[15px] font-semibold transition-colors ${
-            on === i ? "bg-teal text-white" : "text-ink-2 hover:bg-mint/25 hover:text-ink"
+            on === i ? "bg-teal-strong text-white" : "text-ink-2 hover:bg-mint/25 hover:text-ink"
           }`}
         >
           <Icon name={it.icon} size={21} className="relative" />
@@ -62,7 +72,21 @@ function Side({ menu, path }: NavProps & { path: string | null }) {
         </Link>
       ))}
     </nav>
+    {menu.proker && <ProkerNav base={menu.proker.base} list={menu.proker.list} />}
+    </>
   );
+}
+
+/** "Buat baru" di sidebar. Di dalam proker tiap sub menu punya tombolnya sendiri, jadi disembunyikan. */
+export function SideCreate({ menu }: NavProps) {
+  return (
+    <Suspense fallback={<CreateMenu items={menu.create} />}>
+      <LiveCreate menu={menu} />
+    </Suspense>
+  );
+}
+function LiveCreate({ menu }: NavProps) {
+  return diProker(menu, usePathname()) ? null : <CreateMenu items={menu.create} />;
 }
 
 /** Tombol "Buat baru" dengan menu kecil yang tumbuh dari tombolnya. */
@@ -141,7 +165,7 @@ function Dock({ menu, path }: NavProps & { path: string | null }) {
               key={it.href}
               href={it.href}
               aria-current={i === on ? "page" : undefined}
-              className={`press relative flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${i === on ? "text-teal-strong" : "text-ink-3"}`}
+              className={`press relative flex h-14 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${i === on ? "text-teal-strong" : "text-ink-3"}`}
             >
               {i === on && <span aria-hidden="true" className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-teal" />}
               <Icon name={it.icon} size={21} />

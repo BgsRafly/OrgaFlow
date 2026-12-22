@@ -120,7 +120,7 @@ export default function LpjDetail({
                               passed
                                 ? "bg-ok-bg text-ok"
                                 : current
-                                  ? "bg-teal text-white"
+                                  ? "bg-teal-strong text-white"
                                   : "bg-muted text-ink-3"
                             }`}
                           >

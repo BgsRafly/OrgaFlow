@@ -8,8 +8,8 @@ import { Btn, INPUT } from "../../_kit";
 import { prokersOf, useCan } from "../../role";
 import { Card } from "../../_ui";
 
-export function MeetingForm() {
-  const { core, role } = useCan();
+export function MeetingForm({ khusus }: { khusus?: string }) {
+  const { core, role, manages } = useCan();
   const [err, setErr] = useState("");
   const [clash, setClash] = useState("");
   const [done, setDone] = useState(false);
@@ -29,7 +29,7 @@ export function MeetingForm() {
       <Card>
         <h2 className="text-lg font-bold">Agenda dijadwalkan</h2>
         <p className="mt-2 text-ink-2">Mode demo: belum disimpan dan belum ada pengingat yang dikirim.</p>
-        <Link href="/demo/rapat" className="mt-4 inline-block font-semibold text-teal-strong">Kembali ke daftar rapat</Link>
+        {!khusus && <Link href="/demo/rapat" className="mt-4 inline-block font-semibold text-teal-strong">Kembali ke daftar rapat</Link>}
       </Card>
     );
   }
@@ -53,13 +53,13 @@ export function MeetingForm() {
       }}>
         <div className="grid gap-4 sm:grid-cols-2">
           {select("kind", "Jenis agenda", ["Rapat", "Acara rangkaian proker"])}
-          {select("proker", core ? "Proker atau unit" : "Proker", [...(core ? ["Tingkat organisasi"] : []), ...prokersOf(role).map((p) => p.name), ...(core ? units : [])])}
+          {!khusus && select("proker", core ? "Proker atau unit" : "Proker", [...(core ? ["Tingkat organisasi"] : []), ...prokersOf(role).filter((p) => manages(p.name)).map((p) => p.name), ...(core ? units : [])])}
           {input("title", "Judul")}
           {input("date", "Tanggal", "date")}
           {input("from", "Jam mulai", "time")}
           {input("to", "Jam selesai", "time")}
           {input("place", "Tempat atau tautan daring")}
-          {select("who", "Peserta", [...(core ? ["Semua anggota", ...units.map((u) => `Unit ${u}`)] : []), "Panitia proker", "Pilih per orang"])}
+          {select("who", "Peserta", [...(core && !khusus ? ["Semua anggota", ...units.map((u) => `Unit ${u}`)] : []), "Panitia proker", "Pilih per orang"])}
           {select("scribe", "Notulis", MEMBERS.map((m) => m.name))}
         </div>
         <label className="block text-sm font-semibold">Pokok bahasan (satu per baris)

@@ -9,7 +9,7 @@ export const PEMBUKA_LEPAS = "orgaflow:pembuka-lepas";
 export const sedangPembuka = () => "pembuka" in document.documentElement.dataset;
 
 // Urutan dan warnanya sama dengan tiga sungai di hero.
-const WARNA = ["#24384a", "#0f8b8d", "#7fd0c9"];
+const WARNA = ["#24384a", "#0c7779", "#7fd0c9"];
 const ASAL = [0.2, 0.52, 0.82];
 const BAGI = [0.7, 0.17, 0.13];
 

@@ -416,9 +416,9 @@ body {
   box-shadow: inset 0 1.5px 3px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.1);
 }
 
-/* Isi halaman demo: lebar nyaman dibaca, kecuali bagian `bleed` yang selebar layar. */
+/* Isi halaman mengisi layar sampai sekitar 2.100 px, kecuali bagian `bleed` yang selebar layar. */
 .isi > :not(.bleed) {
-  max-width: 75rem;
+  max-width: 112rem;
 }
 
 /* Penggeser waktu: pipa air dengan tetes sebagai pegangan. */

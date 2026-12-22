@@ -47,9 +47,7 @@ export default function PartisipasiPage({
         const recs = records.data ?? [];
         const now = new Date().toISOString();
         const unit = new Map(units.map((u) => [u.id, u.name]));
-        const fillers = people.filter(
-          (p) => p.active && p.role !== "core_admin",
-        );
+        const fillers = people.filter((p) => p.active);
 
         return (
           <>
@@ -57,7 +55,7 @@ export default function PartisipasiPage({
               title="Partisipasi"
               subtitle={
                 isCore
-                  ? "Buka pengisian dan lihat rekap kehadiran anggota."
+                  ? "Isi kehadiranmu, buka pengisian, dan lihat rekap anggota."
                   : "Isi kehadiranmu sendiri sebelum batasnya."
               }
               action={
@@ -145,7 +143,7 @@ export default function PartisipasiPage({
                           </Badge>
                         </div>
 
-                        {isCore ? (
+                        {isCore && (
                           <>
                             <p className="mt-3 text-sm text-ink-2">
                               {STATUS.map(
@@ -196,7 +194,8 @@ export default function PartisipasiPage({
                               </div>
                             )}
                           </>
-                        ) : open && org.status === "active" ? (
+                        )}
+                        {open && org.status === "active" ? (
                           <ActForm
                             action={fillParticipationAction}
                             submit={mine ? "Perbarui" : "Kirim"}

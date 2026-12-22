@@ -7,7 +7,8 @@ import { Water } from "../_components/water";
 import { AIR, live, type Scene } from "@/lib/water";
 import { gsap, scroll } from "./scroll";
 
-const BANDS = [0.283, 0.522, 0.761] as const;
+// Tiga cincin. Batas ketiga tepat di tepi kolam, jadi warna keempat tidak terlihat.
+const BANDS = [0.34, 0.67, 1] as const;
 const KOLAM: Scene = {
   kind: "pool",
   cx: 0.5,
@@ -21,38 +22,32 @@ const KOLAM: Scene = {
 };
 
 // Dari tengah ke tepi. `at`: letak di ponsel (dari atas); `sudut`: letak pada cincinnya di desktop.
-// Tiap peran punya isinya sendiri, bukan tumpukan dari peran di luarnya. Toko terbuka untuk semuanya.
+// Peran bertingkat: yang lebih dalam membawa semua fitur peran di luarnya (`tambah`).
 const ROLES = [
   {
     name: "Inti Organisasi",
-    text: "Mengatur organisasi dan memantau semua program kerja.",
-    bisa: ["Mengatur anggota dan unit", "Memantau semua program kerja", "Memeriksa laporan", "Menyetujui peminjaman", "Menjadwalkan rapat organisasi", "Membuat pengumuman"],
-    at: 50, sudut: [57.4, 50], href: "organisasi", cta: "Daftarkan organisasi",
-  },
-  {
-    name: "Inti Proker",
-    text: "Fokus ke satu program kerja yang dipegangnya.",
-    bisa: ["Mengatur tahapan prokernya", "Menyeleksi panitianya", "Menjadwalkan rapat prokernya", "Meminjam barang dan tempat", "Menyusun laporan prokernya", "Menjual merchandise proker"],
-    at: 30.6, sudut: [67.5, 41.5], href: "anggota", cta: "Gabung dengan kode",
+    text: "Ketua, wakil, sekretaris, bendahara, dan jabatan inti lainnya.",
+    bisa: ["Memasukkan proker dan timnya", "Mengatur anggota dan jabatan", "Membuka open recruitment", "Memeriksa laporan", "Menyetujui peminjaman", "Memantau semua proker"], tambah: "Ditambah semua fitur Anggota dan Umum. Bisa juga menjadi ketua proker.",
+    at: 50, sudut: [58, 50], href: "organisasi", cta: "Daftarkan organisasi",
   },
   {
     name: "Anggota",
-    text: "Ikut bergerak di dalam organisasi.",
-    bisa: ["Menjawab undangan rapat", "Mengisi partisipasi kegiatan", "Mendaftar kepanitiaan", "Meminjam barang dan tempat"],
-    at: 19, sudut: [79, 59], href: "anggota", cta: "Gabung dengan kode",
+    text: "Bisa ditunjuk menjadi ketua, koordinator, atau anggota proker.",
+    bisa: ["Menjalankan proker yang diurusnya", "Menjawab undangan rapat", "Mengisi partisipasi kegiatan", "Meminjam barang dan tempat"], tambah: "Ditambah semua fitur Umum.",
+    at: 26, sudut: [71.7, 40], href: "anggota", cta: "Gabung dengan kode",
   },
   {
     name: "Umum",
-    text: "Ikut membantu tanpa menjadi anggota.",
-    bisa: ["Mendaftar kepanitiaan", "Meminjam barang untuk kepanitiaannya"],
-    at: 7.8, sudut: [89.6, 36], href: "umum", cta: "Buat akun umum",
+    text: "Ikut membantu, atau mendaftar jadi anggota.",
+    bisa: ["Mendaftar ke organisasi yang open recruitment", "Ikut kepanitiaan proker", "Meminjam barang untuk kepanitiaannya", "Belanja merchandise di toko"], tambah: "",
+    at: 10, sudut: [87.6, 63], href: "umum", cta: "Buat akun umum",
   },
 ];
 
 export function Peran() {
   const root = useRef<HTMLElement>(null);
-  const air = useRef(live({ progress: 0.2, band: 3 }));
-  const [role, setRole] = useState(3);
+  const air = useRef(live({ progress: 0.2, band: 2 }));
+  const [role, setRole] = useState(2);
 
   function pick(i: number) {
     air.current.band = i;
@@ -95,7 +90,7 @@ export function Peran() {
           if (e.pointerType !== "mouse") return;
           const r = e.currentTarget.getBoundingClientRect();
           const d = Math.hypot((e.clientX - r.left) / r.width - 0.5, (e.clientY - r.top) / r.height - 0.5) / 0.48;
-          const i = d < BANDS[0] ? 0 : d < BANDS[1] ? 1 : d < BANDS[2] ? 2 : d < 1 ? 3 : -1;
+          const i = d < BANDS[0] ? 0 : d < BANDS[1] ? 1 : d < 1 ? 2 : -1;
           if (i >= 0 && i !== role) pick(i);
         }}
       >
@@ -136,7 +131,8 @@ export function Peran() {
             </li>
           ))}
         </ul>
-        <LinkButton href={`/daftar?sebagai=${ROLES[role].href}`} variant="secondary" className="mt-7">
+        <p className="mt-4 min-h-14 text-ink-2 sm:min-h-7">{ROLES[role].tambah}</p>
+        <LinkButton href={`/daftar?sebagai=${ROLES[role].href}`} variant="secondary" className="mt-5">
           {ROLES[role].cta}
         </LinkButton>
       </div>

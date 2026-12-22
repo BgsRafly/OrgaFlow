@@ -42,7 +42,7 @@ export function Tabs<T extends string>({
   onChange: (t: T) => void;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="mb-4 inline-flex max-w-full gap-1 overflow-x-auto rounded-full bg-muted p-1 [scrollbar-width:none]">
+    <div role="tablist" aria-label={label} className="mb-4 inline-flex max-w-full self-start gap-1 overflow-x-auto rounded-full bg-muted p-1 [scrollbar-width:none]">
       {tabs.map((t) => (
         <button
           key={t}
@@ -51,7 +51,7 @@ export function Tabs<T extends string>({
           aria-selected={t === value}
           data-sfx="toggle"
           onClick={() => onChange(t)}
-          className={`press h-9 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors ${t === value ? "bg-surface text-ink shadow-[0_1px_3px_rgb(10_51_61/0.18)]" : "text-ink-2 hover:text-ink"}`}
+          className={`press h-11 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors ${t === value ? "bg-surface text-ink shadow-[0_1px_3px_rgb(10_51_61/0.18)]" : "text-ink-2 hover:text-ink"}`}
         >
           {t}
         </button>

@@ -8,7 +8,7 @@ import { ThemeToggle } from "@/app/_components/theme";
 import { getSession } from "@/lib/org";
 import { getCurrentUser } from "@/lib/session";
 import { EmptyVessel } from "./empty-vessel";
-import { AutoOpen, BottomNav, CreateMenu, SideNav, type Menu } from "./menu";
+import { AutoOpen, BottomNav, SideCreate, SideNav, type Menu } from "./menu";
 
 // Kerangka aplikasi: sama untuk semua peran (sidebar kaca, kepala, dok ponsel).
 // Yang berbeda hanya isi menu, dihitung dari peran pengguna.
@@ -21,6 +21,7 @@ export const ACCOUNT_MENU: Menu = {
     { href: "/panitia", label: "Kepanitiaan", short: "Panitia", icon: "users" },
     { href: "/pinjam", label: "Pinjam barang", short: "Pinjam", icon: "package" },
     { href: "/toko", label: "Toko", icon: "bag" },
+    { href: "/gabung", label: "Gabung organisasi", icon: "layers" },
   ],
   create: [],
   dock: [
@@ -78,7 +79,7 @@ export function Frame({ place, badge, side, dock, more, children }: FrameProps) 
             <Bell />
           </Suspense>
           {more && (
-            <Link href={more} aria-label="Modul lain" className="cair cair-kaca press inline-flex size-11 items-center justify-center lg:hidden">
+            <Link href={more} aria-label="Menu lainnya" className="cair cair-kaca press inline-flex size-11 items-center justify-center lg:hidden">
               <Icon name="grid" size={18} />
             </Link>
           )}
@@ -103,7 +104,7 @@ export function SideMenu({ menu }: { menu: Menu }) {
       <div className="mt-6 min-h-0 flex-1 overflow-y-auto">
         <SideNav menu={menu} />
       </div>
-      <CreateMenu items={menu.create} />
+      <SideCreate menu={menu} />
     </>
   );
 }
@@ -161,7 +162,7 @@ function BellLink({ count }: { count: number }) {
         <Icon name="bell" size={18} />
       </Link>
       {count > 0 && (
-        <span aria-hidden="true" className="pointer-events-none absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-teal-strong px-1 text-[11px] font-bold text-surface">
+        <span aria-hidden="true" className="pointer-events-none absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-teal-strong px-1 text-xs font-bold text-white">
           {count > 99 ? "99+" : count}
         </span>
       )}

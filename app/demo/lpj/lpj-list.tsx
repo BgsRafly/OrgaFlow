@@ -6,7 +6,7 @@ import { LPJS } from "@/lib/demo-data";
 import { Tabs } from "../_kit";
 import { LpjPipe } from "../lpj-pipe";
 import { useOrg } from "../org-store";
-import { seesProker, useCan } from "../role";
+import { useCan } from "../role";
 import { Badge, Card } from "../_ui";
 import { DaftarPadat } from "@/app/_components/saring";
 
@@ -18,10 +18,10 @@ const TABS = ["Perlu tindakan saya", "Semua"] as const;
 export function LpjList() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Semua");
   const org = useOrg();
-  const { core, role } = useCan();
+  const { core, manages, holds } = useCan();
   // Pengguna demo memegang jabatan Bendahara: tahap 3.
   const myStage = 3;
-  const submitted = org.submitted.filter((l) => seesProker(role, l.proker ?? ""));
+  const submitted = org.submitted.filter((l) => core || manages(l.proker ?? ""));
   const list = !core ? [] : tab === "Semua" ? LPJS : LPJS.filter((l) => l.stage === myStage);
 
   return (
@@ -29,8 +29,8 @@ export function LpjList() {
       {core && <Tabs label="Filter LPJ" tabs={TABS} value={tab} onChange={setTab} />}
       {!core && submitted.length === 0 && (
         <Card>
-          <h2 className="text-lg font-bold">LPJ Temu Anggota belum diajukan</h2>
-          <p className="mt-2 max-w-[60ch] text-ink-2">Laporan disusun setelah acara selesai pada 28 Desember. Tenggatnya {org.lpjDays} hari sesudahnya.</p>
+          <h2 className="text-lg font-bold">LPJ {holds[0]?.name} belum diajukan</h2>
+          <p className="mt-2 max-w-[60ch] text-ink-2">Laporan disusun setelah acara selesai, {holds[0]?.period}. Tenggatnya {org.lpjDays} hari sesudahnya.</p>
           <Link href="/demo/template" className="mt-3 inline-flex h-11 items-center font-semibold text-teal-strong">Unduh template LPJ</Link>
         </Card>
       )}

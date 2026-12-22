@@ -109,7 +109,7 @@ export function Saring({
                   type="button"
                   aria-pressed={on}
                   onClick={() => setSt(s)}
-                  className={`press h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold transition-colors ${on ? "bg-ink text-surface" : "bg-surface text-ink-2 shadow-[inset_0_0_0_1px_var(--line)] hover:text-ink"}`}
+                  className={`press h-11 shrink-0 rounded-full px-4 text-sm font-semibold transition-colors ${on ? "bg-ink text-surface" : "bg-surface text-ink-2 shadow-[inset_0_0_0_1px_var(--line)] hover:text-ink"}`}
                 >
                   {s ?? "Semua"}
                   <span className={`ml-1.5 tabular-nums ${on ? "opacity-70" : "text-ink-3"}`}>{s ? jumlah(s) : data.length}</span>

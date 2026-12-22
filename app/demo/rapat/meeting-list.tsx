@@ -15,10 +15,10 @@ const URUT = [
   { key: "judul", label: "Judul" },
 ];
 
-export function MeetingList() {
+export function MeetingList({ khusus }: { khusus?: string }) {
   const role = useRole();
   const [reminded, setReminded] = useState<Set<string>>(new Set(["m1"]));
-  const items = MEETINGS.filter((m) => seesProker(role, m.proker));
+  const items = MEETINGS.filter((m) => (khusus ? m.proker === khusus : seesProker(role, m.proker)));
   const data = items.map((m) => ({
     id: m.id,
     cari: `${m.title} ${m.proker} ${m.place} ${m.agenda}`,
@@ -26,6 +26,8 @@ export function MeetingList() {
     // Mendatang dulu, yang terdekat di atas; yang selesai menyusul, terbaru di atas.
     urut: { tanggal: m.status === "upcoming" ? angkaTanggal(m.date) : 1e9 - angkaTanggal(m.date), judul: m.title },
   }));
+
+  if (!items.length) return <p className="text-ink-2">Belum ada rapat untuk proker ini.</p>;
 
   function toggle(id: string) {
     setReminded((prev) => {
@@ -45,16 +47,16 @@ export function MeetingList() {
           return (
             <Baris key={m.id} id={m.id} className="group relative flex items-start gap-4 px-4 py-3.5 transition-colors hover:bg-mint/10 md:items-center md:px-5">
               <div className="w-11 shrink-0 text-center leading-tight">
-                <p className="text-[11px] font-semibold text-ink-3">{hari}</p>
+                <p className="text-xs font-semibold text-ink-3">{hari}</p>
                 <p className="text-xl font-bold">{tgl}</p>
-                <p className="text-[11px] text-ink-3">{bln}</p>
+                <p className="text-xs text-ink-3">{bln}</p>
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <Link href={`/demo/rapat/${m.id}`} className="font-bold after:absolute after:inset-0 group-hover:text-teal-strong">
                     {m.title}
                   </Link>
-                  <Badge tone="info">{m.proker}</Badge>
+                  {!khusus && <Badge tone="info">{m.proker}</Badge>}
                   {m.status === "done" && <Badge tone={m.id === "m4" ? "ok" : "warn"}>{m.id === "m4" ? "Notulen diisi" : "Notulen belum diisi"}</Badge>}
                 </div>
                 <p className="mt-0.5 text-sm text-ink-2">

@@ -81,7 +81,7 @@ export async function GET(
       (records.data ?? []).map((r) => [`${r.event_id}:${r.user_id}`, r.status]),
     );
     const rows = people
-      .filter((p) => p.active && p.role !== "core_admin")
+      .filter((p) => p.active)
       .map((p) => {
         const cells = ev.map(
           (e) => PART[rec.get(`${e.id}:${p.id}`) ?? ""] ?? "Belum mengisi",
@@ -195,7 +195,7 @@ export async function GET(
   }
 
   if (jenis === "lpj") {
-    if (!c.canManageSome) return deny("Hanya inti proker dan Inti Organisasi.");
+    if (!c.canManageSome) return deny("Hanya pengurus proker dan Inti Organisasi.");
     const [subs, programs] = await Promise.all([
       db
         .from("lpj_submissions")

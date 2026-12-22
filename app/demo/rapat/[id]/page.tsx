@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { AGENDA_ITEMS, MEETINGS } from "@/lib/demo-data";
+import { AGENDA_ITEMS, MEETINGS, PROKERS } from "@/lib/demo-data";
 import { MeetingActions } from "./actions";
 import { AgendaTubes, Countdown } from "./agenda";
 import { Attendance, Minutes } from "./attendance";
@@ -23,14 +23,18 @@ async function Content({ params }: { params: PageProps<"/demo/rapat/[id]">["para
   const { id } = await params;
   const m = MEETINGS.find((x) => x.id === id);
   if (!m) notFound();
+  const proker = PROKERS.find((p) => p.name === m.proker);
   const done = m.status === "done";
   const left = Number(m.date.split(" ")[1]) - 18;
   return (
     <>
-      <BackLink href="/demo/rapat">Semua rapat</BackLink>
+      <div className="flex flex-wrap gap-x-6">
+        <BackLink href="/demo/rapat">Semua rapat</BackLink>
+        {proker && <BackLink href={`/demo/proker/${proker.id}/rapat`}>Rapat {proker.name}</BackLink>}
+      </div>
       <PageHead title={m.title} subtitle={`${m.proker}. ${m.date}, ${m.time} WIB di ${m.place}.`} action={<Badge tone={done ? "neutral" : "info"}>{done ? "Selesai" : "Mendatang"}</Badge>} />
       <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
-        <Attendance done={done} />
+        <Attendance id={id} proker={m.proker} done={done} />
         <Countdown big={done ? "Selesai" : left ? `${left} hari` : "1 jam 52 menit"} small={done ? m.date : "menuju rapat"} />
       </div>
       <div className="mt-12 grid items-start gap-6 lg:grid-cols-2">
@@ -40,8 +44,8 @@ async function Content({ params }: { params: PageProps<"/demo/rapat/[id]">["para
           <AgendaTubes items={AGENDA_ITEMS[m.id]} done={done} />
         </Card>
         <div className="space-y-6">
-          <MeetingActions id={m.id} title={m.title} day={m.date.split(" ")[1]} time={m.time} place={m.place} done={done} />
-          <Minutes done={done} />
+          <MeetingActions id={m.id} proker={m.proker} title={m.title} day={m.date.split(" ")[1]} time={m.time} place={m.place} done={done} />
+          <Minutes proker={m.proker} done={done} />
         </div>
       </div>
     </>

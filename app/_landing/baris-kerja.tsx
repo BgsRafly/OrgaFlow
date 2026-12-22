@@ -51,7 +51,7 @@ export function BarisKerja({ k, balik }: { k: Kerja; balik: boolean }) {
         </span>
 
         <div className="panel rounded-[24px] px-5 py-4 ring-2 ring-teal">
-          <span className="rounded-full bg-teal px-3 py-1 text-xs font-bold text-white">Di OrgaFlow</span>
+          <span className="rounded-full bg-teal-strong px-3 py-1 text-xs font-bold text-white">Di OrgaFlow</span>
           <p className="mt-2 text-2xl font-bold leading-snug">{k.kini}</p>
         </div>
       </div>
