@@ -66,10 +66,10 @@ export function orgModules(c: OrgCtx) {
     },
     {
       href: `${base}/unit`,
-      label: "Unit",
+      label: "Bidang",
       icon: "layers",
       show: c.isCore,
-      desc: "Divisi, ketua, dan wakilnya.",
+      desc: "Bidang organisasi, ketua, dan wakilnya.",
     },
     {
       href: `${base}/audit`,

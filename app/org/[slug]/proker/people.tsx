@@ -54,7 +54,7 @@ export function TimPicker({ people, ketua, koor = [], anggota = [] }: { people: 
   return (
     <>
       <Sel label="Ketua proker" name="lead" empty="Pilih nama" defaultValue={ketua ?? ""} options={people.map((p) => ({ value: p.id, label: p.name }))} hint="Boleh dari Inti Organisasi atau Anggota." />
-      <PeoplePicker name="koor" label="Koordinator" hint="Membantu ketua mengurus proker ini." people={people} selected={koor} />
+      <PeoplePicker name="koor" label="Koordinator" hint="Membantu ketua mengurus proker ini. Untuk memimpin satu sie, tunjuk dari bagian Sie dan koordinator di halaman Tim." people={people} selected={koor} />
       <PeoplePicker name="anggota" label="Anggota proker" hint="Ikut melihat proker dan tugasnya. Yang sudah jadi ketua atau koordinator tidak perlu dicentang." people={people} selected={anggota} />
     </>
   );

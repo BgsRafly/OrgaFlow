@@ -51,22 +51,22 @@ const KERJA: Kerja[] = [
 
 export function Ringan() {
   return (
-    <section id="ringan" className="relative scroll-mt-10 px-5 py-24 md:px-[4.4vw] lg:py-32">
+    <section id="ringan" className="relative scroll-mt-10 overflow-x-clip px-5 py-24 md:px-[4.4vw] lg:py-32">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
         <h2 className="max-w-[14ch] text-4xl font-bold leading-none md:text-[clamp(3rem,5vw,4.8rem)]">Administrasinya ikut mengalir.</h2>
-        <p className="max-w-[40ch] text-lg leading-8 text-ink-2">Empat pekerjaan yang biasa merepotkan, sebelum dan sesudah OrgaFlow.</p>
+        <p className="max-w-[40ch] text-lg leading-8 text-ink-2">Ikuti sungainya. Tiap kelokan singgah di satu pekerjaan yang biasa merepotkan, sebelum dan sesudah OrgaFlow.</p>
       </div>
 
-      <div className="relative mt-14">
+      <div className="relative -mt-2">
         <Sungai />
-        <ul className="relative z-10 flex flex-col gap-12 lg:gap-24">
+        <ul className="relative z-10 flex flex-col gap-24 py-24 lg:gap-44 lg:py-40">
           {KERJA.map((k, i) => (
             <BarisKerja key={k.judul} k={k} balik={i % 2 === 1} />
           ))}
         </ul>
       </div>
 
-      <div className="mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
         <LinkButton href="/demo">Coba langsung di demo</LinkButton>
         <p className="max-w-[52ch] text-sm leading-6 text-ink-3">
           Ilustrasi oleh{" "}

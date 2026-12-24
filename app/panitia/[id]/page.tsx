@@ -56,7 +56,7 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
               </dd>
             </div>
           </dl>
-          <h2 className="mt-6 text-lg font-bold">Seksi</h2>
+          <h2 className="mt-6 text-lg font-bold">Sie</h2>
           <ul className="mt-2 divide-y divide-line">
             {pos.map((p) => {
               const n = filled.get(p.id) ?? 0;
@@ -79,16 +79,16 @@ async function Detail({ params }: { params: Promise<{ id: string }> }) {
               <p className="mt-2">
                 <Badge tone={REG_STATUS[mine.data.status]?.tone ?? "warn"}>{REG_STATUS[mine.data.status]?.label}</Badge>
               </p>
-              <p className="mt-2 text-sm text-ink-2">Seksi {pos.find((p) => p.id === mine.data!.position_id)?.name}. Kamu diberi tahu bila statusnya berubah.</p>
+              <p className="mt-2 text-sm text-ink-2">Sie {pos.find((p) => p.id === mine.data!.position_id)?.name}. Kamu diberi tahu bila statusnya berubah.</p>
             </>
           ) : open ? (
             <>
               <h2 className="text-lg font-bold">Daftar</h2>
               <ActForm action={registerCommitteeAction} submit="Kirim pendaftaran" className="mt-3 space-y-4">
                 <Sel
-                  label="Seksi"
+                  label="Sie"
                   name="position"
-                  empty="Pilih seksi"
+                  empty="Pilih sie"
                   options={pos.filter((p) => (filled.get(p.id) ?? 0) < p.quota).map((p) => ({ value: p.id, label: p.name }))}
                 />
                 <Area label="Kenapa kamu ingin ikut?" name="motive" required={false} rows={4} />

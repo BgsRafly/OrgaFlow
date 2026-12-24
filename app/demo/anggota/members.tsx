@@ -9,7 +9,7 @@ import { Badge } from "../_ui";
 import { Baris, DaftarPadat, Saring } from "@/app/_components/saring";
 
 // Memilih salah satu jabatan ini berarti mengangkat seorang anggota menjadi Inti Organisasi.
-const INTI = ["Ketua Umum", "Wakil Ketua", "Sekretaris", "Bendahara", "Ketua Unit", "Wakil Unit"];
+const INTI = ["Ketua Umum", "Wakil Ketua", "Sekretaris", "Bendahara", "Ketua Bidang", "Wakil Bidang"];
 const ROLES = [...INTI, "Anggota"];
 
 export function Members() {
@@ -20,7 +20,7 @@ export function Members() {
   const [off, setOff] = useState<string | null>(null);
   const org = useOrg();
   const roleLabel = (r: string) =>
-    r === "Ketua Unit" ? org.head : r === "Wakil Unit" ? `Wakil ${org.unit}` : r;
+    r === "Ketua Bidang" ? org.head : r === "Wakil Bidang" ? `Wakil ${org.unit}` : r;
   const patch = (name: string, p: Partial<(typeof list)[number]>) =>
     anggota.set((s) => s.map((m) => (m.name === name ? { ...m, ...p } : m)));
 

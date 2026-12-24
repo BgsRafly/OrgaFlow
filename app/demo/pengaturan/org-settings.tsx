@@ -7,8 +7,8 @@ import { useRole } from "../role";
 import { Card } from "../_ui";
 
 const TERMS = [
-  { key: "unit", label: "Sebutan untuk Unit" },
-  { key: "head", label: "Sebutan untuk Ketua Unit" },
+  { key: "unit", label: "Sebutan untuk Bidang" },
+  { key: "head", label: "Sebutan untuk Ketua Bidang" },
   { key: "program", label: "Sebutan untuk Program kerja" },
 ] as const;
 

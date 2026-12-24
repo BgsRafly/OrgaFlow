@@ -12,7 +12,7 @@ export function Rekrutmen() {
   const antre = lamaran.use().filter((l) => l.org === DEMO_ORG.name && l.status === "Menunggu");
   const putus = (id: string, nama: string, status: "Diterima" | "Ditolak") => {
     lamaran.set((s) => s.map((l) => (l.id === id ? { ...l, status } : l)));
-    if (status === "Diterima") anggota.set((s) => (s.some((m) => m.name === nama) ? s : [...s, { name: nama, role: "Anggota", unit: "Belum ada unit", active: true }]));
+    if (status === "Diterima") anggota.set((s) => (s.some((m) => m.name === nama) ? s : [...s, { name: nama, role: "Anggota", unit: "Belum ada bidang", active: true }]));
   };
   return (
     <div className="mb-6 grid items-start gap-4 lg:grid-cols-2 xl:gap-5">

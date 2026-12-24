@@ -14,7 +14,7 @@ const START = [
   },
   {
     id: "rab", name: "Template RAB", version: 2, updated: "18 Nov",
-    guide: ["Satu baris untuk satu kebutuhan", "Isi volume, satuan, dan harga satuan", "Kelompokkan per seksi"],
+    guide: ["Satu baris untuk satu kebutuhan", "Isi volume, satuan, dan harga satuan", "Kelompokkan per sie"],
     body: "Uraian,Volume,Satuan,Harga satuan,Jumlah\n",
     file: "template-rab.csv",
   },

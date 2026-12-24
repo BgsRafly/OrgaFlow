@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { MEMBERS } from "@/lib/demo-data";
+import { sebutBidang } from "@/lib/bidang";
 import { play } from "@/lib/sfx";
 import { Btn, download, INPUT, Tabs } from "../_kit";
 import { saveOrg, useOrg } from "../org-store";
 import { useCan } from "../role";
-import { isian } from "../store";
+import { anggota, bidang, isian } from "../store";
 import { Badge, Card, Progress } from "../_ui";
 
 export const STATUS = ["Hadir", "Izin", "Sakit", "Tidak hadir"] as const;
@@ -34,9 +34,10 @@ export function Participation() {
   const shown = tab && tabs.includes(tab) ? tab : tabs[0];
   const kelola = shown === "Kegiatan";
   const events = [...org.events, ...EVENTS];
-  const units = [...new Set(MEMBERS.map((m) => m.unit))];
+  const orang = anggota.use().filter((m) => m.active);
+  const units = bidang.use();
   const all: Record<string, string> = { ...FILLED, ...(mine.e1 ? { [me]: mine.e1.status } : {}) };
-  const missing = MEMBERS.filter((m) => !all[m.name]);
+  const missing = orang.filter((m) => !all[m.name]);
 
   return (
     <>
@@ -59,15 +60,15 @@ export function Participation() {
                 const fd = new FormData(form);
                 const name = String(fd.get("name")).trim();
                 if (!name) return play("error");
-                saveOrg({ events: [{ id: `u${org.events.length}`, name, date: String(fd.get("date") || "Tanggal menyusul"), due: `Unit: ${fd.get("unit")}` }, ...org.events] });
+                saveOrg({ events: [{ id: `u${org.events.length}`, name, date: String(fd.get("date") || "Tanggal menyusul"), due: `Untuk: ${fd.get("unit")}` }, ...org.events] });
                 form.reset();
                 play("success");
               }}>
                 <input name="name" aria-label="Nama kegiatan" placeholder="Nama kegiatan baru" className={`${INPUT} h-11 min-w-0 flex-1`} />
                 <input name="date" type="date" aria-label="Tanggal" className={`${INPUT} h-11 !w-auto`} />
-                <select name="unit" aria-label="Unit sasaran" className={`${INPUT} h-11 !w-auto`}>
-                  <option>Semua unit</option>
-                  {units.map((u) => <option key={u}>{u}</option>)}
+                <select name="unit" aria-label="Bidang sasaran" className={`${INPUT} h-11 !w-auto`}>
+                  <option>Semua anggota</option>
+                  {units.map((u) => <option key={u}>{sebutBidang(u)}</option>)}
                 </select>
                 <Btn type="submit" variant="primary" data-sfx="off">Buka partisipasi</Btn>
               </form>
@@ -110,12 +111,12 @@ export function Participation() {
         </div>
       ) : (
         <div className="space-y-4">
-          <Btn onClick={() => download("rekap-partisipasi.csv", ["Nama,Unit,Status", ...MEMBERS.map((m) => `${m.name},${m.unit},${all[m.name] ?? "Belum mengisi"}`)].join("\n"), "text/csv")}>Ekspor CSV</Btn>
+          <Btn onClick={() => download("rekap-partisipasi.csv", ["Nama,Bidang,Status", ...orang.map((m) => `${m.name},${m.unit},${all[m.name] ?? "Belum mengisi"}`)].join("\n"), "text/csv")}>Ekspor CSV</Btn>
           <Card>
-            <h2 className="text-lg font-bold">{EVENTS[0].name}: per unit</h2>
+            <h2 className="text-lg font-bold">{EVENTS[0].name}: per bidang</h2>
             <ul className="mt-4 space-y-4">
-              {units.map((u) => {
-                const people = MEMBERS.filter((m) => m.unit === u);
+              {units.filter((u) => orang.some((m) => m.unit === u)).map((u) => {
+                const people = orang.filter((m) => m.unit === u);
                 const present = people.filter((m) => all[m.name] === "Hadir").length;
                 return (
                   <li key={u}>

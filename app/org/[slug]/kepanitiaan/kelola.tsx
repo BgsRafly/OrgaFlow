@@ -9,8 +9,8 @@ import { REG_STATUS } from "./labels";
 
 // Dipakai halaman Kepanitiaan organisasi dan sub menu Panitia di dalam proker.
 
-/** Buka kepanitiaan baru. Isi `program` bila prokernya sudah pasti. */
-export function FormPanitia({ org, program, options }: { org: string; program?: string; options?: { value: string; label: string }[] }) {
+/** Buka kepanitiaan baru. Isi `program` bila prokernya sudah pasti, dan `sie` untuk mengisi awal daftarnya. */
+export function FormPanitia({ org, program, sie = [], options }: { org: string; program?: string; sie?: string[]; options?: { value: string; label: string }[] }) {
   return (
     <ActForm
       action={createCommitteeAction}
@@ -35,11 +35,12 @@ export function FormPanitia({ org, program, options }: { org: string; program?: 
         className="md:col-span-2"
       />
       <Area
-        label="Seksi dan kuota"
+        label="Sie dan kuota"
         name="positions"
-        rows={4}
+        rows={Math.max(4, sie.length)}
+        defaultValue={sie.map((s) => `${s}, 5`).join("\n")}
         placeholder={"Acara, 5\nPerlengkapan, 4\nKonsumsi, 3"}
-        hint="Satu seksi per baris: nama, kuota."
+        hint="Satu sie per baris: nama, kuota."
         className="md:col-span-2"
       />
       <In
@@ -68,10 +69,10 @@ export function FormPanitia({ org, program, options }: { org: string; program?: 
 
 export type Kepanitiaan = { id: string; program_id: string | null; name: string; closes_on: string; period_start: string; period_end: string; status: string; for_public: boolean };
 
-/** Kepanitiaan yang dikelola, beserta seksi dan pendaftarnya. `prog` = nama proker, bila perlu ditampilkan. */
+/** Kepanitiaan yang dikelola, beserta sie dan pendaftarnya. `prog` = nama proker, bila perlu ditampilkan. */
 export async function DaftarPanitia({ db, org, list, prog }: { db: OrgCtx["db"]; org: OrgCtx["org"]; list: Kepanitiaan[]; prog?: Map<string, string> }) {
   const ids = list.map((c) => c.id);
-  const [positions, regs] = ids.length
+  const [positions, regs, sie] = ids.length
     ? await Promise.all([
         db
           .from("committee_positions")
@@ -84,12 +85,14 @@ export async function DaftarPanitia({ db, org, list, prog }: { db: OrgCtx["db"];
           )
           .in("committee_id", ids)
           .order("created_at"),
+        db.from("program_sections").select("program_id, name, coordinator").in("program_id", list.map((c) => c.program_id)),
       ])
-    : [{ data: [] }, { data: [] }];
+    : [{ data: [] }, { data: [] }, { data: [] }];
   const who = await names(
     db,
-    (regs.data ?? []).map((r) => r.user_id),
+    [...(regs.data ?? []).map((r) => r.user_id), ...(sie.data ?? []).flatMap((s) => s.coordinator ?? [])],
   );
+  const koor = (program: string | null, nama: string) => (sie.data ?? []).find((s) => s.program_id === program && s.name.toLowerCase() === nama.toLowerCase())?.coordinator;
   return (
     <>
       {list.map((c) => {
@@ -158,6 +161,7 @@ export async function DaftarPanitia({ db, org, list, prog }: { db: OrgCtx["db"];
                     ).length
                   }
                   /{p.quota}
+                  {koor(c.program_id, p.name) && `, koordinator ${who(koor(c.program_id, p.name))}`}
                 </li>
               ))}
             </ul>

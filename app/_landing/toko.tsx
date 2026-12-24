@@ -95,19 +95,28 @@ export function Toko() {
     let lalu = performance.now();
     let frame = 0;
     let terlihat = false;
+    // Ukuran dibaca hanya saat berubah: membacanya tiap frame memaksa browser menata ulang halaman.
+    let ukuran = 0;
+    let a = 0;
+    let b = 0;
 
-    const gambar = () => {
+    const ukurFoto = () => {
+      w = el.clientWidth;
+      h = el.clientHeight;
       // Desktop: foto mengelilingi kotak teks. Mobile: teks di atas, pusaran bulat sendiri di bawah,
       // foto tersedot sampai dekat pusat yang gelap.
       const lebar = layar.matches;
-      const ukuran = lebar ? Math.min(170, Math.max(76, w * 0.13)) : Math.max(56, w * 0.19);
-      const a = lebar ? (teks.current?.offsetWidth ?? 0) / 2 : w * 0.06;
-      const b = lebar ? (teks.current?.offsetHeight ?? 0) / 2 : w * 0.06;
+      ukuran = lebar ? Math.min(170, Math.max(76, w * 0.13)) : Math.max(56, w * 0.19);
+      a = lebar ? (teks.current?.offsetWidth ?? 0) / 2 : w * 0.06;
+      b = lebar ? (teks.current?.offsetHeight ?? 0) / 2 : w * 0.06;
+      foto.current.forEach((li) => li && (li.style.width = `${ukuran}px`));
+    };
+
+    const gambar = () => {
       foto.current.forEach((li, i) => {
         if (!li) return;
         const p = (i / BARANG.length + t / DURASI) % 1;
         const l = letak(p, i, t, w, h, ukuran, a, b);
-        li.style.width = `${ukuran}px`;
         li.style.transform = `translate(-50%, -50%) translate(${l.x.toFixed(1)}px, ${l.y.toFixed(1)}px) rotate(${l.putar.toFixed(2)}deg) scale(${l.skala.toFixed(3)})`;
         li.style.opacity = l.opasitas.toFixed(3);
       });
@@ -128,11 +137,11 @@ export function Toko() {
     };
 
     const ukur = new ResizeObserver(() => {
-      w = el.clientWidth;
-      h = el.clientHeight;
+      ukurFoto();
       gambar();
     });
     ukur.observe(el);
+    if (teks.current) ukur.observe(teks.current);
     const lihat = new IntersectionObserver(([e]) => {
       terlihat = e.isIntersecting;
       if (terlihat) mulai();
@@ -140,6 +149,7 @@ export function Toko() {
     lihat.observe(el);
     const ganti = () => (tenang.matches ? gambar() : mulai());
     tenang.addEventListener("change", ganti);
+    ukurFoto();
     gambar();
 
     return () => {
@@ -170,7 +180,7 @@ export function Toko() {
               <div className="relative size-full overflow-hidden rounded-[28%] bg-muted shadow-[0_18px_40px_-18px_rgb(15_60_70/0.45)] ring-4 ring-surface">
                 <Image src={b.src} alt={b.alt} fill unoptimized sizes="190px" className="object-cover" />
               </div>
-              <span className="glass absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-ink opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+              <span className="absolute -bottom-2 left-1/2 bg-surface shadow-md -translate-x-1/2 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-ink opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                 {b.nama}
               </span>
             </li>
@@ -179,7 +189,7 @@ export function Toko() {
       </div>
 
         <div className="relative z-20 order-first flex justify-center md:pointer-events-none md:absolute md:inset-0 md:items-center">
-          <div ref={teks} className="glass-navy pointer-events-auto mx-auto flex w-full max-w-md flex-col items-center rounded-[2rem] px-5 py-6 text-center shadow-[0_20px_50px_-20px_rgb(4_30_38/0.6)] ring-1 ring-white/20 backdrop-blur-xl md:max-w-[34rem] md:px-8 md:py-8">
+          <div ref={teks} className="glass-navy pointer-events-auto mx-auto flex w-full max-w-md flex-col items-center rounded-[2rem] px-5 py-6 text-center shadow-[0_20px_50px_-20px_rgb(4_30_38/0.6)] ring-1 ring-white/20 backdrop-blur-md md:max-w-[34rem] md:px-8 md:py-8">
             <h2 className="text-balance text-[1.85rem] font-bold leading-none text-white [text-shadow:0_2px_18px_rgb(4_30_38/0.55)] md:text-[clamp(2.6rem,3.6vw,3.5rem)]">Merchandise, satu toko untuk semua.</h2>
             <ul className="mx-auto mt-5 flex w-fit flex-col gap-2 text-left">
               {POIN.map(([judul, isi]) => (

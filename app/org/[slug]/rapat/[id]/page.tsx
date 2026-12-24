@@ -451,7 +451,7 @@ export default function RapatDetail({
                                     value: "semua",
                                     label: "Semua anggota aktif",
                                   },
-                                  { value: "unit", label: "Satu unit" },
+                                  { value: "unit", label: "Satu bidang" },
                                 ]
                               : []),
                             ...(a.program_id
@@ -466,10 +466,10 @@ export default function RapatDetail({
                         />
                         {isCore && (
                           <Sel
-                            label="Unit"
+                            label="Bidang"
                             name="division"
                             required={false}
-                            empty="Pilih unit"
+                            empty="Pilih bidang"
                             options={units.map((u) => ({
                               value: u.id,
                               label: u.name,

@@ -7,7 +7,7 @@ import { Card } from "../_ui";
 const KINDS = ["Semua", "LPJ", "Anggota", "Data", "Login"] as const;
 const LOG = [
   { kind: "LPJ", who: "Nadia Putri", what: "Membuka LPJ Bakti Sosial untuk diperiksa", change: "Tahap 2 ke tahap 3", when: "18 Des, 09.12" },
-  { kind: "Anggota", who: "Nadia Putri", what: "Mengubah jabatan Sekar Ningrum", change: "Anggota ke Ketua Unit", when: "17 Des, 20.03" },
+  { kind: "Anggota", who: "Nadia Putri", what: "Mengubah jabatan Sekar Ningrum", change: "Anggota ke Ketua Bidang", when: "17 Des, 20.03" },
   { kind: "Data", who: "Dimas Pratama", what: "Memperbarui template LPJ", change: "Versi 2 ke versi 3", when: "2 Des, 14.40" },
   { kind: "Login", who: "Nadia Putri", what: "Masuk ke aplikasi", change: "", when: "18 Des, 08.55" },
   { kind: "LPJ", who: "Galih Saputra", what: "Mengunggah LPJ Kunjungan Komunitas", change: "Diajukan", when: "15 Des, 11.20" },

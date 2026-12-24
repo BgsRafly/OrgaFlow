@@ -142,7 +142,7 @@ export async function BerandaInti({ c, tasks, now }: BerandaProps) {
 
   const siap = [
     { done: Boolean(org.description), title: "Lengkapi profil organisasi", href: `${base}/pengaturan` },
-    { done: (unit.count ?? 0) > 0, title: "Tambah unit", href: `${base}/unit` },
+    { done: (unit.count ?? 0) > 0, title: "Isi bidang organisasi", href: `${base}/unit` },
     { done: anggota.length > 1, title: "Undang anggota", href: `${base}/anggota` },
     { done: proker.length > 0, title: "Masukkan proker pertama", href: `${base}/proker?buat=1` },
   ];

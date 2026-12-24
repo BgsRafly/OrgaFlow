@@ -105,8 +105,8 @@ export const JABATAN: Record<string, string> = {
   wakil_ketua: "Wakil Ketua",
   sekretaris: "Sekretaris",
   bendahara: "Bendahara",
-  ketua_unit: "Ketua Unit",
-  wakil_unit: "Wakil Ketua Unit",
+  ketua_unit: "Ketua Bidang",
+  wakil_unit: "Wakil Ketua Bidang",
   lainnya: "Inti Organisasi",
 };
 
@@ -147,6 +147,14 @@ export async function members(db: Db, orgId: string) {
 export async function divisions(db: Db, orgId: string) {
   const { data } = await db.from("divisions").select("id, name, description").eq("organization_id", orgId).order("name");
   return (data ?? []).map((d) => ({ id: String(d.id), name: String(d.name), description: String(d.description ?? "") }));
+}
+
+export type Sie = { id: string; name: string; coordinator: string | null };
+
+/** Sie sebuah proker. `siap` salah bila migrasi 0010 belum dijalankan. */
+export async function sections(db: Db, program: string) {
+  const { data, error } = await db.from("program_sections").select("id, name, coordinator").eq("program_id", program).order("created_at").order("name");
+  return { siap: !error, list: (data ?? []).map((s): Sie => ({ id: String(s.id), name: String(s.name), coordinator: s.coordinator ? String(s.coordinator) : null })) };
 }
 
 /** Rentang tstzrange dari PostgREST, mis. ["2026-12-22 01:00:00+00","2026-12-22 05:00:00+00"). */

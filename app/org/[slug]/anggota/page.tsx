@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Download } from "@/app/_components/download";
 import { regenerateInviteAction, setMemberAction } from "@/app/_actions/org";
 import { ActButton, ActForm } from "@/app/_components/act";
@@ -44,7 +45,12 @@ export default function AnggotaPage({
               subtitle={`${people.filter((p) => p.active).length} anggota aktif.`}
               action={
                 isCore ? (
-                  <Download href={`/org/${org.slug}/ekspor/anggota`} />
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Link href={`/org/${org.slug}/unit`} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-teal-strong">
+                      Atur bidang
+                    </Link>
+                    <Download href={`/org/${org.slug}/ekspor/anggota`} />
+                  </div>
                 ) : undefined
               }
             />
@@ -123,16 +129,16 @@ export default function AnggotaPage({
                             options={JABATAN_OPTIONS}
                           />
                           <Sel
-                            label="Unit"
+                            label="Bidang"
                             name="division"
                             required={false}
-                            empty="Tanpa unit"
+                            empty="Tanpa bidang"
                             defaultValue={p.division ?? ""}
                             options={units.map((u) => ({
                               value: u.id,
                               label: u.name,
                             }))}
-                            hint="Wajib untuk Ketua dan Wakil Ketua Unit."
+                            hint="Wajib untuk Ketua dan Wakil Ketua Bidang."
                           />
                           <Sel
                             label="Status"

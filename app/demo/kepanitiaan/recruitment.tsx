@@ -5,7 +5,7 @@ import { useState } from "react";
 import { COMMITTEES, PROKERS } from "@/lib/demo-data";
 import { INPUT, Tabs } from "../_kit";
 import { seesProker, useCan } from "../role";
-import { applicants, newId, tim } from "../store";
+import { applicants, newId, sie, tim } from "../store";
 import { Badge, Card } from "../_ui";
 import { CreateCommittee } from "./create";
 import { Openings } from "./openings";
@@ -55,7 +55,7 @@ export function Recruitment({ khusus }: { khusus?: string }) {
               <Card className="flex flex-wrap items-center justify-between gap-3 !p-5">
                 <div className="min-w-0 flex-1 basis-52">
                   <p className="text-lg font-semibold">Panitia {a.proker}</p>
-                  <p className="text-sm text-ink-2">Seksi {a.position}</p>
+                  <p className="text-sm text-ink-2">Sie {a.position}</p>
                 </div>
                 <Badge tone={tone(a.status)}>{a.status === "Masuk" ? "Menunggu ditinjau" : a.status}</Badge>
                 {a.status === "Diterima" && (
@@ -121,22 +121,24 @@ export function Recruitment({ khusus }: { khusus?: string }) {
 function Structure({ khusus }: { khusus?: string }) {
   const { role } = useCan();
   const isiTim = tim.use();
+  const isiSie = sie.use();
   const list = COMMITTEES.filter((c) => (khusus ? c.proker === khusus : seesProker(role, c.proker)));
   if (!list.length) return <p className="text-ink-2">Susunan panitia belum dibuat. Buka pendaftarannya di tab Kelola.</p>;
   return (
     <div className="space-y-6">
       {list.map((c, i) => {
-        const orang = isiTim[PROKERS.find((p) => p.name === c.proker)?.id ?? ""] ?? [];
+        const id = PROKERS.find((p) => p.name === c.proker)?.id ?? "";
+        const orang = isiTim[id] ?? [];
         return (
         <Card key={c.proker} index={i}>
           <h2 className="text-lg font-bold">{c.proker}</h2>
           <p className="text-sm text-ink-3">Ketua proker: {orang.find((t) => t.posisi === "Ketua")?.nama ?? "belum ada"}</p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {c.sections.map((s) => (
-              <div key={s.name} className="lift rounded-lg border border-line bg-canvas p-4">
-                <p className="font-semibold">{s.name}</p>
-                <p className="mt-1 text-sm text-ink-2">{(() => { const k = orang.find((t) => t.posisi === "Koordinator" && t.seksi === s.name); return k ? `Koordinator ${k.nama}` : "Belum ada koordinator"; })()}</p>
-                <p className="text-sm text-ink-3">{s.members} anggota</p>
+            {(isiSie[id] ?? []).map((s) => (
+              <div key={s} className="lift rounded-lg border border-line bg-canvas p-4">
+                <p className="font-semibold">{s}</p>
+                <p className="mt-1 text-sm text-ink-2">{(() => { const k = orang.find((t) => t.posisi === "Koordinator" && t.seksi === s); return k ? `Koordinator ${k.nama}` : "Belum ada koordinator"; })()}</p>
+                <p className="text-sm text-ink-3">{c.sections.find((x) => x.name === s)?.members ?? orang.filter((t) => t.posisi === "Anggota" && t.seksi === s).length} anggota</p>
               </div>
             ))}
           </div>

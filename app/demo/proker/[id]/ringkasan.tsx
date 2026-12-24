@@ -73,7 +73,7 @@ export function Ringkasan({ p }: { p: Proker }) {
       )}
       <Petak judul="Tim" href={`${base}/tim`} label="Lihat tim" className="xl:col-span-4">
         <p className="text-2xl font-bold">{orang.length} orang</p>
-        <p className="mt-1 text-sm text-ink-2">Ketua {ketua ?? "belum ditentukan"}.{aku && aku.posisi !== "Ketua" && ` Kamu ${aku.posisi.toLowerCase()}${aku.seksi ? ` seksi ${aku.seksi}` : ""}.`}</p>
+        <p className="mt-1 text-sm text-ink-2">Ketua {ketua ?? "belum ditentukan"}.{aku && aku.posisi !== "Ketua" && ` Kamu ${aku.posisi.toLowerCase()}${aku.seksi ? ` sie ${aku.seksi}` : ""}.`}</p>
       </Petak>
       {urus ? (
         <Petak judul="Anggaran" href={`${base}/pengaturan`} label="Rincian" className="md:col-span-2 xl:col-span-4">

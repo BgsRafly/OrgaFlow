@@ -51,7 +51,7 @@ export async function GET(
     const unit = new Map(units.map((u) => [u.id, u.name]));
     return csvResponse(
       `anggota-${slug}`,
-      ["Nama", "Peran", "Jabatan", "Unit", "Status"],
+      ["Nama", "Peran", "Jabatan", "Bidang", "Status"],
       people.map((p) => [
         p.name,
         p.role === "core_admin" ? "Inti Organisasi" : "Anggota",
@@ -182,7 +182,7 @@ export async function GET(
     );
     return csvResponse(
       `panitia-${slug}`,
-      ["Nama", "Seksi", "Status", "Asal", "Motivasi", "Mendaftar"],
+      ["Nama", "Sie", "Status", "Asal", "Motivasi", "Mendaftar"],
       (regs.data ?? []).map((r) => [
         who(r.user_id),
         seksi.get(r.position_id) ?? "",

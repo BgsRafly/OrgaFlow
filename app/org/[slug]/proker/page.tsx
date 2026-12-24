@@ -68,10 +68,10 @@ export default function ProkerList({
                     className="md:col-span-2"
                   />
                   <Sel
-                    label="Unit penanggung jawab"
+                    label="Bidang penanggung jawab"
                     name="division"
                     required={false}
-                    empty="Tanpa unit"
+                    empty="Tanpa bidang"
                     options={units.map((u) => ({ value: u.id, label: u.name }))}
                   />
                   <In

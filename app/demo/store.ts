@@ -32,6 +32,9 @@ export const applicants = createStore<Applicant[]>([
 /** Anggota organisasi beserta jabatannya. Selain "Anggota", semua jabatan termasuk Inti Organisasi. */
 export const anggota = createStore(MEMBERS.map((m) => ({ ...m, active: true })));
 
+/** Bidang di organisasi. Ketua dan wakilnya tercatat sebagai jabatan di `anggota`. */
+export const bidang = createStore(["Acara", "Kemitraan", "Pelatihan", "Sosial"]);
+
 export const POSISI = ["Ketua", "Koordinator", "Anggota"] as const;
 export type Posisi = (typeof POSISI)[number];
 export type Petugas = { nama: string; posisi: Posisi; seksi?: string };
@@ -59,6 +62,14 @@ export const tim = createStore<Record<string, Petugas[]>>({
     { nama: "Nadia Putri", posisi: "Ketua" },
     { nama: "Anindya Sari", posisi: "Koordinator", seksi: "Materi" },
   ],
+});
+
+/** Sie tiap proker. Koordinatornya tercatat di `tim`. */
+export const sie = createStore<Record<string, string[]>>({
+  p1: ["Acara", "Humas", "Konsumsi", "Dokumentasi", "Perlengkapan"],
+  p2: ["Acara", "Sponsor", "Perlengkapan", "Dokumentasi"],
+  p3: ["Acara", "Konsumsi", "Perlengkapan"],
+  p4: ["Materi", "Pengajar", "Tempat"],
 });
 
 /** Pendaftaran anggota baru: dibuka dan ditutup Inti Organisasi. */

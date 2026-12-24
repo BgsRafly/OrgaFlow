@@ -6,6 +6,7 @@ import { SfxProvider } from "./_components/sfx";
 import { LiquidLens } from "./_components/liquid-lens";
 import { ClickRipple } from "./_components/click-ripple";
 import { RippleTransition } from "./_components/ripple-transition";
+import { AuthTransition } from "./_components/auth-transition";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -36,6 +37,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="id"
       data-theme="light"
+      // Gulir halus hanya untuk tautan di dalam halaman; pindah halaman langsung mulai dari atas.
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${jakarta.variable} ${familjen.variable} h-full antialiased`}
     >
@@ -59,6 +62,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <LiquidLens />
         <Suspense>
           <RippleTransition />
+          <AuthTransition />
         </Suspense>
       </body>
     </html>

@@ -6,6 +6,7 @@ import { Btn, INPUT } from "../../_kit";
 import { useCan } from "../../role";
 import { anggota, POSISI, tim, type Petugas, type Posisi } from "../../store";
 import { Card } from "../../_ui";
+import { SieProker } from "./sie";
 
 const urut = (list: Petugas[]) => [...list].sort((a, b) => POSISI.indexOf(a.posisi) - POSISI.indexOf(b.posisi));
 
@@ -19,12 +20,13 @@ export function Tim({ id }: { id: string }) {
 
   // Ketua proker selalu satu: ketua lama menjadi koordinator.
   function atur(nama: string, posisi: Posisi) {
-    ubah((l) => l.map((t) => (t.nama === nama ? { ...t, posisi } : posisi === "Ketua" && t.posisi === "Ketua" ? { ...t, posisi: "Koordinator" } : t)));
+    ubah((l) => l.map((t) => (t.nama === nama ? { ...t, posisi, seksi: posisi === "Anggota" ? t.seksi : undefined } : posisi === "Ketua" && t.posisi === "Ketua" ? { ...t, posisi: "Koordinator" } : t)));
     setPesan(posisi === "Ketua" ? `${nama} sekarang ketua proker.` : `${nama} menjadi ${posisi.toLowerCase()}.`);
     play("success");
   }
 
   return (
+    <div className="space-y-5">
     <Card>
       <h2 className="text-lg font-bold">Tim proker</h2>
       <p className="mt-0.5 text-sm text-ink-2">{core ? "Kamu yang memasukkan nama-namanya, dari Inti Organisasi atau Anggota." : "Diisi oleh Inti Organisasi."}</p>
@@ -33,7 +35,7 @@ export function Tim({ id }: { id: string }) {
           <li key={t.nama} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line py-2.5">
             <div className="min-w-0 flex-1 basis-36">
               <p className="font-semibold leading-5">{t.nama}{t.nama === name && <span className="ml-1.5 text-sm font-normal text-ink-2">kamu</span>}</p>
-              {t.seksi && <p className="text-sm text-ink-2">Seksi {t.seksi}</p>}
+              {t.seksi && <p className="text-sm text-ink-2">Sie {t.seksi}</p>}
             </div>
             {core ? (
               <div className="flex items-center gap-2">
@@ -78,5 +80,7 @@ export function Tim({ id }: { id: string }) {
       )}
       <p role="status" className="mt-2 text-sm text-ok">{pesan}</p>
     </Card>
+    <SieProker id={id} />
+    </div>
   );
 }

@@ -16,13 +16,14 @@ import { ActButton, ActForm } from "@/app/_components/act";
 import { Area, Check, In, Sel } from "@/app/_components/inputs";
 import { Badge, Card, Progress } from "@/app/demo/_ui";
 import { DaftarPesanan } from "@/app/toko/kelola/pesanan";
-import { divisions, fmtDate, fmtDateTime, fmtRp, members, names, type OrgCtx } from "@/lib/org";
+import { divisions, fmtDate, fmtDateTime, fmtRp, members, names, sections, type OrgCtx } from "@/lib/org";
 import { DaftarPanitia, FormPanitia } from "../../kepanitiaan/kelola";
 import { LPJ_STATUS } from "../../lpj/labels";
 import { LoanList, type LoanRow } from "../../peminjaman/loan-list";
 import { DaftarAgenda, FormAgenda } from "../../rapat/daftar";
 import { STATUS_OPTIONS } from "../labels";
 import { TimPicker } from "../people";
+import { KartuSie } from "./sie";
 
 // Isi tiap sub menu di dalam sebuah proker. Masing-masing hanya mengambil data yang ditampilkannya.
 
@@ -57,17 +58,25 @@ function Buka({ label, children }: { label: string; children: React.ReactNode })
 }
 
 export async function BagianTim({ c: { db, org, isCore }, p: { id } }: BagianProps) {
-  const [cores, ikut, people] = await Promise.all([
+  const [cores, ikut, people, sie] = await Promise.all([
     db.from("program_core_members").select("user_id, is_lead").eq("program_id", id),
     db.from("program_members").select("user_id").eq("program_id", id),
     isCore ? members(db, org.id) : Promise.resolve([]),
+    sections(db, id),
   ]);
   const coreIds = (cores.data ?? []).sort((a, b) => Number(b.is_lead) - Number(a.is_lead)).map((x) => String(x.user_id));
   const ikutIds = (ikut.data ?? []).map((x) => String(x.user_id));
   const ketua = (cores.data ?? []).find((x) => x.is_lead)?.user_id;
-  const tim = [...coreIds.map((u) => ({ u, posisi: u === ketua ? "Ketua" : "Koordinator" })), ...ikutIds.map((u) => ({ u, posisi: "Anggota" }))];
+  const sieDari = (u: string) => {
+    const s = sie.list.find((x) => x.coordinator === u);
+    return s ? `Koordinator ${s.name}` : "Koordinator";
+  };
+  const aktif = people.filter((m) => m.active);
+  const ubah = isCore && org.status === "active";
+  const tim = [...coreIds.map((u) => ({ u, posisi: u === ketua ? "Ketua" : sieDari(u) })), ...ikutIds.map((u) => ({ u, posisi: "Anggota" }))];
   const who = await names(db, [...coreIds, ...ikutIds]);
   return (
+    <div className="space-y-5">
     <Card>
       <h2 className="text-lg font-bold">Tim proker</h2>
       <ul className="mt-2 lg:grid lg:grid-cols-2 lg:gap-x-10">
@@ -78,7 +87,7 @@ export async function BagianTim({ c: { db, org, isCore }, p: { id } }: BagianPro
           </li>
         ))}
       </ul>
-      {isCore && org.status === "active" && (
+      {ubah && (
         <details className="mt-4" open={tim.length === 0}>
           <summary className="cursor-pointer font-semibold text-teal-strong">
             Ubah tim
@@ -90,7 +99,7 @@ export async function BagianTim({ c: { db, org, isCore }, p: { id } }: BagianPro
             className="mt-3 space-y-3"
           >
             <TimPicker
-              people={people.filter((m) => m.active)}
+              people={aktif}
               ketua={ketua ? String(ketua) : undefined}
               koor={coreIds.filter((u) => u !== ketua)}
               anggota={ikutIds}
@@ -99,10 +108,13 @@ export async function BagianTim({ c: { db, org, isCore }, p: { id } }: BagianPro
         </details>
       )}
     </Card>
+    <KartuSie program={id} list={sie.list} siap={sie.siap} people={aktif} ketua={ketua ? String(ketua) : undefined} who={who} ubah={ubah} />
+    </div>
   );
 }
 
 export async function BagianPanitia({ c: { db, org }, p, manage }: BagianProps) {
+  const sie = manage ? (await sections(db, p.id)).list : [];
   const { data } = await db
     .from("committees")
     .select("id, program_id, name, closes_on, period_start, period_end, status, for_public")
@@ -113,7 +125,7 @@ export async function BagianPanitia({ c: { db, org }, p, manage }: BagianProps) 
     <>
       {manage && ["planned", "ongoing"].includes(p.status) && (
         <Buka label="Buka pendaftaran panitia">
-          <FormPanitia org={org.id} program={p.id} />
+          <FormPanitia org={org.id} program={p.id} sie={sie.map((s) => s.name)} />
         </Buka>
       )}
       {list.length === 0 ? (
@@ -129,21 +141,22 @@ export async function BagianPanitia({ c: { db, org }, p, manage }: BagianProps) 
 
 export async function BagianTugas({ c: { db, org }, p, manage }: BagianProps) {
   const id = p.id;
-  const [tasks, logs] = await Promise.all([
+  const [tasks, logs, sie] = await Promise.all([
     db.from("program_tasks").select("id, section, title, done, due_on").eq("program_id", id).order("position").order("created_at"),
     db.from("program_logs").select("id, user_id, note, progress, created_at").eq("program_id", id).order("created_at", { ascending: false }).limit(15),
+    sections(db, id),
   ]);
   const who = await names(db, (logs.data ?? []).map((l) => l.user_id));
-  const sections = new Map<string, NonNullable<typeof tasks.data>>();
-  for (const t of tasks.data ?? []) sections.set(t.section, [...(sections.get(t.section) ?? []), t]);
+  const bagian = new Map<string, NonNullable<typeof tasks.data>>();
+  for (const t of tasks.data ?? []) bagian.set(t.section, [...(bagian.get(t.section) ?? []), t]);
   return (
     <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <Card>
         <h2 className="text-lg font-bold">Tugas</h2>
-        {sections.size === 0 && (
+        {bagian.size === 0 && (
           <EmptyLine icon="check" title="Belum ada tugas" />
         )}
-        {[...sections].map(([section, list]) => (
+        {[...bagian].map(([section, list]) => (
           <div key={section} className="mt-4">
             <h3 className="text-sm font-semibold text-ink-3">
               {section}
@@ -195,12 +208,11 @@ export async function BagianTugas({ c: { db, org }, p, manage }: BagianProps) {
             className="mt-5 grid gap-4 md:grid-cols-[1fr_180px_170px]"
           >
             <In label="Tugas" name="title" />
-            <In
-              label="Bagian"
-              name="section"
-              required={false}
-              placeholder="Umum"
-            />
+            {sie.list.length > 0 ? (
+              <Sel label="Sie" name="section" defaultValue="Umum" options={["Umum", ...sie.list.map((s) => s.name).filter((n) => n !== "Umum")].map((n) => ({ value: n, label: n }))} />
+            ) : (
+              <In label="Sie" name="section" required={false} placeholder="Umum" />
+            )}
             <In
               label="Tenggat"
               name="due_on"
@@ -588,10 +600,10 @@ export async function BagianPengaturan({ c: { db, org, isCore }, p, manage }: Ba
                 defaultValue={p.budget}
               />
               <Sel
-                label="Unit"
+                label="Bidang"
                 name="division"
                 required={false}
-                empty="Tanpa unit"
+                empty="Tanpa bidang"
                 defaultValue={p.division_id ?? ""}
                 options={units.map((u) => ({
                   value: u.id,

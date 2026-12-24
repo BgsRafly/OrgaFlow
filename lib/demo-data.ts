@@ -27,7 +27,7 @@ export type Meeting = {
 };
 
 export const MEETINGS: Meeting[] = [
-  { id: "m1", title: "Rapat koordinasi panitia", proker: "Temu Anggota", date: "Jum, 18 Des", time: "19.00", place: "Ruang rapat", status: "upcoming", agenda: "Pembagian seksi dan jadwal geladi resik." },
+  { id: "m1", title: "Rapat koordinasi panitia", proker: "Temu Anggota", date: "Jum, 18 Des", time: "19.00", place: "Ruang rapat", status: "upcoming", agenda: "Pembagian sie dan jadwal geladi resik." },
   { id: "m2", title: "Evaluasi mingguan inti organisasi", proker: "Rutin", date: "Min, 20 Des", time: "10.00", place: "Google Meet", status: "upcoming", agenda: "Tinjau progres proker dan hambatan." },
   { id: "m3", title: "Rapat sponsor dan dana", proker: "Hari Jadi", date: "Sel, 22 Des", time: "16.00", place: "Kedai Teras", status: "upcoming", agenda: "Finalisasi proposal sponsor dan target dana." },
   { id: "m4", title: "Kick-off kepanitiaan", proker: "Hari Jadi", date: "Kam, 10 Des", time: "15.00", place: "Ruang rapat", status: "done", agenda: "Penetapan ketua panitia dan garis besar acara." },
@@ -103,7 +103,7 @@ export const AGENDA_ITEMS: Record<string, { t: string; min: number }[]> = {
   ],
   m5: [
     { t: "Tinjau kalender", min: 45 },
-    { t: "Pembagian unit", min: 30 },
+    { t: "Pembagian bidang", min: 30 },
   ],
 };
 
@@ -117,7 +117,7 @@ export type Lpj = {
   tone: Tone;
 };
 
-export const LPJ_STAGES = ["Ketua Unit", "Sekretaris", "Bendahara", "Ketua Umum"] as const;
+export const LPJ_STAGES = ["Ketua Bidang", "Sekretaris", "Bendahara", "Ketua Umum"] as const;
 
 export const LPJS: Lpj[] = [
   { id: "l1", name: "LPJ Bakti Sosial", submitter: "Fikri Alamsyah", stage: 3, since: 16, note: "Bendahara memeriksa nota dan selisih anggaran.", tone: "warn" },
@@ -138,11 +138,11 @@ export const MEMBERS = [
   { name: "Yoga Prasetyo", role: "Anggota", unit: "Kemitraan" },
   { name: "Citra Lestari", role: "Anggota", unit: "Sosial" },
   { name: "Arif Hidayat", role: "Anggota", unit: "Acara" },
-  { name: "Sekar Ningrum", role: "Ketua Unit", unit: "Sosial" },
+  { name: "Sekar Ningrum", role: "Ketua Bidang", unit: "Sosial" },
   { name: "Galih Saputra", role: "Anggota", unit: "Acara" },
-  { name: "Maya Puspita", role: "Ketua Unit", unit: "Pelatihan" },
-  { name: "Reza Firmansyah", role: "Ketua Unit", unit: "Kemitraan" },
-  { name: "Intan Permata", role: "Ketua Unit", unit: "Acara" },
+  { name: "Maya Puspita", role: "Ketua Bidang", unit: "Pelatihan" },
+  { name: "Reza Firmansyah", role: "Ketua Bidang", unit: "Kemitraan" },
+  { name: "Intan Permata", role: "Ketua Bidang", unit: "Acara" },
   { name: "Bayu Nugroho", role: "Anggota", unit: "Sosial" },
   { name: "Wulan Sari", role: "Anggota", unit: "Pelatihan" },
   { name: "Ilham Maulana", role: "Anggota", unit: "Kemitraan" },
@@ -263,7 +263,7 @@ export const NOTIFS: Notif[] = [
   { id: "n1", to: INTERNAL, title: "Rapat koordinasi panitia malam ini", body: "Hari ini pukul 19.00 di Ruang rapat.", when: "1 jam lalu", day: "Hari ini", kind: "Pengingat", href: "/demo/rapat/m1", action: "Konfirmasi", read: false, tone: "info" },
   { id: "n2", to: ["Inti Organisasi"], title: "LPJ menunggu pemeriksaanmu", body: "LPJ Bakti Sosial ada di tahap Bendahara.", when: "3 jam lalu", day: "Hari ini", kind: "Persetujuan", href: "/demo/lpj/l1", action: "Periksa", read: false, tone: "warn" },
   { id: "n10", to: ["Inti Organisasi"], title: "Laras Ayu ingin menjadi anggota", body: "Pendaftaran masuk lewat open recruitment.", when: "3 jam lalu", day: "Hari ini", kind: "Persetujuan", href: "/demo/anggota", action: "Tinjau", read: false, tone: "warn" },
-  { id: "n6", to: ["Anggota"], title: "Pendaftar panitia menunggu", body: "Putri Maharani mendaftar di seksi Acara.", when: "4 jam lalu", day: "Hari ini", kind: "Persetujuan", href: "/demo/kepanitiaan", action: "Seleksi", read: false, tone: "warn" },
+  { id: "n6", to: ["Anggota"], title: "Pendaftar panitia menunggu", body: "Putri Maharani mendaftar di sie Acara.", when: "4 jam lalu", day: "Hari ini", kind: "Persetujuan", href: "/demo/kepanitiaan", action: "Seleksi", read: false, tone: "warn" },
   { id: "n7", to: ["Umum"], title: "Kamu diterima di Panitia Hari Jadi", body: "Sekarang kamu bisa meminjam barang untuk kepanitiaan itu.", when: "5 jam lalu", day: "Hari ini", kind: "Kabar", href: "/demo/peminjaman", action: "Pinjam barang", read: false, tone: "ok" },
   { id: "n3", to: ["Inti Organisasi"], title: "Peminjaman Aula menunggu persetujuan", body: "Diajukan Salsabila Nur untuk 24 Jan.", when: "Kemarin", day: "Kemarin", kind: "Persetujuan", href: "/demo/peminjaman", action: "Tinjau", read: false, tone: "warn" },
   { id: "n8", to: ["Anggota"], title: "Pesanan merchandise baru", body: "Citra Lestari memesan 2 Kaus Temu Anggota.", when: "Kemarin", day: "Kemarin", kind: "Kabar", href: "/demo/toko", action: "Lihat pesanan", read: false, tone: "info" },

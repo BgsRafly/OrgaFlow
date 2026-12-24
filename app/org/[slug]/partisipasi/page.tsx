@@ -8,6 +8,7 @@ import { ActButton, ActForm } from "@/app/_components/act";
 import { In, Sel } from "@/app/_components/inputs";
 import { Empty } from "@/app/_app/shell";
 import { Badge, Card, PageHead } from "@/app/demo/_ui";
+import { sebutBidang } from "@/lib/bidang";
 import { divisions, fmtDate, fmtDateTime, members } from "@/lib/org";
 import { Inactive, OrgPage } from "../_page";
 
@@ -98,7 +99,7 @@ export default function PartisipasiPage({
                     empty="Semua anggota"
                     options={units.map((u) => ({
                       value: u.id,
-                      label: `Unit ${u.name}`,
+                      label: sebutBidang(u.name),
                     }))}
                   />
                 </ActForm>
@@ -134,7 +135,7 @@ export default function PartisipasiPage({
                                 ? `isi sampai ${fmtDateTime(e.closes_at)}`
                                 : "ditutup"}
                               {e.division_id
-                                ? ` · Unit ${unit.get(e.division_id) ?? ""}`
+                                ? ` · ${sebutBidang(unit.get(e.division_id) ?? "")}`
                                 : ""}
                             </p>
                           </div>

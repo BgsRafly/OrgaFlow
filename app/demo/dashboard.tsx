@@ -112,7 +112,7 @@ function BerandaOrganisasi() {
         <Fokus
           className="xl:col-span-8"
           judul={`${lpj.name} menunggu keputusanmu`}
-          teks={`Diajukan ${lpj.submitter}. Ketua Unit dan Sekretaris sudah setuju. Batas pemeriksaanmu 2 hari lagi.`}
+          teks={`Diajukan ${lpj.submitter}. Ketua Bidang dan Sekretaris sudah setuju. Batas pemeriksaanmu 2 hari lagi.`}
           aksi={
             <>
               <Link href={`/demo/lpj/${lpj.id}`} className={TOMBOL_FOKUS}>Periksa LPJ</Link>
@@ -427,7 +427,7 @@ function KartuStatus({ className }: Kartu) {
     <Petak judul="Status permohonanku" className={className}>
       <Antrean
         rows={[
-          ...(mine.length ? mine.map((x): Baris => ({ icon: "users", text: `Panitia ${x.proker}`, ket: `Seksi ${x.position}`, href: "/demo/kepanitiaan", tanda: x.status === "Masuk" ? "Menunggu" : x.status, tone: x.status === "Diterima" ? "ok" : "info" })) : [{ icon: "users", text: "Belum mendaftar kepanitiaan", ket: "Pendaftaranmu muncul di sini", href: "/demo/kepanitiaan" } as Baris]),
+          ...(mine.length ? mine.map((x): Baris => ({ icon: "users", text: `Panitia ${x.proker}`, ket: `Sie ${x.position}`, href: "/demo/kepanitiaan", tanda: x.status === "Masuk" ? "Menunggu" : x.status, tone: x.status === "Diterima" ? "ok" : "info" })) : [{ icon: "users", text: "Belum mendaftar kepanitiaan", ket: "Pendaftaranmu muncul di sini", href: "/demo/kepanitiaan" } as Baris]),
           ...(pinjam.length ? pinjam.map((l): Baris => ({ icon: "package", text: l.item, ket: l.date, href: "/demo/peminjaman", tanda: l.status.label, tone: l.status.tone })) : [{ icon: "package", text: "Belum meminjam barang", ket: "Pengajuanmu muncul di sini", href: "/demo/peminjaman" } as Baris]),
           ...(pesan.length ? pesan.map((o): Baris => ({ icon: "bag", text: o.lines.map((l) => `${l.qty} ${l.name}`).join(", "), ket: `Rp ${o.total.toLocaleString("id-ID")}`, href: "/demo/toko", tanda: o.cancelled ? "Dibatalkan" : FLOW[o.step], tone: o.cancelled ? "neutral" : "info" })) : [{ icon: "bag", text: "Belum ada pesanan", ket: "Pesan merchandise dari Toko", href: "/demo/toko" } as Baris]),
         ]}
@@ -487,7 +487,7 @@ function BerandaUmum() {
           <Fokus
             className="xl:col-span-8"
             judul={terima ? `Kamu diterima di Panitia ${a.proker}` : `Pendaftaranmu di Panitia ${a.proker}`}
-            teks={terima ? `Seksi ${a.position}. Sekarang kamu bisa meminjam barang untuk kepanitiaan ini.` : `Seksi ${a.position}. Status sekarang: ${a.status === "Masuk" ? "menunggu ditinjau" : a.status.toLowerCase()}.`}
+            teks={terima ? `Sie ${a.position}. Sekarang kamu bisa meminjam barang untuk kepanitiaan ini.` : `Sie ${a.position}. Status sekarang: ${a.status === "Masuk" ? "menunggu ditinjau" : a.status.toLowerCase()}.`}
             aksi={
               <>
                 {terima && <Link href="/demo/peminjaman/baru" className={TOMBOL_FOKUS}>Pinjam barang</Link>}

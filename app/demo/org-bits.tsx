@@ -39,7 +39,7 @@ export function ModuleGate({ children }: { children: React.ReactNode }) {
 
 export function UnitHead() {
   const { unit, head } = useOrg();
-  return <PageHead title={unit} subtitle={`Kelola ${unit.toLowerCase()} serta tetapkan ${head} dan wakilnya.`} />;
+  return <PageHead title={unit} subtitle={`Isi ${unit.toLowerCase()} yang ada di organisasimu, lalu tunjuk ${head} dan wakilnya.`} />;
 }
 
 export function ProkerHead() {

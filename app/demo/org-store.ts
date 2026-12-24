@@ -33,8 +33,8 @@ export type Org = {
 const DEFAULT: Org = {
   name: DEMO_ORG.name,
   modules: MODULES.map((m) => m.name),
-  unit: "Unit",
-  head: "Ketua Unit",
+  unit: "Bidang",
+  head: "Ketua Bidang",
   program: "Proker",
   stages: [...LPJ_STAGES],
   submitted: [],
@@ -53,7 +53,10 @@ function read(): Org {
   if (!cache) {
     try {
       const saved: Org = { ...DEFAULT, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") };
-      // Modul "Belanja" berganti nama menjadi "Toko".
+      // Sebutan bawaan yang lama: modul "Belanja" kini "Toko", "Unit" kini "Bidang".
+      if (saved.unit === "Unit") saved.unit = DEFAULT.unit;
+      if (saved.head === "Ketua Unit") saved.head = DEFAULT.head;
+      saved.stages = saved.stages.map((s) => (s === "Ketua Unit" ? "Ketua Bidang" : s));
       cache = { ...saved, modules: saved.modules.map((m) => (m === "Belanja" ? "Toko" : m)) };
     } catch {
       cache = DEFAULT;

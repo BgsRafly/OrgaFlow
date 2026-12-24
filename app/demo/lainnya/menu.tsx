@@ -15,7 +15,7 @@ const MENUS: { href: string; label: string; text: string; icon: IconName }[] = [
   { href: "/demo/gabung", label: "Gabung organisasi", text: "Yang membuka pendaftaran", icon: "layers" },
   { href: "/demo/partisipasi", label: "Partisipasi", text: "Kehadiran dan rekap", icon: "fileCheck" },
   { href: "/demo/template", label: "Template dokumen", text: "LPJ dan RAB", icon: "copy" },
-  { href: "/demo/unit", label: "Unit dan divisi", text: "Ketua dan wakil unit", icon: "layers" },
+  { href: "/demo/unit", label: "Bidang", text: "Bidang organisasi dan ketuanya", icon: "layers" },
   { href: "/demo/toko", label: "Toko", text: "Merchandise dari tiap proker", icon: "bag" },
   { href: "/demo/audit", label: "Riwayat aktivitas", text: "Catatan tindakan penting", icon: "history" },
   { href: "/demo/saya", label: "Kegiatanku", text: "Tugas dan rapat sebagai anggota", icon: "check" },

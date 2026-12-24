@@ -18,7 +18,7 @@ export function FormAgenda({ org, isCore, program, options = [], units = [] }: {
     ...(luas
       ? [
           { value: "semua", label: "Semua anggota aktif" },
-          { value: "unit", label: "Satu unit" },
+          { value: "unit", label: "Satu bidang" },
         ]
       : []),
     {
@@ -91,10 +91,10 @@ export function FormAgenda({ org, isCore, program, options = [], units = [] }: {
       />
       {luas && (
         <Sel
-          label="Unit (bila mengundang satu unit)"
+          label="Bidang (bila mengundang satu bidang)"
           name="division"
           required={false}
-          empty="Pilih unit"
+          empty="Pilih bidang"
           options={units.map((u) => ({
             value: u.id,
             label: u.name,

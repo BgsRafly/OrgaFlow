@@ -99,7 +99,7 @@ export default function PengaturanPage({
               <Card>
                 <h2 className="text-lg font-bold">Tahap pemeriksaan LPJ</h2>
                 <p className="mt-1 text-sm leading-6 text-ink-2">
-                  Tahap tanpa pemeriksa dilewati otomatis. Ketua Unit digantikan
+                  Tahap tanpa pemeriksa dilewati otomatis. Ketua Bidang digantikan
                   Wakil bila tidak ada. Bila Ketua Umum yang mengajukan, tahap
                   Ketua Umum dilewati.
                 </p>

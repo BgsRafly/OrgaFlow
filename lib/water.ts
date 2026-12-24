@@ -26,6 +26,7 @@ export const AIR = {
 export const KNOTS = 8;
 const MAX_STREAMS = 6;
 const MAX_RIPPLES = 8;
+const MAX_RUNS = 6;
 
 export type Stream = {
   /** Posisi tengah aliran di 8 titik, 0..1 dari sisi lintang. */
@@ -38,8 +39,25 @@ export type Stream = {
 };
 
 export type Scene =
-  | { kind: "streams"; streams: readonly Stream[]; vertical?: boolean; amp?: number; goo?: number }
-  | { kind: "snake"; x0: number; x1: number; top: number; gap: number; width: number }
+  | {
+      kind: "streams";
+      streams: readonly Stream[];
+      vertical?: boolean;
+      amp?: number;
+      goo?: number;
+    }
+  | {
+      /** Sungai zig-zag: masuk dari kanan, berbelok kiri dan kanan bergantian, lalu keluar layar. Semua dalam piksel. */
+      kind: "snake";
+      /** Garis tengah air di sisi kiri dan kanan. */
+      x0: number;
+      x1: number;
+      /** Tinggi tiap lintasan mendatar, dari atas ke bawah (paling banyak 6). */
+      ys: readonly number[];
+      /** Jari-jari belokan. */
+      r: number;
+      width: number;
+    }
   | {
       kind: "pool";
       cx: number;
@@ -102,8 +120,8 @@ const VERT = `attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
 
 const COMMON = `
 precision highp float;
-uniform vec2 uRes; uniform float uPx; uniform float uT; uniform float uFlow; uniform float uProg;
-uniform vec3 uPale; uniform float uShadow; uniform vec4 uRip[${MAX_RIPPLES}]; uniform vec3 uPtr;
+uniform vec2 uRes; uniform float uPx; uniform float uBot; uniform float uT; uniform float uFlow; uniform float uProg;
+uniform vec3 uPale; uniform float uTurn; uniform float uShadow; uniform vec4 uRip[${MAX_RIPPLES}]; uniform vec3 uPtr;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*f*(f*(f*6.-15.)+10.);
  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y)*2.-1.;}
@@ -143,24 +161,26 @@ F field(vec2 q){
 float extra(vec2 p,F f){return 0.;}
 `,
   snake: `
-uniform vec4 uS; uniform float uWd;
-float BEAD(){return 26.;}
+uniform vec4 uS; uniform float uYs[${MAX_RUNS}]; uniform float uWd;
+float BEAD(){return min(26.,uWd*.46);}
 F field(vec2 p){
- float xl=uS.x,xr=uS.y,top=uS.z,r=uS.w*.5; float far=uRes.x+120.; float run=xr-xl,half_=3.14159*r;
- float total=(far-xl)+half_+run+half_+run+half_+(far-xl); float P=uProg*(total+90.);
- float best=1e9,bs=0.,lat=0.,s0=0.;
- for(int i=0;i<4;i++){ float fi=float(i); float y=top+fi*r*2.; bool left=(i==0||i==2);
-  float a=left?(i==0?far:xr):xl; float b=left?xl:(i==3?far:xr); float len=abs(b-a); float dir=sign(b-a);
-  float t=clamp((p.x-a)*dir,0.,len); vec2 o=p-vec2(a+dir*t,y); float d=length(o);
-  if(d<best){best=d;bs=s0+t;lat=left?-o.y:o.y;} s0+=len;
-  if(i<3){ vec2 c=vec2(left?xl:xr,y+r); vec2 v=p-c; float sd=left?-1.:1.;
-   if(v.x*sd>0.){ float d2=abs(length(v)-r); float ang=atan(v.x*sd,-v.y);
-    if(d2<best){best=d2;bs=s0+ang*r;lat=(r-length(v))*sd;} }
-   s0+=half_; } }
- float w=uWd*.5*(1.+.07*sin(bs/150.-uFlow*1.1)+.04*sin(bs/61.-uFlow*1.6));
- w+=8.*uPtr.z*exp(-dot(p-uPtr.xy,p-uPtr.xy)/8100.);
- float wet=smoothstep(22.,-22.,bs-P+vn(vec2(lat/16.,uFlow*.6))*10.+lat*lat*.012);
- w*=mix(.80,1.,wet)+.10*exp(-pow((bs-P+34.)/40.,2.))*step(.002,uProg)*step(uProg,.998);
+ float r=uS.z,hp=1.5708*r; int last=int(uS.w)-1; float s0=0.,best=1e9,bs=0.,lat=0.,total=0.;
+ for(int i=0;i<${MAX_RUNS};i++){ if(i>last)break;
+  bool left=mod(float(i),2.)<.5; float sd=left?-1.:1.; float y=uYs[i];
+  float a=i==0?uRes.x+120.:(left?uS.y-r:uS.x+r); float b=i==last?(left?-120.:uRes.x+120.):(left?uS.x+r:uS.y-r); float len=abs(b-a);
+  float t=clamp((p.x-a)*sd,0.,len); vec2 o=p-vec2(a+sd*t,y); float d=length(o); if(d<best){best=d;bs=s0+t;lat=left?-o.y:o.y;}
+  s0+=len;
+  if(i<last){ float y2=uYs[i+1],V=y2-y-2.*r; vec2 v=p-vec2(b,y+r);
+   if(v.x*sd>0.){
+    if(v.y<0.){ float l=length(v); if(abs(l-r)<best){best=abs(l-r);bs=s0+atan(v.x*sd,-v.y)*r;lat=(r-l)*sd;} }
+    else if(v.y<=V){ float x=v.x-sd*r; if(abs(x)<best){best=abs(x);bs=s0+hp+v.y;lat=-x;} }
+    else { v.y-=V; float l=length(v); if(abs(l-r)<best){best=abs(l-r);bs=s0+hp+V+atan(v.y,v.x*sd)*r;lat=(r-l)*sd;} } }
+   s0+=2.*hp+V; } }
+ float P=uProg*s0;
+ float w=uWd*.5*(1.+.08*sin(bs/150.-uFlow*1.1)+.05*sin(bs/61.-uFlow*1.6));
+ w+=uWd*.12*uPtr.z*exp(-dot(p-uPtr.xy,p-uPtr.xy)/8100.);
+ float wet=smoothstep(22.,-22.,bs-P+vn(vec2(lat/16.,uFlow*.6))*10.+lat*lat*.012); if(uProg>=1.) wet=1.;
+ w*=mix(.80,1.,wet);
  F f; f.d=w-best; f.uv=vec2(bs,lat); f.clr=1.-wet;
  vec3 teal=vec3(.059,.545,.553); f.col=mix(teal,vec3(.04,.42,.45),smoothstep(-.2,1.,vn(vec2(bs/190.-uFlow*.4,lat/30.))));
  return f;}
@@ -215,25 +235,26 @@ float extra(vec2 p,F f){return 0.;}
 };
 
 const MAIN = `
-float height(vec2 p,out F f){ f=field(p); float B=BEAD(); float q=clamp(f.d/B,0.,1.);
+float height(vec2 p,F f){ float B=BEAD(); float q=clamp(f.d/B,0.,1.);
  float h=sqrt(max(1.-(1.-q)*(1.-q),0.))*B;
  float w=vn(vec2(f.uv.x/88.-uFlow*.8,f.uv.y/19.))*1.25+vn(vec2(f.uv.x/37.-uFlow*1.5,f.uv.y/10.+4.))*.42;
  return h+q*(w+extra(p,f)+rip(p));}
 void main(){
- vec2 p=vec2(gl_FragCoord.x,uRes.y*uPx-gl_FragCoord.y)/uPx; F f,g;
- float e=1.1; float h=height(p,f);
+ vec2 p=vec2(gl_FragCoord.x,uBot-gl_FragCoord.y)/uPx; F f=field(p);
  float a=clamp(f.d*uPx+.5,0.,1.);
- float sh=0.; if(uShadow>0.){ F s=field(p-vec2(0.,11.)); sh=uShadow*smoothstep(-24.,12.,s.d)*(1.-.5*s.clr); }
+ // Di bawah air yang pekat bayangannya tidak terlihat, jadi tidak dihitung.
+ float sh=0.; if(uShadow>0.&&(a<1.||f.clr>.01)){ F s=field(p-vec2(0.,11.)); sh=uShadow*smoothstep(-24.,12.,s.d)*(1.-.5*s.clr); }
  if(a<=0.){ gl_FragColor=vec4(vec3(.03,.16,.19)*sh,sh); return; }
- float hx=height(p+vec2(e,0.),g)-height(p-vec2(e,0.),g); float hy=height(p+vec2(0.,e),g)-height(p-vec2(0.,e),g);
- vec2 gr=clamp(vec2(hx,hy)/(2.*e),-3.,3.); vec3 n=normalize(vec3(-gr,1.));
+ float e=1.1,h=height(p,f); vec2 px=p+vec2(e,0.),py=p+vec2(0.,e);
+ vec2 gr=clamp(vec2(height(px,field(px))-h,height(py,field(py))-h)/e,-3.,3.); vec3 n=normalize(vec3(-gr,1.));
  F c=field(p+n.xy*9.); vec3 col=c.d>0.?c.col:f.col; float clr=c.d>0.?c.clr:f.clr;
  float q=clamp(f.d/BEAD(),0.,1.); float dep=q*q*(3.-2.*q);
- float tilt=clamp(n.y*.9+n.x*.35,-1.,1.);
+ // Aliran tegak disinari dari samping, supaya kilaunya sama dengan aliran mendatar. Sungai zig-zag punya keduanya.
+ vec3 nl=uTurn>.5&&uTurn<1.5?n.yxz:n; float tilt=clamp(nl.y*.9+nl.x*.35,-1.,1.);
  col*=1.+.22*smoothstep(.05,.85,tilt)-.16*smoothstep(.05,.9,-tilt)*(1.-.4*dep);
  col+=(1.-col)*.20*smoothstep(.15,.9,tilt);
  vec2 nv=vec2(f.uv.x/58.-uFlow*.5,f.uv.y/24.); nv=mat2(.83,.56,-.56,.83)*nv+vn(nv*.7+uFlow*.2)*.6; float net=exp(-abs(vn(nv+n.xy))*7.)*dep; col+=(1.-col)*net*.035;
- vec3 hv=normalize(normalize(vec3(-.42,-.62,.66))+vec3(0.,0.,1.)); float sp=max(dot(n,hv),0.);
+ vec3 hv=normalize(normalize(vec3(-.42,-.62,.66))+vec3(0.,0.,1.)); float sp=max(dot(nl,hv),0.); if(uTurn>1.5) sp=max(sp,dot(n.yxz,hv));
  float spec=smoothstep(.955,.995,sp)*.80*smoothstep(.02,.25,q)*(1.-smoothstep(.75,1.,q)*.72)+smoothstep(.990,.9995,sp)*dep*.10;
  vec3 pale=mix(col,uPale,.60); col=mix(col,pale,clr);
  col+=(1.-col)*clamp(spec,0.,1.)*(1.-.45*clr);
@@ -253,6 +274,10 @@ export type Surface = {
   fps: number;
   shadow: number;
   still: boolean;
+  /** Dipanggil sekali saat air pertama kali tergambar dengan WebGL. */
+  siap?: () => void;
+  /** Dipanggil tiap kali air selesai digambar, untuk lapisan lain yang harus sejalan dengannya. */
+  tiap?: () => void;
 };
 
 type Entry = Surface & {
@@ -268,6 +293,9 @@ type Entry = Surface & {
   vel: number;
   prev: number;
   dirty: boolean;
+  /** Nilai gerak terakhir dan kapan terakhir berubah: air yang tenang digambar lebih jarang. */
+  key: number;
+  moved: number;
 };
 
 let gl: WebGLRenderingContext | null = null;
@@ -282,6 +310,19 @@ let raf = 0;
 let quality = 1;
 let pace = 16;
 let lastFrame = 0;
+let scrolled = 0;
+/** Frame per detik saat air hanya mengalir sendiri, tanpa gulir atau kursor. */
+const TENANG = 30;
+/** Cadangan di luar layar yang ikut digambar, untuk gulir (px). */
+const CADANGAN = 160;
+
+/** Turunkan mutu air dan matikan pembiasan kaca (lihat [data-hemat] di globals.css). */
+function hemat() {
+  quality *= 0.75;
+  document.documentElement.dataset.hemat = "";
+}
+
+const gerak = (v: Live) => v.progress + v.band * 7 + v.wet * 13 + [...v.shift, ...v.swell].reduce((a, b, i) => a + b * (i + 1), 0);
 let sight: IntersectionObserver | null = null;
 let size: ResizeObserver | null = null;
 
@@ -293,6 +334,8 @@ function start(): WebGLRenderingContext | null {
     failed = true;
     return null;
   }
+  const { hardwareConcurrency: inti = 8, deviceMemory: memori = 8 } = navigator as Navigator & { deviceMemory?: number };
+  if (quality === 1 && (inti <= 4 || memori <= 4)) hemat();
   parallel = gl.getExtension("KHR_parallel_shader_compile");
   const b = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, b);
@@ -345,7 +388,16 @@ function program(kind: Scene["kind"]): Program | null | "tunggu" {
   return made;
 }
 
+/** Menyusun shader lebih awal, supaya air sudah siap saat permukaannya muncul. */
+export function panaskan(kind: Scene["kind"]) {
+  if (start()) program(kind);
+}
+
 const isDark = () => document.documentElement.dataset.theme === "dark";
+
+/** Ujung aliran ke-i dari n saat datang (px). Aliran datang bergantian, bukan serempak. */
+export const ujungAliran = (progress: number, i: number, n: number, L: number) =>
+  -60 + (L + 260) * Math.min(Math.max(progress * (1 + 0.16 * (n - 1)) - i * 0.16, 0), 1);
 
 /** Mengembalikan false kalau belum bisa menggambar. */
 function draw(e: Entry, now: number): boolean {
@@ -361,12 +413,14 @@ function draw(e: Entry, now: number): boolean {
     return true;
   }
   const { w, h, scene, live: v } = e;
-  // Permukaan besar digambar pada kerapatan lebih rendah; air halus, jadi tidak terlihat.
-  const px = Math.min(window.devicePixelRatio || 1, w * h > 700_000 ? 1.25 : 2) * quality;
+  // Permukaan besar digambar pada kerapatan lebih rendah; air halus, jadi tidak terlihat. Yang dihitung luas yang tampak.
+  const px = Math.min(window.devicePixelRatio || 1, Math.max(1, Math.min(1.5, Math.sqrt(1_100_000 / (w * Math.min(h, 900)))))) * quality;
   const W = Math.max(1, Math.round(w * px));
   const H = Math.max(1, Math.round(h * px));
   if (stage.width < W) stage.width = W;
-  if (stage.height < H) stage.height = H;
+  // Panggung hanya setinggi layar, bukan setinggi kanvas: seluruh isinya disalin tiap frame.
+  const tinggi = e.still ? H : Math.min(H, Math.ceil((window.innerHeight + CADANGAN * 2) * px) + 2);
+  if (stage.height < tinggi) stage.height = tinggi;
   if (e.canvas.width !== W || e.canvas.height !== H) {
     e.canvas.width = W;
     e.canvas.height = H;
@@ -374,13 +428,13 @@ function draw(e: Entry, now: number): boolean {
   }
   // Hanya bagian yang tampak di layar (plus cadangan untuk gulir) yang digambar.
   const box = e.canvas.getBoundingClientRect();
-  const y0 = e.still ? 0 : Math.max(0, Math.floor((-box.top - 160) * px));
-  const y1 = e.still ? H : Math.min(H, Math.ceil((window.innerHeight - box.top + 160) * px));
+  const y0 = e.still ? 0 : Math.max(0, Math.floor((-box.top - CADANGAN) * px));
+  const y1 = e.still ? H : Math.min(H, Math.ceil((window.innerHeight - box.top + CADANGAN) * px));
   const part = y1 - y0;
   if (part < 1) return true;
-  g.viewport(0, 0, W, H);
+  g.viewport(0, 0, W, part);
   g.enable(g.SCISSOR_TEST);
-  g.scissor(0, H - y1, W, part);
+  g.scissor(0, 0, W, part);
   g.useProgram(pr.p);
   g.enableVertexAttribArray(0);
   g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
@@ -391,9 +445,11 @@ function draw(e: Entry, now: number): boolean {
   const dark = isDark();
   g.uniform2f(u("uRes"), w, h);
   g.uniform1f(u("uPx"), px);
+  g.uniform1f(u("uBot"), y1);
   g.uniform1f(u("uT"), e.still ? 2 : t % 1000);
   g.uniform1f(u("uFlow"), e.flow);
   g.uniform1f(u("uProg"), v.progress);
+  g.uniform1f(u("uTurn"), scene.kind === "snake" ? 2 : scene.kind === "streams" && scene.vertical ? 1 : 0);
   g.uniform1f(u("uShadow"), e.shadow * (dark ? 1.5 : 1));
   if (dark) g.uniform3f(u("uPale"), 0.11, 0.17, 0.23);
   else g.uniform3f(u("uPale"), 0.95, 0.985, 0.985);
@@ -423,8 +479,7 @@ function draw(e: Entry, now: number): boolean {
       cs.set(s.color, i * 3);
       const batas = v.wet >= 0 ? v.wet : s.clear;
       if (batas !== undefined) cl[i] = batas * L;
-      // Aliran datang bergantian, bukan serempak.
-      if (v.progress < 1) hd[i] = -60 + (L + 260) * Math.min(Math.max(v.progress * (1 + 0.16 * (n - 1)) - i * 0.16, 0), 1);
+      if (v.progress < 1) hd[i] = ujungAliran(v.progress, i, n, L);
     }
     g.uniform1fv(u("uY[0]"), ys);
     g.uniform1fv(u("uM[0]"), ms);
@@ -437,7 +492,10 @@ function draw(e: Entry, now: number): boolean {
     g.uniform1f(u("uAmp"), e.still ? 0 : (scene.amp ?? 4));
     g.uniform1f(u("uGoo"), scene.goo ?? 5);
   } else if (scene.kind === "snake") {
-    g.uniform4f(u("uS"), scene.x0 * w, scene.x1 * w, scene.top, scene.gap);
+    const ys = new Float32Array(MAX_RUNS);
+    ys.set(scene.ys.slice(0, MAX_RUNS));
+    g.uniform4f(u("uS"), scene.x0, scene.x1, scene.r, Math.min(scene.ys.length, MAX_RUNS));
+    g.uniform1fv(u("uYs[0]"), ys);
     g.uniform1f(u("uWd"), scene.width);
   } else if (scene.kind === "pool") {
     const rx = scene.rx * w;
@@ -460,7 +518,10 @@ function draw(e: Entry, now: number): boolean {
   }
   g.drawArrays(g.TRIANGLES, 0, 3);
   e.ctx?.clearRect(0, y0, W, part);
-  e.ctx?.drawImage(stage, 0, stage.height - H + y0, W, part, 0, y0, W, part);
+  e.ctx?.drawImage(stage, 0, stage.height - part, W, part, 0, y0, W, part);
+  e.siap?.();
+  e.siap = undefined;
+  e.tiap?.();
   return true;
 }
 
@@ -486,18 +547,16 @@ function plain(e: Entry) {
       }
     });
   } else if (scene.kind === "snake") {
-    const [a, b, r] = [scene.x0 * w, scene.x1 * w, scene.gap / 2];
     ctx.lineWidth = scene.width;
     ctx.strokeStyle = css(AIR.teal);
     ctx.beginPath();
-    ctx.moveTo(w, scene.top);
-    ctx.lineTo(a, scene.top);
-    ctx.arc(a, scene.top + r, r, -Math.PI / 2, Math.PI / 2, true);
-    ctx.lineTo(b, scene.top + 2 * r);
-    ctx.arc(b, scene.top + 3 * r, r, -Math.PI / 2, Math.PI / 2);
-    ctx.lineTo(a, scene.top + 4 * r);
-    ctx.arc(a, scene.top + 5 * r, r, -Math.PI / 2, Math.PI / 2, true);
-    ctx.lineTo(w, scene.top + 6 * r);
+    ctx.moveTo(w, scene.ys[0]);
+    scene.ys.slice(1).forEach((y2, i) => {
+      const x = i % 2 ? scene.x1 : scene.x0;
+      ctx.arcTo(x, scene.ys[i], x, y2, scene.r);
+      ctx.arcTo(x, y2, w / 2, y2, scene.r);
+    });
+    ctx.lineTo(scene.ys.length % 2 ? 0 : w, scene.ys[scene.ys.length - 1]);
     ctx.stroke();
   } else if (scene.kind === "pool") {
     const rx = scene.rx * w;
@@ -525,15 +584,15 @@ function frame(now: number) {
   lastFrame = now;
   if (gap < 250) {
     pace += (gap - pace) * 0.04;
-    if (pace > 48 && quality > 0.5) {
-      quality *= 0.75;
-      pace = 30;
+    if (pace > 26 && quality > 0.6) {
+      hemat();
+      pace = 16;
     }
   }
   for (const e of entries) {
     if (!e.seen || e.w < 2 || e.h < 2) continue;
     if (e.still) {
-      const key = e.live.progress + e.live.band * 7 + e.live.wet * 13 + [...e.live.shift, ...e.live.swell].reduce((a, b, i) => a + b * (i + 1), 0);
+      const key = gerak(e.live);
       if (e.dirty || key !== e.prev) {
         e.prev = key;
         e.dirty = !draw(e, now);
@@ -543,7 +602,11 @@ function frame(now: number) {
     }
     busy = true;
     const dt = now - e.last;
-    if (dt < 1000 / e.fps - 2) continue;
+    const key = gerak(e.live);
+    if (Math.abs(key - e.key) > 1e-4) e.moved = now;
+    e.key = key;
+    const ramai = now - Math.max(e.moved, scrolled) < 300 || e.ripples.length > 0 || Math.abs(e.vel) > 0.05;
+    if (dt < 1000 / (ramai ? e.fps : Math.min(e.fps, TENANG)) - 2) continue;
     const s = Math.min(dt, 60) / 1000;
     e.last = now;
     e.flow += s * e.live.speed;
@@ -563,6 +626,8 @@ const wake = () => {
   if (!raf && entries.size) raf = requestAnimationFrame(frame);
 };
 
+const onScroll = () => void (scrolled = performance.now());
+
 // Kursor dibaca di window karena label dan kartu menutupi kanvas air.
 function onMove(ev: PointerEvent) {
   for (const e of entries) {
@@ -578,6 +643,7 @@ function onMove(ev: PointerEvent) {
     else if (!last || Math.hypot(last.x - x, last.y - y) > 46) e.ripples.push({ x, y, born: performance.now(), force: 1.5 });
     e.ptr.x = x;
     e.ptr.y = y;
+    e.moved = performance.now();
   }
 }
 
@@ -613,10 +679,13 @@ export function addSurface(s: Surface) {
     vel: 0,
     prev: s.live.progress,
     dirty: true,
+    key: 0,
+    moved: 0,
   };
   if (!entries.size) {
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
   }
   entries.add(e);
   const find = (t: Element) => [...entries].filter((x) => x.canvas === t);
@@ -643,6 +712,7 @@ export function addSurface(s: Surface) {
     update(next: Partial<Surface>) {
       Object.assign(e, next);
       e.dirty = true;
+      if (next.scene) e.moved = performance.now();
       wake();
     },
     remove() {
@@ -652,6 +722,7 @@ export function addSurface(s: Surface) {
       if (!entries.size) {
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerdown", onDown);
+        window.removeEventListener("scroll", onScroll);
       }
     },
   };

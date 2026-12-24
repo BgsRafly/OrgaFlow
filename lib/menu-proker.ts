@@ -20,7 +20,7 @@ export type BagianProker = {
 
 export const BAGIAN_PROKER: BagianProker[] = [
   { key: "", label: "Ringkasan", icon: "flag", ket: "" },
-  { key: "tim", label: "Tim", icon: "user", grup: "Persiapan", ket: "Ketua, koordinator, dan anggota proker." },
+  { key: "tim", label: "Tim", icon: "user", grup: "Persiapan", ket: "Ketua, sie dan koordinatornya, serta anggota proker." },
   { key: "panitia", label: "Panitia", icon: "users", grup: "Persiapan", urus: true, modul: "kepanitiaan", ket: "Buka pendaftaran, seleksi, lalu susun panitianya." },
   { key: "tugas", label: "Tugas", icon: "check", grup: "Persiapan", ket: "Yang harus beres sampai hari H." },
   { key: "rapat", label: "Rapat dan acara", icon: "calendar", grup: "Pelaksanaan", modul: "rapat", ket: "Rapat proker dan rangkaian acaranya." },
