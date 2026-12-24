@@ -55,7 +55,7 @@ export const getOrg = cache(async (slug: string) => {
     milikku("committee_registrations", "committees(program_id, programs(name, status))").eq("status", "accepted").returns<{ committees: { program_id: string; programs: P | null } | null }[]>(),
     // Inti Organisasi bisa membuka semua proker, jadi menunya butuh semua namanya.
     me.role === "core_admin"
-      ? db.from("programs").select("id, name").eq("organization_id", org.id).returns<{ id: string; name: string }[]>()
+      ? db.from("programs").select("id, name").eq("organization_id", org.id).order("name").returns<{ id: string; name: string }[]>()
       : Promise.resolve({ data: [] as { id: string; name: string }[] }),
   ]);
   // Tugas di tiap proker. Bila tercatat dua kali, yang paling tinggi yang dipakai.
@@ -74,13 +74,13 @@ export const getOrg = cache(async (slug: string) => {
     me,
     isCore: me.role === "core_admin",
     leadIds,
-    /** Proker yang diikuti beserta tugasnya, untuk menu samping. */
+    /** Proker yang diikuti di organisasi ini beserta tugasnya. */
     proker: [...proker.values()],
     /** Semua proker yang bisa dibuka, untuk sub menunya. */
-    prokerBuka: [
-      ...[...proker.values()].map((p) => ({ ...p, posisi: `Kamu ${p.posisi.toLowerCase()}` })),
-      ...(semua ?? []).filter((p) => !proker.has(p.id)).map((p) => ({ id: p.id, nama: p.name, posisi: "Kamu pantau sebagai inti" })),
-    ],
+    // Inti Organisasi mengelola semuanya, jadi tugas pribadinya di proker tidak disebut di sini.
+    prokerBuka: me.role === "core_admin"
+      ? (semua ?? []).map((p) => ({ id: p.id, nama: p.name, posisi: "" }))
+      : [...proker.values()].map((p) => ({ ...p, posisi: `Kamu ${p.posisi.toLowerCase()}` })),
     /** Inti Organisasi, atau ketua/koordinator di minimal satu proker. */
     canManageSome: me.role === "core_admin" || leadIds.size > 0,
     on: (module: string) => org.modules.includes(module),

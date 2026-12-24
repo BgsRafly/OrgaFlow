@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { Icon } from "@/app/_components/icon";
 import { BottomNav } from "@/app/_app/menu";
-import { ACCOUNT_MENU, Frame, SideMenu } from "@/app/_app/shell";
+import { BayanganMenu, Frame, SideMenu } from "@/app/_app/shell";
 import { getOrg } from "@/lib/org";
 import { orgMenu } from "./modules";
 
 // Ruang kerja organisasi memakai kerangka yang sama dengan halaman akun.
-// Menu dihitung dari peran: Inti Organisasi atau Anggota, ditambah proker yang diikuti.
+// Menu dihitung dari peran: Inti Organisasi atau Anggota, khusus isi organisasi ini.
 
 export default function OrgLayout({
   children,
@@ -14,6 +15,7 @@ export default function OrgLayout({
 }: LayoutProps<"/org/[slug]">) {
   return (
     <Frame
+      keAkun
       place={
         <Suspense fallback="Organisasi">
           <OrgName params={params} />
@@ -25,12 +27,17 @@ export default function OrgLayout({
         </Suspense>
       }
       side={
-        <Suspense fallback={<SideMenu menu={{ ...ACCOUNT_MENU, main: [] }} />}>
+        <Suspense fallback={<div className="mt-6 min-h-0 flex-1"><BayanganMenu baris={7} /></div>}>
           <OrgSide params={params} />
         </Suspense>
       }
-      dock={
+      more={
         <Suspense fallback={null}>
+          <OrgMore params={params} />
+        </Suspense>
+      }
+      dock={
+        <Suspense fallback={<div aria-hidden="true" className="fixed inset-x-0 bottom-0 z-30 h-14 border-t border-line bg-surface/95 lg:hidden" />}>
           <OrgDock params={params} />
         </Suspense>
       }
@@ -58,25 +65,26 @@ async function OrgBadge({ params }: P) {
   const c = await getOrg(slug);
   const note = STATUS[c.org.status];
   return (
-    <div className="flex items-center gap-2">
-      <Link
-        href="/beranda"
-        className="glass glass-milk inline-flex h-10 items-center rounded-full px-4 text-sm font-medium"
-      >
-        Semua organisasi
-      </Link>
-      {note && (
-        <span className="glass glass-milk inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold text-warn">
-          {note}
-        </span>
-      )}
-    </div>
+    note && (
+      <span className="glass glass-milk inline-flex h-10 items-center rounded-full px-4 text-sm font-semibold text-warn">
+        {note}
+      </span>
+    )
   );
 }
 
 async function OrgSide({ params }: P) {
   const { slug } = await params;
   return <SideMenu menu={orgMenu(await getOrg(slug))} />;
+}
+
+async function OrgMore({ params }: P) {
+  const { slug } = await params;
+  return (
+    <Link href={`/org/${slug}/lainnya`} aria-label="Menu lainnya" className="cair cair-kaca press inline-flex size-11 items-center justify-center lg:hidden">
+      <Icon name="grid" size={18} />
+    </Link>
+  );
 }
 
 async function OrgDock({ params }: P) {

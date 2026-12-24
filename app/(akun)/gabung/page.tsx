@@ -1,7 +1,8 @@
+import { Buka } from "@/app/_components/buka";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { applyOrgAction, joinOrgAction } from "@/app/_actions/org";
-import { Empty, Loading, Shell } from "@/app/_app/shell";
+import { Empty, Loading } from "@/app/_app/shell";
 import { ActForm } from "@/app/_components/act";
 import { Area, In } from "@/app/_components/inputs";
 import { Badge, Card, PageHead } from "@/app/demo/_ui";
@@ -13,12 +14,12 @@ export const metadata: Metadata = { title: "Gabung organisasi — OrgaFlow" };
 
 export default function GabungPage() {
   return (
-    <Shell>
+    <>
       <PageHead title="Gabung organisasi" subtitle="Organisasi yang sedang membuka pendaftaran anggota baru." />
       <Suspense fallback={<Loading />}>
         <Daftar />
       </Suspense>
-    </Shell>
+    </>
   );
 }
 
@@ -63,12 +64,11 @@ async function Daftar() {
                 {menunggu.has(o.id) ? (
                   <p className="mt-4 font-semibold text-teal-strong">Lamaranmu sudah terkirim.</p>
                 ) : (
-                  <details className="mt-3">
-                    <summary className="flex h-11 cursor-pointer items-center font-semibold text-teal-strong">Daftar jadi anggota</summary>
+                  <Buka jenis="utama" label="Daftar jadi anggota" className="mt-3">
                     <ActForm action={applyOrgAction} submit="Kirim lamaran" hidden={{ org: o.id }} className="mt-2 space-y-3">
                       <Area label="Kenapa kamu ingin bergabung?" name="motive" rows={3} />
                     </ActForm>
-                  </details>
+                  </Buka>
                 )}
               </Card>
             </li>

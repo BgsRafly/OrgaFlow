@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { registerCommitteeAction } from "@/app/_actions/org";
 import { ActForm } from "@/app/_components/act";
 import { Area, Sel } from "@/app/_components/inputs";
-import { Loading, Shell } from "@/app/_app/shell";
+import { Loading } from "@/app/_app/shell";
 import { BackLink, Badge, Card, PageHead } from "@/app/demo/_ui";
 import { REG_STATUS } from "@/app/org/[slug]/kepanitiaan/labels";
 import { fmtDate, getSession } from "@/lib/org";
@@ -13,12 +13,12 @@ export const metadata: Metadata = { title: "Daftar kepanitiaan — OrgaFlow" };
 
 export default function CommitteePage({ params }: PageProps<"/panitia/[id]">) {
   return (
-    <Shell>
+    <>
       <BackLink href="/panitia">Semua kepanitiaan</BackLink>
       <Suspense fallback={<Loading />}>
         <Detail params={params} />
       </Suspense>
-    </Shell>
+    </>
   );
 }
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Empty, Loading, Shell } from "@/app/_app/shell";
+import { Empty, Loading } from "@/app/_app/shell";
 import { Icon, type IconName } from "@/app/_components/icon";
 import { Baris, DaftarPadat, Saring } from "@/app/_components/saring";
 import { PageHead } from "@/app/demo/_ui";
@@ -28,11 +28,9 @@ const GROUPS = ["Sekarang", "Perlu keputusanmu", "Perlu kamu kerjakan", "Perlu k
 
 export default function TugasPage() {
   return (
-    <Shell>
-      <Suspense fallback={<Loading text="Mengumpulkan tugasmu…" />}>
-        <Tasks />
-      </Suspense>
-    </Shell>
+    <Suspense fallback={<Loading text="Mengumpulkan tugasmu…" />}>
+      <Tasks />
+    </Suspense>
   );
 }
 

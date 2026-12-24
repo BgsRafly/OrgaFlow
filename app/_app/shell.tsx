@@ -5,9 +5,12 @@ import { Icon, type IconName } from "@/app/_components/icon";
 import { Logo } from "@/app/_components/logo";
 import { SfxToggle } from "@/app/_components/sfx";
 import { ThemeToggle } from "@/app/_components/theme";
+import { ProkerNav } from "@/app/_components/proker-nav";
 import { getSession } from "@/lib/org";
+import { prokerSaya } from "@/lib/proker-saya";
 import { getCurrentUser } from "@/lib/session";
 import { EmptyVessel } from "./empty-vessel";
+import { PindahAtas, PindahSamping } from "./pindah";
 import { AutoOpen, BottomNav, SideCreate, SideNav, type Menu } from "./menu";
 
 // Kerangka aplikasi: sama untuk semua peran (sidebar kaca, kepala, dok ponsel).
@@ -40,13 +43,15 @@ type FrameProps = {
   badge?: ReactNode;
   side: ReactNode;
   dock: ReactNode;
-  /** Tautan ke daftar modul lengkap, untuk tombol grid di ponsel. */
-  more?: string;
+  /** Di ruang kerja organisasi: tampilkan jalan kembali ke akun pribadi. */
+  keAkun?: boolean;
+  /** Tombol ke daftar modul lengkap, di kepala halaman ponsel. */
+  more?: ReactNode;
   children: ReactNode;
 };
 
 /** Kerangka tanpa data: dipakai halaman akun dan ruang kerja organisasi. */
-export function Frame({ place, badge, side, dock, more, children }: FrameProps) {
+export function Frame({ place, badge, side, dock, keAkun, more, children }: FrameProps) {
   return (
     <div className="relative min-h-screen overflow-x-clip pb-24 lg:pb-10">
       <aside data-lens className="glass glass-milk fixed bottom-4 left-4 top-4 z-30 hidden w-[224px] flex-col rounded-[36px] px-3 pb-4 pt-5 lg:flex">
@@ -54,6 +59,12 @@ export function Frame({ place, badge, side, dock, more, children }: FrameProps) 
           <Logo href="/beranda" />
           <p className="-mt-1 truncate text-sm text-ink-2">{place}</p>
         </div>
+        {keAkun && (
+          <Link href="/beranda" className="press mt-3 flex h-11 shrink-0 items-center gap-3 rounded-full px-4 text-[15px] font-semibold text-teal-strong shadow-[inset_0_0_0_1px_var(--color-line)] hover:bg-mint/25">
+            <Icon name="user" size={21} />
+            Akun pribadi
+          </Link>
+        )}
         {side}
         <div className="mt-4 flex items-center gap-2 pl-1">
           <Suspense fallback={<div className="h-11 flex-1" />}>
@@ -73,16 +84,15 @@ export function Frame({ place, badge, side, dock, more, children }: FrameProps) 
         </div>
         <div className="hidden lg:block">{badge}</div>
         <div className="flex items-center gap-2">
-          <ThemeToggle />
+          {/* Di layar sangat sempit tempatnya dipakai tombol menu. */}
+          <div className={more ? "max-[359px]:hidden" : undefined}>
+            <ThemeToggle />
+          </div>
           <SfxToggle className="max-sm:hidden!" />
           <Suspense fallback={<BellLink count={0} />}>
             <Bell />
           </Suspense>
-          {more && (
-            <Link href={more} aria-label="Menu lainnya" className="cair cair-kaca press inline-flex size-11 items-center justify-center lg:hidden">
-              <Icon name="grid" size={18} />
-            </Link>
-          )}
+          {more}
           <form action={logoutAction} className="lg:hidden">
             <button type="submit" aria-label="Keluar" title="Keluar" className="cair cair-kaca press inline-flex size-11 items-center justify-center">
               <Icon name="logout" size={18} />
@@ -90,7 +100,19 @@ export function Frame({ place, badge, side, dock, more, children }: FrameProps) 
           </form>
         </div>
       </header>
-      <main className="isi px-5 pt-2 lg:pl-[272px] lg:pr-8">{children}</main>
+      <main className="isi px-5 pt-2 lg:pl-[272px] lg:pr-8">
+        {/* Di ponsel tidak ada menu samping: nama organisasi dan jalan kembalinya ada di atas isi. */}
+        {keAkun && (
+          <div className="mb-3 flex items-center justify-between gap-3 lg:hidden">
+            <p className="min-w-0 truncate text-sm text-ink-2">{place}</p>
+            <Link href="/beranda" className="cair cair-kaca press inline-flex h-11 shrink-0 items-center gap-2 px-4 text-sm font-semibold">
+              <Icon name="user" size={17} />
+              Akun pribadi
+            </Link>
+          </div>
+        )}
+        {children}
+      </main>
       {dock}
       <AutoOpen />
     </div>
@@ -98,28 +120,68 @@ export function Frame({ place, badge, side, dock, more, children }: FrameProps) 
 }
 
 /** Isi sidebar: menu, lalu tombol "Buat baru" bila peran ini boleh membuat sesuatu. */
-export function SideMenu({ menu }: { menu: Menu }) {
+export function SideMenu({ menu, bawah }: { menu: Menu; bawah?: ReactNode }) {
   return (
     <>
-      <div className="mt-6 min-h-0 flex-1 overflow-y-auto">
+      <div className="-mr-3 mt-6 min-h-0 flex-1 overflow-y-auto pr-px [scrollbar-gutter:stable] [scrollbar-width:thin]">
         <SideNav menu={menu} />
+        {bawah}
       </div>
       <SideCreate menu={menu} />
     </>
   );
 }
 
-/** Kerangka untuk halaman akun: beranda, kepanitiaan, pinjam, toko, notifikasi. */
-export function Shell({ children }: { children: ReactNode; wide?: boolean }) {
+/** Baris bayangan selama isi menu dimuat, supaya tempatnya tidak kosong atau bergeser. */
+export function BayanganMenu({ baris }: { baris: number }) {
+  return (
+    <div role="status" aria-label="Memuat menu" className="space-y-1">
+      {Array.from({ length: baris }, (_, i) => (
+        <div key={i} className="h-11 animate-pulse rounded-full bg-mint/20 motion-reduce:animate-none" />
+      ))}
+    </div>
+  );
+}
+
+/** Kerangka halaman akun. Dipasang sekali di app/(akun)/layout.tsx. */
+export function Shell({ children }: { children: ReactNode }) {
   return (
     <Frame
-      place="Akun"
-      side={<SideMenu menu={ACCOUNT_MENU} />}
+      place="Akun pribadi"
+      side={
+        <SideMenu
+          menu={ACCOUNT_MENU}
+          bawah={
+            <>
+              <Suspense fallback={<div className="mt-5 border-t border-line pt-4"><BayanganMenu baris={2} /></div>}>
+                <Organisasi di="samping" />
+              </Suspense>
+              <Suspense fallback={null}>
+                <ProkerSaya />
+              </Suspense>
+            </>
+          }
+        />
+      }
       dock={<BottomNav menu={ACCOUNT_MENU} />}
     >
+      <Suspense fallback={<div aria-hidden="true" className="mb-3 flex h-11 items-center justify-between lg:hidden"><span className="text-sm text-ink-2">Akun pribadi</span><span className="h-11 w-44 animate-pulse rounded-full bg-mint/20 motion-reduce:animate-none" /></div>}>
+        <Organisasi di="atas" />
+      </Suspense>
       {children}
     </Frame>
   );
+}
+
+/** Organisasi milik pengguna, untuk masuk ke ruang kelolanya dari halaman akun mana pun. */
+async function Organisasi({ di }: { di: "samping" | "atas" }) {
+  const { memberships } = await getCurrentUser();
+  return di === "samping" ? <PindahSamping list={memberships} /> : <PindahAtas list={memberships} />;
+}
+
+/** Proker yang diikuti sebagai pribadi, dari semua organisasi. */
+async function ProkerSaya() {
+  return <ProkerNav list={await prokerSaya()} />;
 }
 
 async function Who() {

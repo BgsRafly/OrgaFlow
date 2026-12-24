@@ -1,3 +1,4 @@
+import { Buka } from "@/app/_components/buka";
 import Link from "next/link";
 import { createProgramAction } from "@/app/_actions/org";
 import { ActForm } from "@/app/_components/act";
@@ -18,7 +19,7 @@ export default function ProkerList({
       params={params}
       module="proker"
       render={async ({ db, org, isCore, leadIds, proker }) => {
-        const posisi = new Map(proker.map((p) => [p.id, p.posisi]));
+        const posisi = new Map(isCore ? [] : proker.map((p) => [p.id, p.posisi]));
         const { data } = await db
           .from("programs")
           .select(
@@ -45,10 +46,7 @@ export default function ProkerList({
             <Inactive status={org.status} />
 
             {isCore && org.status === "active" && (
-              <details id="buat" className="panel mb-4 p-4 md:p-5">
-                <summary className="flex h-11 cursor-pointer items-center font-bold">
-                  Masukkan proker baru
-                </summary>
+              <Buka id="buat" jenis="baru" label="Masukkan proker baru" className="mb-5">
                 <ActForm
                   action={createProgramAction}
                   submit="Simpan proker"
@@ -105,7 +103,7 @@ export default function ProkerList({
                     <TimPicker people={people.filter((p) => p.active)} />
                   </div>
                 </ActForm>
-              </details>
+              </Buka>
             )}
 
             {list.length === 0 ? (

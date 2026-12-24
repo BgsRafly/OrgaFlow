@@ -1,3 +1,4 @@
+import { Buka } from "@/app/_components/buka";
 import { EmptyLine } from "@/app/_app/shell";
 import {
   addResourceAction,
@@ -227,10 +228,7 @@ export default function PeminjamanPage({
                   </ul>
                 )}
                 {isCore && org.status === "active" && (
-                  <details className="mt-5">
-                    <summary className="cursor-pointer font-semibold text-teal-strong">
-                      Tambah barang atau ruangan
-                    </summary>
+                  <Buka jenis="utama" label="Tambah barang atau ruangan" className="mt-5">
                     <ActForm
                       action={addResourceAction}
                       submit="Tambah"
@@ -288,7 +286,7 @@ export default function PeminjamanPage({
                       Barang aktif bisa dipinjam pengguna umum yang diterima di
                       kepanitiaan organisasi ini. Ruangan hanya untuk anggota.
                     </p>
-                  </details>
+                  </Buka>
                 )}
               </Card>
             </div>

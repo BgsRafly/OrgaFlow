@@ -8,11 +8,11 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/app/_components/icon";
 import { MenuProker } from "@/app/_components/menu-proker";
-import { ProkerNav, type ProkerKu } from "@/app/_components/proker-nav";
+import type { ProkerKu } from "@/app/_components/proker-nav";
 import { bagianUntuk } from "@/lib/menu-proker";
 
 export type MenuItem = { href: string; label: string; short?: string; icon: IconName; exact?: boolean; also?: string[] };
-export type Menu = { main: MenuItem[]; more?: MenuItem; create: MenuItem[]; dock: MenuItem[]; /** Proker yang diikuti, tampil sebagai menu tersendiri. */ proker?: { base: string; list: ProkerKu[]; /** Semua yang bisa dibuka. */ buka: ProkerKu[]; /** Yang boleh diurus: sub menunya lengkap. */ urus: string[]; modul: string[] } };
+export type Menu = { main: MenuItem[]; more?: MenuItem; create: MenuItem[]; dock: MenuItem[]; /** Sub menu proker di ruang organisasi. */ proker?: { base: string; /** Semua yang bisa dibuka. */ buka: ProkerKu[]; /** Yang boleh diurus: sub menunya lengkap. */ urus: string[]; modul: string[] } };
 
 
 const isOn = (path: string | null, i: MenuItem) =>
@@ -53,10 +53,9 @@ function Side({ menu, path }: NavProps & { path: string | null }) {
   // Halaman di luar menu utama (anggota, pengaturan, dst.) masuk ke "Menu lainnya".
   const m = menu.proker;
   const di = diProker(menu, path);
-  if (m && di) return <MenuProker base={m.base} home={m.base} proker={di} bagian={bagianUntuk(m.urus.includes(di.id), (x) => m.modul.includes(x))} path={path ?? ""} lain={m.list} />;
+  if (m && di) return <MenuProker base={m.base} home={m.base} proker={di} bagian={bagianUntuk(m.urus.includes(di.id), (x) => m.modul.includes(x))} path={path ?? ""} lain={m.buka} />;
   const on = hit >= 0 ? hit : path === null || !menu.more ? -1 : list.length - 1;
   return (
-    <>
     <nav aria-label="Menu utama" className="space-y-1">
       {list.map((it, i) => (
         <Link
@@ -67,13 +66,11 @@ function Side({ menu, path }: NavProps & { path: string | null }) {
             on === i ? "bg-teal-strong text-white" : "text-ink-2 hover:bg-mint/25 hover:text-ink"
           }`}
         >
-          <Icon name={it.icon} size={21} className="relative" />
-          <span className="relative">{it.label}</span>
+          <Icon name={it.icon} size={21} className="relative shrink-0" />
+          <span className="relative whitespace-nowrap">{it.label}</span>
         </Link>
       ))}
     </nav>
-    {menu.proker && <ProkerNav base={menu.proker.base} list={menu.proker.list} />}
-    </>
   );
 }
 

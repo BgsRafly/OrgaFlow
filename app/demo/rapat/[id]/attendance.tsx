@@ -1,5 +1,6 @@
 "use client";
 
+import { Buka } from "@/app/_components/buka";
 import { useState } from "react";
 import { MEMBERS } from "@/lib/demo-data";
 import { play } from "@/lib/sfx";
@@ -89,8 +90,7 @@ export function Attendance({ id, proker, done }: { id: string; proker: string; d
           {mine === "Tidak bisa" && <input aria-label="Alasan (opsional)" placeholder="Alasan (opsional)" value={reason} onChange={(e) => setReason(e.target.value)} className={`${INPUT} h-11 !w-auto min-w-0 flex-1`} />}
         </div>
       )}
-      <details className="mt-2 text-sm">
-        <summary className="inline-flex h-11 cursor-pointer items-center font-semibold text-teal-strong">Lihat nama</summary>
+      <Buka label="Lihat nama" className="mt-2">
         <dl className="grid gap-4 pt-2 text-left sm:grid-cols-3">
           {(["Hadir", "Tidak bisa", "Belum menjawab"] as const).map((g) => (
             <div key={g}>
@@ -101,7 +101,7 @@ export function Attendance({ id, proker, done }: { id: string; proker: string; d
             </div>
           ))}
         </dl>
-      </details>
+      </Buka>
     </section>
   );
 }

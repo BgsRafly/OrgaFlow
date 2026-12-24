@@ -1,3 +1,4 @@
+import { Buka } from "@/app/_components/buka";
 import Link from "next/link";
 import {
   addItemAction,
@@ -15,7 +16,7 @@ import { EmptyLine } from "@/app/_app/shell";
 import { ActButton, ActForm } from "@/app/_components/act";
 import { Area, Check, In, Sel } from "@/app/_components/inputs";
 import { Badge, Card, Progress } from "@/app/demo/_ui";
-import { DaftarPesanan } from "@/app/toko/kelola/pesanan";
+import { DaftarPesanan } from "@/app/(akun)/toko/kelola/pesanan";
 import { divisions, fmtDate, fmtDateTime, fmtRp, members, names, sections, type OrgCtx } from "@/lib/org";
 import { DaftarPanitia, FormPanitia } from "../../kepanitiaan/kelola";
 import { LPJ_STATUS } from "../../lpj/labels";
@@ -46,16 +47,6 @@ export type BagianProps = {
   /** Boleh mengubah: Inti Organisasi, ketua, atau koordinator, saat organisasinya aktif. */
   manage: boolean;
 };
-
-/** Form yang tertutup dulu, supaya daftarnya terlihat lebih dulu. */
-function Buka({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <details className="panel mb-5 p-4 md:p-5">
-      <summary className="-my-2 cursor-pointer py-2 text-lg font-bold">{label}</summary>
-      <div className="mt-5">{children}</div>
-    </details>
-  );
-}
 
 export async function BagianTim({ c: { db, org, isCore }, p: { id } }: BagianProps) {
   const [cores, ikut, people, sie] = await Promise.all([
@@ -88,10 +79,7 @@ export async function BagianTim({ c: { db, org, isCore }, p: { id } }: BagianPro
         ))}
       </ul>
       {ubah && (
-        <details className="mt-4" open={tim.length === 0}>
-          <summary className="cursor-pointer font-semibold text-teal-strong">
-            Ubah tim
-          </summary>
+        <Buka label="Ubah tim" open={tim.length === 0} className="mt-4">
           <ActForm
             action={setProgramTeamAction}
             submit="Simpan"
@@ -105,7 +93,7 @@ export async function BagianTim({ c: { db, org, isCore }, p: { id } }: BagianPro
               anggota={ikutIds}
             />
           </ActForm>
-        </details>
+        </Buka>
       )}
     </Card>
     <KartuSie program={id} list={sie.list} siap={sie.siap} people={aktif} ketua={ketua ? String(ketua) : undefined} who={who} ubah={ubah} />
@@ -124,7 +112,7 @@ export async function BagianPanitia({ c: { db, org }, p, manage }: BagianProps) 
   return (
     <>
       {manage && ["planned", "ongoing"].includes(p.status) && (
-        <Buka label="Buka pendaftaran panitia">
+        <Buka jenis="baru" className="mb-5" label="Buka pendaftaran panitia">
           <FormPanitia org={org.id} program={p.id} sie={sie.map((s) => s.name)} />
         </Buka>
       )}
@@ -299,7 +287,7 @@ export async function BagianRapat({ c: { db, org, isCore }, p, manage }: BagianP
   return (
     <>
       {manage && (
-        <Buka label="Jadwalkan rapat atau acara">
+        <Buka jenis="baru" className="mb-5" label="Jadwalkan rapat atau acara">
           <FormAgenda org={org} isCore={isCore} program={p.id} />
         </Buka>
       )}
@@ -325,7 +313,7 @@ export async function BagianPeminjaman({ c: { db, org, uid, isCore }, p, manage 
   return (
     <>
       {manage && usable.length > 0 && (
-        <Buka label="Ajukan pinjam">
+        <Buka jenis="baru" className="mb-5" label="Ajukan pinjam">
           <ActForm action={requestLoanAction} submit="Ajukan" hidden={{ program: p.id }} className="grid gap-4 sm:grid-cols-2">
             <Sel
               label="Barang atau ruangan"
@@ -410,10 +398,7 @@ export async function BagianMerchandise({ c: { db, org, uid }, p: { id }, manage
           ))}
         </ul>
         {manage && (
-          <details className="mt-4">
-            <summary className="cursor-pointer font-semibold text-teal-strong">
-              Tambah barang
-            </summary>
+          <Buka jenis="utama" label="Tambah barang" className="mt-4">
             <ActForm
               action={addItemAction}
               submit="Tambah ke toko"
@@ -453,7 +438,7 @@ export async function BagianMerchandise({ c: { db, org, uid }, p: { id }, manage
                 defaultChecked
               />
             </ActForm>
-          </details>
+          </Buka>
         )}
       </Card>
     </div>

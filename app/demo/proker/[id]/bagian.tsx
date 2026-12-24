@@ -1,7 +1,7 @@
 "use client";
 
+import { Buka } from "@/app/_components/buka";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { DaftarPadat } from "@/app/_components/saring";
 import { DIVISIONS, LPJS, type Proker } from "@/lib/demo-data";
 import { HARI_H } from "../../agenda-cards";
@@ -21,19 +21,6 @@ import { DivisionFlow } from "./divisions";
 import { Manage } from "./manage";
 import { Hambatan, Tahap } from "./progress";
 import { Tim } from "./tim";
-
-/** Form di dalam proker: tertutup dulu, supaya daftarnya yang terlihat lebih dulu. */
-function Buka({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <details className="group mb-5">
-      <summary className="cair cair-teal press inline-flex h-11 cursor-pointer list-none items-center px-5 text-[15px] font-semibold [&::-webkit-details-marker]:hidden">
-        <span className="group-open:hidden">{label}</span>
-        <span className="hidden group-open:inline">Tutup form</span>
-      </summary>
-      <div className="mt-4">{children}</div>
-    </details>
-  );
-}
 
 function Tugas({ p }: { p: Proker }) {
   return (
@@ -58,7 +45,7 @@ function Rapat({ p }: { p: Proker }) {
   ];
   return (
     <>
-      {manages(p.name) && <Buka label="Jadwalkan rapat"><MeetingForm khusus={p.name} /></Buka>}
+      {manages(p.name) && <Buka jenis="baru" className="mb-5" label="Jadwalkan rapat"><MeetingForm khusus={p.name} /></Buka>}
       <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div><MeetingList khusus={p.name} /></div>
         <Card>
@@ -83,7 +70,7 @@ function Peminjaman({ p }: { p: Proker }) {
   const list = loans.use().filter((l) => l.proker === p.name);
   return (
     <>
-      {HARI_H[p.id] && <Buka label="Ajukan pinjam"><LoanForm khusus={p.name} /></Buka>}
+      {HARI_H[p.id] && <Buka jenis="baru" className="mb-5" label="Ajukan pinjam"><LoanForm khusus={p.name} /></Buka>}
       {list.length === 0 ? (
         <p className="text-ink-2">Belum ada barang atau ruangan yang dipinjam untuk proker ini.</p>
       ) : (
@@ -157,7 +144,7 @@ function Lpj({ p }: { p: Proker }) {
             </p>
             <Link href="/demo/template" className="mt-3 inline-flex h-11 items-center font-semibold text-teal-strong">Ambil template LPJ</Link>
           </Card>
-          {pegang && <Buka label={HARI_H[p.id] ? "Kirim laporan lebih awal" : "Ajukan LPJ"}><LpjForm khusus={p.name} /></Buka>}
+          {pegang && <Buka jenis="baru" className="mb-5" label={HARI_H[p.id] ? "Kirim laporan lebih awal" : "Ajukan LPJ"}><LpjForm khusus={p.name} /></Buka>}
         </>
       )}
     </div>

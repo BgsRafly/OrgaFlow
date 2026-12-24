@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { readNotifAction } from "@/app/_actions/org";
 import { ActButton } from "@/app/_components/act";
-import { Empty, Loading, Shell } from "@/app/_app/shell";
+import { Empty, Loading } from "@/app/_app/shell";
 import { Baris, DaftarPadat, Saring } from "@/app/_components/saring";
 import { Badge, PageHead } from "@/app/demo/_ui";
 import { fmtDateTime, getSession } from "@/lib/org";
@@ -14,11 +14,9 @@ const KIND: Record<string, string> = { pengingat: "Pengingat", persetujuan: "Per
 
 export default function NotifikasiPage() {
   return (
-    <Shell>
-      <Suspense fallback={<Loading />}>
-        <List />
-      </Suspense>
-    </Shell>
+    <Suspense fallback={<Loading />}>
+      <List />
+    </Suspense>
   );
 }
 

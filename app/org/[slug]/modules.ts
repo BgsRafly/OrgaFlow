@@ -91,6 +91,7 @@ export function orgModules(c: OrgCtx) {
 
 const MAIN_KEYS = ["proker", "rapat", "lpj", "peminjaman", "kepanitiaan"];
 
+/** Menu ruang organisasi: khusus isi organisasi. Urusan pribadi (tugasku, toko, proker yang diikuti) ada di menu akun. */
 export function orgMenu(c: OrgCtx): Menu {
   const base = `/org/${c.org.slug}`;
   const mods = orgModules(c);
@@ -101,9 +102,7 @@ export function orgMenu(c: OrgCtx): Menu {
       icon: "home",
       exact: true,
     },
-    { href: "/tugas", label: "Tugasku", short: "Tugas", icon: "check" },
     ...mods.filter((m) => MAIN_KEYS.some((k) => m.href === `${base}/${k}`)),
-    { href: "/toko", label: "Toko", icon: "bag" },
   ];
   const more: MenuItem = {
     href: `${base}/lainnya`,
@@ -138,12 +137,11 @@ export function orgMenu(c: OrgCtx): Menu {
   // atau "Lainnya" bila modul yang aktif kurang dari empat.
   const dock = [
     main[0],
-    main[1],
     ...main
-      .slice(2, -1)
+      .slice(1)
       .filter((m) => !m.href.endsWith("/peminjaman"))
-      .slice(0, 2),
+      .slice(0, 3),
   ];
   if (dock.length < 4) dock.push(more);
-  return { main, more, create, dock, proker: c.on("proker") ? { base: `${base}/proker`, list: c.proker, buka: c.prokerBuka, urus: c.isCore ? c.prokerBuka.map((p) => p.id) : [...c.leadIds], modul: c.org.modules } : undefined };
+  return { main, more, create, dock, proker: c.on("proker") ? { base: `${base}/proker`, buka: c.prokerBuka, urus: c.isCore ? c.prokerBuka.map((p) => p.id) : [...c.leadIds], modul: c.org.modules } : undefined };
 }

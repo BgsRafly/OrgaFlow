@@ -1,15 +1,14 @@
 import { Antrean, type BarisAntrean } from "@/app/_app/tugas-fokus";
 import { EmptyLine } from "@/app/_app/shell";
-import { Bagian } from "@/app/_components/bagian";
-import { Papan, Petak } from "@/app/_components/papan";
+import { Petak } from "@/app/_components/papan";
 import { REG_STATUS } from "@/app/org/[slug]/kepanitiaan/labels";
-import { ORDER_STATUS } from "@/app/toko/labels";
+import { ORDER_STATUS } from "@/app/(akun)/toko/labels";
 import { fmtDate, fmtRp, type Db } from "@/lib/org";
 import { LAMARAN, type Lamaran, type OrgTerbuka } from "@/lib/rekrutmen";
 
 const satu = <T,>(v: T | T[] | null) => (Array.isArray(v) ? v[0] : v);
 
-/** Data layanan umum. Terbuka untuk semua peran, jadi dipakai beranda akun dan beranda organisasi. */
+/** Data layanan umum. Terbuka untuk semua peran, ditampilkan di beranda akun. */
 export async function dataUmum(db: Db, uid: string, now: number) {
   const [reg, buka, pesan, pinjam, barang, jual, orgs, lamar] = await Promise.all([
     db.from("committee_registrations").select("id, status, committee_id, committees(name)").eq("user_id", uid).order("created_at", { ascending: false }).limit(4),
@@ -89,20 +88,5 @@ export function KartuToko({ d, className }: Kartu) {
     <Petak judul="Toko" ket="Hasil penjualan untuk kegiatan" href="/toko" label="Buka toko" className={className}>
       {d.jual.length ? <Antrean rows={d.jual.map((i) => ({ icon: "bag", text: i.name, ket: fmtRp(i.price), href: "/toko" }))} /> : <p className="text-ink-2">Belum ada merchandise yang dijual.</p>}
     </Petak>
-  );
-}
-
-/** Bagian Umum di beranda organisasi: selalu ikut, karena semua anggota juga pengguna umum. */
-export async function BagianUmum({ db, uid, now }: { db: Db; uid: string; now: number }) {
-  const d = await dataUmum(db, uid, now);
-  return (
-    <Bagian id="umum" judul="Layanan umum" ket="Terbuka untuk semua orang, termasuk kamu.">
-      <Papan>
-        <KartuPanitia d={d} className="md:col-span-2 xl:col-span-6" />
-        <KartuStatus d={d} className="md:col-span-2 xl:col-span-6" />
-        <KartuBarang d={d} anggota className="xl:col-span-6" />
-        <KartuToko d={d} className="xl:col-span-6" />
-      </Papan>
-    </Bagian>
   );
 }

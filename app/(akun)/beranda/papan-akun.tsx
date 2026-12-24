@@ -2,9 +2,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { dataUmum, KartuBarang, KartuOrganisasi, KartuPanitia, KartuStatus, KartuToko } from "@/app/_app/bagian-umum";
 import { Antrean, barisTugas, FokusTugas, urutkan } from "@/app/_app/tugas-fokus";
+import { ProkerNav } from "@/app/_components/proker-nav";
 import { Fokus, Langkah, Papan, Petak, TOMBOL_FOKUS, TOMBOL_FOKUS_2 } from "@/app/_components/papan";
 import { REG_STATUS } from "@/app/org/[slug]/kepanitiaan/labels";
 import { fmtDate, fmtDateTime, type Db } from "@/lib/org";
+import { prokerSaya } from "@/lib/proker-saya";
 import type { Task } from "@/lib/tasks";
 
 /**
@@ -12,9 +14,10 @@ import type { Task } from "@/lib/tasks";
  * Punya organisasi: tugas paling mendesak dari semua organisasinya jadi fokus.
  */
 export async function PapanAkun({ db, uid, tasks, now, anggota, organisasi, gabung }: { db: Db; uid: string; tasks: Task[]; now: number; anggota: boolean; organisasi: ReactNode; gabung: ReactNode }) {
-  const [d, kabar] = await Promise.all([
+  const [d, kabar, proker] = await Promise.all([
     dataUmum(db, uid, now),
     db.from("notifications").select("id, title, href, read_at, created_at").eq("user_id", uid).order("created_at", { ascending: false }).limit(4),
+    prokerSaya(),
   ]);
   const { daftar, terbuka, nPinjam } = d;
   const terima = daftar.find((r) => r.status === "accepted");
@@ -64,6 +67,12 @@ export async function PapanAkun({ db, uid, tasks, now, anggota, organisasi, gabu
         <KartuOrganisasi d={d} className="md:col-span-2 xl:col-span-4" />
       )}
       {anggota && <Petak utama judul="Organisasimu" className="md:col-span-2 xl:col-span-8">{organisasi}</Petak>}
+      {/* Di layar lebar daftar ini ada di menu samping. */}
+      {proker.length > 0 && (
+        <div className="panel p-3 pb-4 md:col-span-2 lg:hidden [&>nav]:mt-0 [&>nav]:border-0 [&>nav]:pt-2">
+          <ProkerNav list={proker} />
+        </div>
+      )}
       {!anggota && <KartuPanitia d={d} className="xl:col-span-4" />}
       {!anggota && <KartuBarang d={d} className="xl:col-span-4" />}
       <KartuStatus d={d} className="md:col-span-2 xl:col-span-4" />

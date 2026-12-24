@@ -1,5 +1,6 @@
 "use client";
 
+import { Buka } from "@/app/_components/buka";
 import { useId, useState, type FormEvent } from "react";
 import { play } from "@/lib/sfx";
 import { Btn, INPUT } from "../../_kit";
@@ -63,8 +64,7 @@ export function SieProker({ id }: { id: string }) {
               <span className={`text-sm ${koor(s) ? "text-ink-2" : "text-warn"}`}>{koor(s) ? `Koordinator ${koor(s)}` : "Belum ada koordinator"}</span>
             </div>
             {core && (
-              <details className="mt-1">
-                <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-teal-strong">{koor(s) ? `Ubah sie ${s}` : `Tunjuk koordinator ${s}`}</summary>
+              <Buka label={koor(s) ? `Ubah sie ${s}` : `Tunjuk koordinator ${s}`} className="mt-1">
                 <form noValidate className="mt-2 grid gap-4 md:grid-cols-2" onSubmit={(e) => simpan(e, s)}>
                   <Isian key={koor(s)} nama={s} koor={koor(s)} pilihan={pilihan(koor(s))} kosong="Belum ada" />
                   <div className="flex flex-wrap gap-3 md:col-span-2">
@@ -72,7 +72,7 @@ export function SieProker({ id }: { id: string }) {
                     <Btn onClick={() => hapus(s)}>Hapus sie</Btn>
                   </div>
                 </form>
-              </details>
+              </Buka>
             )}
           </li>
         ))}

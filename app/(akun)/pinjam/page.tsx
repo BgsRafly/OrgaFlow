@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { requestLoanAction } from "@/app/_actions/org";
 import { ActForm } from "@/app/_components/act";
 import { In, Sel } from "@/app/_components/inputs";
-import { Empty, Loading, Shell } from "@/app/_app/shell";
+import { Empty, Loading } from "@/app/_app/shell";
 import { Card, PageHead } from "@/app/demo/_ui";
 import { LoanList, type LoanRow } from "@/app/org/[slug]/peminjaman/loan-list";
 import { fmtDate, getSession } from "@/lib/org";
@@ -13,12 +13,12 @@ export const metadata: Metadata = { title: "Pinjam barang — OrgaFlow" };
 
 export default function PinjamPage() {
   return (
-    <Shell>
+    <>
       <PageHead title="Pinjam barang" subtitle="Untuk kegiatan kepanitiaan yang sudah menerimamu, dalam periode kepanitiaannya." />
       <Suspense fallback={<Loading />}>
         <Content />
       </Suspense>
-    </Shell>
+    </>
   );
 }
 

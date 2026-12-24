@@ -1,5 +1,6 @@
 "use client";
 
+import { Buka } from "@/app/_components/buka";
 import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/app/_components/icon";
@@ -186,10 +187,7 @@ export function Loans() {
                 onSee={() => setTab("Pengajuan")}
               />
               {core && (
-                <details className="panel px-6 py-3 text-sm">
-                  <summary className="flex h-11 cursor-pointer items-center font-semibold text-teal-strong">
-                    Ubah detail {item.name}
-                  </summary>
+                <Buka label={`Ubah detail ${item.name}`}>
                   <div className="space-y-2 pb-3 pt-2">
                     <input
                       aria-label="Nama"
@@ -233,7 +231,7 @@ export function Loans() {
                       Hapus dari katalog
                     </Btn>
                   </div>
-                </details>
+                </Buka>
               )}
             </div>
           )}

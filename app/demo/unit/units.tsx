@@ -1,5 +1,6 @@
 "use client";
 
+import { Buka } from "@/app/_components/buka";
 import { useId, useState, type FormEvent } from "react";
 import { bacaBidang } from "@/lib/bidang";
 import { play } from "@/lib/sfx";
@@ -121,8 +122,7 @@ function KartuBidang({ nama, isi, jumlah, pilihan, simpan, hapus }: {
           </div>
         ))}
       </dl>
-      <details className="mt-2">
-        <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-teal-strong">{isi["Ketua Bidang"] ? `Ubah ${nama}` : `Tunjuk ketua ${nama}`}</summary>
+      <Buka label={isi["Ketua Bidang"] ? `Ubah ${nama}` : `Tunjuk ketua ${nama}`} className="mt-2">
         <form
           noValidate
           className="mt-2 grid gap-4"
@@ -154,7 +154,7 @@ function KartuBidang({ nama, isi, jumlah, pilihan, simpan, hapus }: {
             <Btn onClick={hapus}>Hapus {org.unit.toLowerCase()}</Btn>
           </div>
         </form>
-      </details>
+      </Buka>
     </Card>
   );
 }

@@ -1,3 +1,4 @@
+import { Buka } from "@/app/_components/buka";
 import { Download, PrintLink } from "@/app/_components/download";
 import { EmptyLine } from "@/app/_app/shell";
 import Link from "next/link";
@@ -405,10 +406,7 @@ export default function RapatDetail({
                           hidden={{ agenda: id, rsvp: "attending" }}
                           className="space-y-2"
                         />
-                        <details>
-                          <summary className="cursor-pointer font-semibold text-teal-strong">
-                            Tidak bisa hadir
-                          </summary>
+                        <Buka label="Tidak bisa hadir">
                           <ActForm
                             action={rsvpAction}
                             submit="Kirim alasan"
@@ -423,7 +421,7 @@ export default function RapatDetail({
                               defaultValue={mine.reason}
                             />
                           </ActForm>
-                        </details>
+                        </Buka>
                       </div>
                     )}
                   </Card>

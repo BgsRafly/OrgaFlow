@@ -122,18 +122,3 @@ export function PitaStatus({ list }: { list: { label: string; n: number; warna: 
     </div>
   );
 }
-
-/** Peran yang dimiliki pengguna, dari yang tertinggi. Tiap peran melompat ke bagiannya. */
-export function PeranMu({ list }: { list: { id: string; label: string }[] }) {
-  if (list.length < 2) return null;
-  return (
-    <nav aria-label="Peranmu" className="mb-5 flex flex-wrap items-center gap-2">
-      <span className="mr-1 text-sm text-ink-2">Peranmu:</span>
-      {list.map((l) => (
-        <a key={l.id} href={`#${l.id}`} className="press inline-flex h-11 items-center rounded-full bg-surface px-4 text-sm font-semibold text-ink-2 shadow-[inset_0_0_0_1px_var(--line)] hover:text-ink">
-          {l.label}
-        </a>
-      ))}
-    </nav>
-  );
-}

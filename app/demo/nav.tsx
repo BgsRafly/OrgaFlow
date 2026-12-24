@@ -5,9 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon, type IconName } from "@/app/_components/icon";
 import { MenuProker } from "@/app/_components/menu-proker";
-import { ProkerNav } from "@/app/_components/proker-nav";
 import { isOff, menuLabel, useOrg } from "./org-store";
-import { canOpen, prokerKu, useRole } from "./role";
+import { canOpen, prokerKu, prokersOf, useRole } from "./role";
 import { useMenuProker } from "./proker/menu";
 
 type Item = { href: string; label: string; icon: IconName };
@@ -32,24 +31,23 @@ function useMenu() {
   const path = usePathname();
   const role = useRole();
   const org = useOrg();
-  const items = MAIN.filter((i) => !isOff(org, i.href) && canOpen(role, i.href) && (i.href !== "/demo/gabung" || role === "Umum"));
-  const proker = isOff(org, "/demo/proker") ? [] : prokerKu(role);
+  const items = MAIN.filter((i) => !isOff(org, i.href) && canOpen(role, i.href) && (!["/demo/gabung", "/demo/toko"].includes(i.href) || role === "Umum"));
   const active = items.findIndex((i) => isOn(path, i));
-  return { path, org, items, active, proker };
+  return { path, org, items, active };
 }
 
 export function SideNav() {
-  const { org, items, active, path, proker } = useMenu();
+  const { org, items, active, path } = useMenu();
   const role = useRole();
   // Halaman di luar menu utama (anggota, pengaturan, dst.) masuk ke "Menu lainnya".
   // Super Admin hanya punya dua halaman, jadi tidak perlu menu tambahan.
   const list = role === "Super Admin" ? items : [...items, MORE];
   const di = useMenuProker(path.split("/")[3]);
-  const ikut = proker.map((p) => ({ id: p.id, nama: p.name, posisi: p.posisi }));
-  if (di && path.startsWith("/demo/proker/") && canOpen(role, path)) return <MenuProker base="/demo/proker" home="/demo/proker" proker={di.proker} bagian={di.bagian} path={path} lain={ikut} />;
+  // Inti Organisasi mengelola semua proker; Anggota hanya melihat yang diikutinya.
+  const lain = role === "Inti Organisasi" ? prokersOf(role).map((p) => ({ id: p.id, nama: p.name, posisi: "" })) : prokerKu(role).map((p) => ({ id: p.id, nama: p.name, posisi: p.posisi }));
+  if (di && path.startsWith("/demo/proker/") && canOpen(role, path)) return <MenuProker base="/demo/proker" home="/demo/proker" proker={di.proker} bagian={di.bagian} path={path} lain={lain} />;
   const on = active >= 0 ? active : path === "/demo" ? -1 : items.length;
   return (
-    <>
     <nav aria-label="Menu utama" className="space-y-1">
       {list.map((it, i) => (
         <Link
@@ -65,8 +63,6 @@ export function SideNav() {
         </Link>
       ))}
     </nav>
-    <ProkerNav base="/demo/proker" list={ikut} />
-    </>
   );
 }
 

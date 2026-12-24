@@ -1,3 +1,4 @@
+import { Buka } from "@/app/_components/buka";
 import { Download } from "@/app/_components/download";
 import {
   closeEventAction,
@@ -71,10 +72,7 @@ export default function PartisipasiPage({
             <Inactive status={org.status} />
 
             {isCore && org.status === "active" && (
-              <details id="buat" className="panel mb-6 p-5 md:p-6">
-                <summary className="cursor-pointer text-lg font-bold">
-                  Buka pengisian
-                </summary>
+              <Buka id="buat" jenis="baru" label="Buka pengisian" className="mb-5">
                 <ActForm
                   action={createEventAction}
                   submit="Buka"
@@ -103,7 +101,7 @@ export default function PartisipasiPage({
                     }))}
                   />
                 </ActForm>
-              </details>
+              </Buka>
             )}
 
             {list.length === 0 ? (
@@ -154,10 +152,7 @@ export default function PartisipasiPage({
                               · {Math.max(0, target.length - these.length)}{" "}
                               belum mengisi
                             </p>
-                            <details className="mt-2">
-                              <summary className="cursor-pointer text-sm font-semibold text-teal-strong">
-                                Lihat rinciannya
-                              </summary>
+                            <Buka label="Lihat rinciannya" className="mt-2">
                               <ul className="mt-2 divide-y divide-line text-sm">
                                 {target.map((p) => {
                                   const r = these.find(
@@ -183,7 +178,7 @@ export default function PartisipasiPage({
                                   );
                                 })}
                               </ul>
-                            </details>
+                            </Buka>
                             {open && org.status === "active" && (
                               <div className="mt-3">
                                 <ActButton

@@ -1,21 +1,20 @@
 import Link from "next/link";
 import { deleteAnnouncementAction, fillParticipationAction, postAnnouncementAction, regenerateInviteAction, rsvpAction } from "@/app/_actions/org";
 import { Antrean, barisTugas, FokusTugas, urutkan, type BarisAntrean } from "@/app/_app/tugas-fokus";
-import { BagianUmum } from "@/app/_app/bagian-umum";
 import { EmptyLine } from "@/app/_app/shell";
 import { ActButton, ActForm } from "@/app/_components/act";
 import { Area } from "@/app/_components/inputs";
 import { Bagian } from "@/app/_components/bagian";
-import { Fokus, Langkah, Papan, PeranMu, Petak, PitaStatus, TOMBOL_FOKUS, TOMBOL_FOKUS_2 } from "@/app/_components/papan";
+import { Fokus, Langkah, Papan, Petak, PitaStatus, TOMBOL_FOKUS, TOMBOL_FOKUS_2 } from "@/app/_components/papan";
 import { Badge, Progress } from "@/app/demo/_ui";
 import type { Tone } from "@/lib/demo-data";
 import { fmtDate, fmtDateTime, names, type OrgCtx } from "@/lib/org";
 import type { Task } from "@/lib/tasks";
 import { PROGRAM_STATUS } from "./proker/labels";
 
-// Beranda organisasi bertingkat: tiap peran membuka dengan fokusnya sendiri, lalu membawa
-// semua bagian peran di bawahnya (Umum, Anggota, Inti Organisasi).
-// Ketua dan koordinator proker bukan peran: prokernya ikut tampil di bagian tersendiri.
+// Beranda organisasi khusus berisi organisasi ini. Inti Organisasi melihat yang perlu dikelola,
+// Anggota melihat undangan, kehadiran, dan prokernya di sini. Urusan pribadi Inti Organisasi
+// dan layanan umum ada di beranda akun (/beranda).
 
 export type BerandaProps = { c: OrgCtx; tasks: Task[]; now: number };
 type Proker = { id: string; name: string; status: string; progress: number; next_step: string; event_on: string | null };
@@ -168,7 +167,6 @@ export async function BerandaInti({ c, tasks, now }: BerandaProps) {
             className="xl:col-span-8"
             t={utama}
             now={now}
-            lain={{ href: "/tugas", label: `Semua tugas (${tasks.length})` }}
             samping={tahap.length > 0 ? <Langkah sekarang="Memeriksa" list={tahap.map((s, i) => ({ nama: s.name, ket: "Menunggu", selesai: i + 1 < lpj.data!.current_stage }))} /> : undefined}
           />
         ) : berikut ? (
@@ -247,7 +245,7 @@ export async function BerandaInti({ c, tasks, now }: BerandaProps) {
   );
 }
 
-/** Data milik pengguna sendiri sebagai anggota. Berlaku juga untuk para inti. */
+/** Undangan, kehadiran, dan proker seorang anggota di organisasi ini. */
 async function dataAnggota(c: OrgCtx, now: number) {
   const { db, uid, org, me, on } = c;
   const iso = new Date(now).toISOString();
@@ -299,24 +297,7 @@ function KartuRiwayat({ d: { riwayat, milikku }, className }: { d: DataAnggota; 
   );
 }
 
-/** Bagian Anggota untuk Inti Organisasi: mereka juga anggota. */
-async function BagianAnggota({ c, now }: { c: OrgCtx; now: number }) {
-  const rapat = c.on("rapat");
-  const hadir = c.on("partisipasi");
-  if (!rapat && !hadir) return null;
-  const d = await dataAnggota(c, now);
-  return (
-    <Bagian id="anggota" judul="Kegiatanmu sebagai anggota" ket="Undangan dan kehadiran atas namamu sendiri.">
-      <Papan>
-        {rapat && <DaftarAgenda judul="Undangan untukmu" list={d.agenda.map((r) => r.a).slice(0, 5)} jawab={d.jawab} base={`/org/${c.org.slug}`} now={now} className={`md:col-span-2 ${hadir ? "xl:col-span-5" : "xl:col-span-12"}`} />}
-        {hadir && <KartuKehadiran c={c} d={d} className={rapat ? "xl:col-span-4" : "xl:col-span-6"} />}
-        {hadir && <KartuRiwayat d={d} className={rapat ? "xl:col-span-3" : "xl:col-span-6"} />}
-      </Papan>
-    </Bagian>
-  );
-}
-
-/** Proker yang diurus sebagai ketua atau koordinator, untuk Inti Organisasi maupun Anggota. */
+/** Proker yang diurus seorang Anggota sebagai ketua atau koordinator. */
 async function BagianProker({ c, now }: { c: OrgCtx; now: number }) {
   if (c.leadIds.size === 0) return null;
   const base = `/org/${c.org.slug}`;
@@ -381,10 +362,10 @@ export async function BerandaAnggota({ c, tasks, now }: BerandaProps) {
       ) : lain[0] ? (
         <FokusTugas className="xl:col-span-8" t={lain[0]} now={now} />
       ) : (
-        <Fokus className="xl:col-span-8" judul="Belum ada agenda untukmu" teks="Undangan rapat dan acara akan muncul di sini. Sementara itu, kamu bisa ikut kepanitiaan." aksi={<Link href="/panitia" className={TOMBOL_FOKUS}>Cari kepanitiaan</Link>} />
+        <Fokus className="xl:col-span-8" judul="Belum ada agenda untukmu" teks="Undangan rapat dan acara akan muncul di sini." aksi={<Link href={`${base}/${on("proker") ? "proker" : "anggota"}`} className={TOMBOL_FOKUS}>{on("proker") ? "Lihat proker" : "Lihat anggota"}</Link>} />
       )}
       {on("partisipasi") && <KartuKehadiran c={c} d={d} className="md:col-span-2 xl:col-span-4" />}
-      <Petak utama judul="Tugasku" href="/tugas" className="md:col-span-2 xl:col-span-6">
+      <Petak utama judul="Menunggu tindakanmu" className="md:col-span-2 xl:col-span-6">
         {lain.length ? <Antrean rows={lain.slice(0, 5).map((t) => barisTugas(t, now))} /> : <EmptyLine icon="check" title="Semua beres">Hal yang menunggu tindakanmu muncul di sini.</EmptyLine>}
       </Petak>
       {on("rapat") && <DaftarAgenda judul="Agendaku" list={agenda.map((r) => r.a).slice(0, 5)} jawab={jawab} base={base} now={now} className="md:col-span-2 xl:col-span-6" />}
@@ -397,17 +378,16 @@ export async function BerandaAnggota({ c, tasks, now }: BerandaProps) {
   );
 }
 
+/** Tugas atas nama pribadi. Untuk Inti Organisasi tempatnya di Tugasku, bukan di ruang kelola. */
+const PRIBADI = ["undangan", "isi_partisipasi", "absen", "kembalikan"];
+
 export function BerandaOrg({ c, tasks, now }: BerandaProps) {
   const urut = urutkan(tasks.filter((t) => t.organization_name === c.org.name));
-  // Peran tertinggi tampil penuh di atas; di bawahnya proker yang diurus, lalu bagian peran lain.
-  const P = c.isCore ? BerandaInti : BerandaAnggota;
+  if (c.isCore) return <BerandaInti c={c} tasks={urut.filter((t) => !PRIBADI.includes(t.kind))} now={now} />;
   return (
     <>
-      <PeranMu list={[...(c.isCore ? [{ id: "organisasi", label: "Inti Organisasi" }] : []), { id: "anggota", label: "Anggota" }, { id: "umum", label: "Umum" }]} />
-      <div id={c.isCore ? "organisasi" : "anggota"} className="scroll-mt-24"><P c={c} tasks={urut} now={now} /></div>
+      <BerandaAnggota c={c} tasks={urut} now={now} />
       <BagianProker c={c} now={now} />
-      {c.isCore && <BagianAnggota c={c} now={now} />}
-      <BagianUmum db={c.db} uid={c.uid} now={now} />
     </>
   );
 }

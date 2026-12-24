@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { updateOrderAction } from "@/app/_actions/org";
 import { ActButton } from "@/app/_components/act";
-import { Empty, Loading, Shell } from "@/app/_app/shell";
+import { Empty, Loading } from "@/app/_app/shell";
 import { BackLink, Badge, Card, PageHead } from "@/app/demo/_ui";
 import { fmtDateTime, fmtRp, getSession } from "@/lib/org";
 import { ORDER_STATUS } from "../labels";
@@ -11,13 +11,13 @@ export const metadata: Metadata = { title: "Pesananku — OrgaFlow" };
 
 export default function PesananPage() {
   return (
-    <Shell>
+    <>
       <BackLink href="/toko">Toko</BackLink>
       <PageHead title="Pesananku" subtitle="Satu pesanan per proker penjual." />
       <Suspense fallback={<Loading />}>
         <List />
       </Suspense>
-    </Shell>
+    </>
   );
 }
 

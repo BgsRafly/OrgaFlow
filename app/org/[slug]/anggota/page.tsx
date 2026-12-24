@@ -1,3 +1,4 @@
+import { Buka } from "@/app/_components/buka";
 import Link from "next/link";
 import { Download } from "@/app/_components/download";
 import { regenerateInviteAction, setMemberAction } from "@/app/_actions/org";
@@ -46,7 +47,7 @@ export default function AnggotaPage({
               action={
                 isCore ? (
                   <div className="flex flex-wrap items-center gap-3">
-                    <Link href={`/org/${org.slug}/unit`} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-teal-strong">
+                    <Link href={`/org/${org.slug}/unit`} className="cair cair-kaca press inline-flex min-h-11 items-center px-5 text-sm font-semibold">
                       Atur bidang
                     </Link>
                     <Download href={`/org/${org.slug}/ekspor/anggota`} />
@@ -112,10 +113,7 @@ export default function AnggotaPage({
                       {!p.active && <Badge tone="neutral">Nonaktif</Badge>}
                     </div>
                     {isCore && p.id !== uid && org.status === "active" && (
-                      <details className="mt-1">
-                        <summary className="flex h-11 cursor-pointer items-center text-sm font-semibold text-teal-strong">
-                          Ubah peran atau jabatan
-                        </summary>
+                      <Buka label="Ubah peran atau jabatan" className="mt-1">
                         <ActForm
                           action={setMemberAction}
                           submit="Simpan"
@@ -150,7 +148,7 @@ export default function AnggotaPage({
                             ]}
                           />
                         </ActForm>
-                      </details>
+                      </Buka>
                     )}
                   </div>
                 </Baris>

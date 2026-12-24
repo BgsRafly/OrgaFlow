@@ -13,7 +13,7 @@ export function useMenuProker(id: string | undefined) {
   if (!p) return null;
   const posisi = prokerKu(role).find((x) => x.id === id)?.posisi;
   return {
-    proker: { id: p.id, nama: p.name, posisi: posisi ? `Kamu ${posisi.toLowerCase()}` : "Kamu pantau sebagai inti" },
+    proker: { id: p.id, nama: p.name, posisi: posisi && role !== "Inti Organisasi" ? `Kamu ${posisi.toLowerCase()}` : "" },
     bagian: bagianUntuk(manages(p.name), (m) => !isOff(org, `/demo/${m}`)),
     urus: manages(p.name),
   };

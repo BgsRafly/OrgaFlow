@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Empty, Loading, Shell } from "@/app/_app/shell";
+import { Empty, Loading } from "@/app/_app/shell";
 import { PageHead } from "@/app/demo/_ui";
 import { getSession } from "@/lib/org";
 import { Shop, type ShopItem } from "./cart";
@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Toko — OrgaFlow" };
 
 export default function TokoPage() {
   return (
-    <Shell wide>
+    <>
       <PageHead
         title="Toko"
         subtitle="Merchandise dari program kerja yang sedang berjalan."
@@ -28,7 +28,7 @@ export default function TokoPage() {
       <Suspense fallback={<Loading />}>
         <Catalog />
       </Suspense>
-    </Shell>
+    </>
   );
 }
 

@@ -21,7 +21,7 @@ export function MenuProker({ base, home, proker, bagian, path, lain }: { base: s
       </Link>
       <div className="mt-3 border-t border-line px-4 pt-4">
         <p className="text-lg font-bold leading-6">{proker.nama}</p>
-        <p className="text-sm text-ink-2">{proker.posisi}</p>
+        {proker.posisi && <p className="text-sm text-ink-2">{proker.posisi}</p>}
       </div>
       <nav aria-label={`Menu ${proker.nama}`} className="mt-3">
         <ul>

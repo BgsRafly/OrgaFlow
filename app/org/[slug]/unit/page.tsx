@@ -1,3 +1,4 @@
+import { Buka } from "@/app/_components/buka";
 import Link from "next/link";
 import { addDivisionsAction, deleteDivisionAction, saveDivisionAction } from "@/app/_actions/org";
 import { ActButton, ActForm } from "@/app/_components/act";
@@ -86,10 +87,7 @@ function KartuBidang({ b, org, uid, people, ubah }: { b: Bidang; org: string; ui
         ))}
       </dl>
       {ubah && (
-        <details className="mt-2">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-teal-strong">
-            {head ? `Ubah ${b.name}` : `Tunjuk ketua ${b.name}`}
-          </summary>
+        <Buka label={head ? `Ubah ${b.name}` : `Tunjuk ketua ${b.name}`} className="mt-2">
           <div className="mt-2 space-y-3">
             <ActForm
               action={saveDivisionAction}
@@ -109,7 +107,7 @@ function KartuBidang({ b, org, uid, people, ubah }: { b: Bidang; org: string; ui
               confirm={head || deputy ? "Ketua dan wakilnya kembali jadi Anggota. Hapus?" : "Anggota dan prokernya jadi tanpa bidang. Hapus?"}
             />
           </div>
-        </details>
+        </Buka>
       )}
     </Card>
   );

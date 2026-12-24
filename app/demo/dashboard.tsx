@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { Icon, type IconName } from "@/app/_components/icon";
 import { Bagian } from "@/app/_components/bagian";
-import { Fokus, Langkah, Papan, PeranMu, Petak, PitaStatus, TOMBOL_FOKUS, TOMBOL_FOKUS_2 } from "@/app/_components/papan";
+import { Fokus, Langkah, Papan, Petak, PitaStatus, TOMBOL_FOKUS, TOMBOL_FOKUS_2 } from "@/app/_components/papan";
 import { AGENDA_ITEMS, DEMO_ORG, ITEMS, LPJS, MEETINGS, MEMBERS, MILESTONES, MY_TASKS, OPENINGS, ORG_REQUESTS, PLATFORM_ORGS, PROKERS, STATS, type Tone } from "@/lib/demo-data";
 import { play } from "@/lib/sfx";
 import { Btn } from "./_kit";
@@ -23,8 +23,8 @@ import { applicants, ditangguhkan, isian, items, keputusanOrg, lamaran, loans, o
 import { FLOW, FOTO } from "./toko/shop";
 
 /**
- * Beranda bertingkat: tiap peran membuka dengan fokusnya sendiri, lalu membawa semua
- * bagian peran di bawahnya. Umum paling sedikit, Inti Organisasi paling banyak.
+ * Tiap peran punya berandanya sendiri. Ruang organisasi hanya berisi urusan organisasi;
+ * layanan umum tampil untuk akun pribadi (Umum).
  */
 export function Dashboard() {
   const { role } = useCan();
@@ -40,29 +40,16 @@ export function Dashboard() {
   }
 }
 
-/** Peran yang dimiliki, ditambah tugas di proker bila ada. Tiap tombol melompat ke bagiannya. */
-function usePeranku() {
-  const { role } = useCan();
-  if (role === "Super Admin" || role === "Umum") return [];
-  return [
-    ...(role === "Inti Organisasi" ? [{ id: "organisasi", label: "Inti Organisasi" }] : []),
-    { id: "anggota", label: "Anggota" },
-    { id: "umum", label: "Umum" },
-  ];
-}
-
 const HARI_INI = "Jumat, 18 Desember 2026";
 
 function Kepala({ ket }: { ket: string }) {
   const { name, position } = useCan();
-  const peran = usePeranku();
   return (
     <div className="mb-5">
       <h1 className="text-2xl font-bold leading-tight md:text-[28px]">Halo, {name.split(" ")[0]}</h1>
       <p className="mt-0.5 text-sm text-ink-2">
         {position}. {HARI_INI}. {ket}
       </p>
-      <div className="mt-4"><PeranMu list={peran} /></div>
     </div>
   );
 }
@@ -170,9 +157,6 @@ function BerandaOrganisasi() {
         <ArusMap />
       </PetaOpsional>
       </div>
-      <BagianProker />
-      <BagianAnggota />
-      <BagianUmum />
     </>
   );
 }
@@ -272,51 +256,6 @@ function KartuRiwayat({ className }: Kartu) {
   );
 }
 
-/** Undangan rapat yang perlu dijawab sendiri oleh para inti. */
-function KartuUndangan({ className }: Kartu) {
-  const { role, name } = useCan();
-  const jawab = rsvp.use();
-  const list = MEETINGS.filter((m) => m.status === "upcoming" && seesProker(role, m.proker)).slice(0, 3);
-  return (
-    <Petak judul="Undangan untukmu" href="/demo/rapat" label="Semua rapat" className={className}>
-      <ul className="-my-1 flex flex-1 flex-col divide-y divide-line">
-        {list.map((m) => {
-          const kunci = `${name}|${m.id}`;
-          return (
-            <li key={m.id} className="flex flex-wrap items-center gap-3 py-3">
-              <div className="min-w-0 flex-1 basis-48">
-                <Link href={`/demo/rapat/${m.id}`} className="font-semibold hover:text-teal-strong">{m.title}</Link>
-                <p className="text-sm text-ink-2">{m.date}, pukul {m.time}</p>
-              </div>
-              <div className="flex gap-2">
-                {(["Hadir", "Tidak bisa"] as const).map((j) => (
-                  <Btn key={j} data-sfx="success" aria-label={`${j}: ${m.title}`} aria-pressed={jawab[kunci] === j} variant={jawab[kunci] === j ? "primary" : "secondary"} onClick={() => rsvp.set((s) => ({ ...s, [kunci]: j }))}>
-                    {j}
-                  </Btn>
-                ))}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </Petak>
-  );
-}
-
-/** Bagian Anggota untuk Inti Organisasi: mereka juga anggota. */
-function BagianAnggota() {
-  return (
-    <Bagian id="anggota" judul="Kegiatanmu sebagai anggota" ket="Undangan, kehadiran, dan tugas atas namamu sendiri.">
-      <Papan>
-        <KartuUndangan className="md:col-span-2 xl:col-span-7" />
-        <KartuKehadiran className="md:col-span-2 xl:col-span-5" />
-        <KartuTugas className="md:col-span-2 xl:col-span-7" />
-        <KartuRiwayat className="md:col-span-2 xl:col-span-5" />
-      </Papan>
-    </Bagian>
-  );
-}
-
 /** Anggota: rapat berikutnya, mengisi kehadiran, tugas, lalu riwayatnya sendiri. */
 function BerandaAnggota() {
   const { role, name } = useCan();
@@ -366,7 +305,6 @@ function BerandaAnggota() {
       </Papan>
       </div>
       <BagianProker />
-      <BagianUmum />
     </>
   );
 }
@@ -452,20 +390,6 @@ function KartuToko({ className }: Kartu) {
         ))}
       </ul>
     </Petak>
-  );
-}
-
-/** Bagian Umum: layanan yang terbuka untuk semua orang, jadi selalu ikut di peran mana pun. */
-function BagianUmum() {
-  return (
-    <Bagian id="umum" judul="Layanan umum" ket="Terbuka untuk semua orang, termasuk kamu.">
-      <Papan>
-        <KartuPanitia className="md:col-span-2 xl:col-span-4" />
-        <KartuBarang className="xl:col-span-4" />
-        <KartuStatus className="xl:col-span-4" />
-        <KartuToko className="md:col-span-2 xl:col-span-12" />
-      </Papan>
-    </Bagian>
   );
 }
 

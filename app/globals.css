@@ -339,6 +339,12 @@ body {
   background: var(--surface);
   color: var(--bad);
 }
+/* Tombol pembuka form yang sedang terbuka: tenang, supaya tombol simpan yang menonjol. */
+details[open] > summary.cair-teal {
+  --air: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
 .cair:disabled {
   cursor: not-allowed;
   opacity: 0.55;

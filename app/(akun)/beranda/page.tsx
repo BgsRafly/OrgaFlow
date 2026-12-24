@@ -5,8 +5,8 @@ import { joinOrgAction } from "@/app/_actions/org";
 import { ActForm } from "@/app/_components/act";
 import { Icon } from "@/app/_components/icon";
 import { In } from "@/app/_components/inputs";
-import { Loading, Shell } from "@/app/_app/shell";
-import { AntreanAdmin } from "@/app/admin/queue";
+import { Loading } from "@/app/_app/shell";
+import { AntreanAdmin } from "@/app/(akun)/admin/queue";
 import { getSession, roleLabel } from "@/lib/org";
 import { getCurrentUser } from "@/lib/session";
 import { loadTasks } from "@/lib/tasks";
@@ -35,11 +35,9 @@ const STATUS: Record<string, { label: string; text: string; tone: string }> = {
 
 export default function BerandaPage() {
   return (
-    <Shell>
-      <Suspense fallback={<Loading text="Memuat akunmu…" />}>
-        <Account />
-      </Suspense>
-    </Shell>
+    <Suspense fallback={<Loading text="Memuat akunmu…" />}>
+      <Account />
+    </Suspense>
   );
 }
 

@@ -1,3 +1,4 @@
+import { Buka } from "@/app/_components/buka";
 import { deleteSectionAction, saveSectionAction } from "@/app/_actions/org";
 import { EmptyLine } from "@/app/_app/shell";
 import { ActButton, ActForm } from "@/app/_components/act";
@@ -43,8 +44,7 @@ export function KartuSie({ program, list, siap, people, ketua, who, ubah }: {
                 <span className={`text-sm ${s.coordinator ? "text-ink-2" : "text-warn"}`}>{s.coordinator ? `Koordinator ${who(s.coordinator)}` : "Belum ada koordinator"}</span>
               </div>
               {ubah && (
-                <details className="mt-1">
-                  <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-teal-strong">{s.coordinator ? `Ubah sie ${s.name}` : `Tunjuk koordinator ${s.name}`}</summary>
+                <Buka label={s.coordinator ? `Ubah sie ${s.name}` : `Tunjuk koordinator ${s.name}`} className="mt-1">
                   <div className="mt-2 space-y-3">
                     <ActForm action={saveSectionAction} submit="Simpan" hidden={{ program, id: s.id }} className="grid gap-4 md:grid-cols-2">
                       <Sel key={`k-${s.coordinator}`} label="Koordinator" name="coordinator" required={false} empty="Belum ada" defaultValue={s.coordinator ?? ""} options={pilihan(s.coordinator)} />
@@ -52,7 +52,7 @@ export function KartuSie({ program, list, siap, people, ketua, who, ubah }: {
                     </ActForm>
                     <ActButton action={deleteSectionAction} fields={{ id: s.id }} label="Hapus sie" confirm={s.coordinator ? "Koordinatornya jadi anggota proker. Hapus?" : "Yakin hapus?"} />
                   </div>
-                </details>
+                </Buka>
               )}
             </li>
           ))}

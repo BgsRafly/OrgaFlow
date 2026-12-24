@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Empty, Loading, Shell } from "@/app/_app/shell";
+import { Empty, Loading } from "@/app/_app/shell";
 import { Baris, DaftarPadat, Saring } from "@/app/_components/saring";
 import { Badge, Card, PageHead } from "@/app/demo/_ui";
 import { REG_STATUS } from "@/app/org/[slug]/kepanitiaan/labels";
@@ -11,12 +11,12 @@ export const metadata: Metadata = { title: "Kepanitiaan — OrgaFlow" };
 
 export default function PanitiaPage() {
   return (
-    <Shell>
+    <>
       <PageHead title="Kepanitiaan" subtitle="Ikut membantu kegiatan organisasi mana pun yang membuka pendaftaran." />
       <Suspense fallback={<Loading />}>
         <List />
       </Suspense>
-    </Shell>
+    </>
   );
 }
 

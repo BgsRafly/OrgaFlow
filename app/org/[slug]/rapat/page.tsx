@@ -1,3 +1,4 @@
+import { Buka } from "@/app/_components/buka";
 import { Empty } from "@/app/_app/shell";
 import { PageHead } from "@/app/demo/_ui";
 import { divisions } from "@/lib/org";
@@ -45,12 +46,9 @@ export default function RapatList({ params }: PageProps<"/org/[slug]/rapat">) {
             <Inactive status={org.status} />
 
             {(isCore || progOptions.length > 0) && org.status === "active" && (
-              <details id="buat" className="panel mb-4 p-4 md:p-5">
-                <summary className="cursor-pointer text-lg font-bold">
-                  Buat agenda
-                </summary>
+              <Buka id="buat" jenis="baru" label="Buat agenda" className="mb-5">
                 <FormAgenda org={org} isCore={isCore} options={progOptions} units={units} />
-              </details>
+              </Buka>
             )}
 
             {list.length === 0 ? (

@@ -1,3 +1,4 @@
+import { Buka } from "@/app/_components/buka";
 import Link from "next/link";
 import { Empty } from "@/app/_app/shell";
 import { Card, PageHead } from "@/app/demo/_ui";
@@ -56,12 +57,9 @@ export default function KepanitiaanPage({
             <Inactive status={org.status} />
 
             {progOptions.length > 0 && org.status === "active" && (
-              <details id="buat" className="panel mb-6 p-5 md:p-6">
-                <summary className="cursor-pointer text-lg font-bold">
-                  Buka kepanitiaan
-                </summary>
+              <Buka id="buat" jenis="baru" label="Buka kepanitiaan" className="mb-5">
                 <FormPanitia org={org.id} options={progOptions} />
-              </details>
+              </Buka>
             )}
 
             {manageable.length === 0 && others.length === 0 && (
