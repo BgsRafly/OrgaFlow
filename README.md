@@ -4,9 +4,9 @@
 
 **Kategori:** B
 
-**Tim:** [Nama Tim]
+**Tim:** Pemain Bola
 
-**Perguruan Tinggi:** [Nama Perguruan Tinggi]
+**Perguruan Tinggi:** Universitas Udayana
 
 **Status proyek:** Siap dinilai
 
