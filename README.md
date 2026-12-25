@@ -145,7 +145,7 @@ Diuji pada 25 Desember 2026 di halaman demo. Tampilan mobile diuji dengan simula
 
 - **Website yang sudah di-deploy:** https://orga-flow.vercel.app
 - **Repository source code:** https://github.com/BgsRafly/OrgaFlow
-- **Video demo (maksimal 3 menit):** [Tautan video]
+- **Video demo (maksimal 3 menit):** https://drive.google.com/drive/folders/1i37KhlUXwFfUqQFbnF41a08zKcMAMm0x?usp=sharing
 - **Dokumen ringkasan PDF (3 sampai 5 halaman):** https://docs.google.com/document/d/1WkxrFJOScc_TaxjeA2s52SpJoqidDjwzCZcBa9jerhA/edit?tab=t.0 
 
 ## 9. Akun Demonstrasi untuk Juri
