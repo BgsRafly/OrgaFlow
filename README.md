@@ -74,6 +74,14 @@ Seluruh alur berikut bisa dicoba tanpa akun di [`/demo`](https://orga-flow.verce
 
 ## 6. Menjalankan Karya
 
+### Akses Langsung (Direkomendasikan)
+
+Aplikasi sudah di-deploy di Vercel dan bisa langsung dicoba tanpa instalasi:
+
+- **Website utama:** https://orga-flow.vercel.app
+
+### Menjalankan di Lokal (Opsional)
+
 Butuh Node.js 20.9 atau lebih baru.
 
 ```bash
@@ -138,7 +146,7 @@ Diuji pada 25 Desember 2026 di halaman demo. Tampilan mobile diuji dengan simula
 - **Website yang sudah di-deploy:** https://orga-flow.vercel.app
 - **Repository source code:** https://github.com/BgsRafly/OrgaFlow
 - **Video demo (maksimal 3 menit):** [Tautan video]
-- **Dokumen ringkasan PDF (3 sampai 5 halaman):** [Tautan PDF]
+- **Dokumen ringkasan PDF (3 sampai 5 halaman):** https://docs.google.com/document/d/1WkxrFJOScc_TaxjeA2s52SpJoqidDjwzCZcBa9jerhA/edit?tab=t.0 
 
 ## 9. Akun Demonstrasi untuk Juri
 
@@ -146,7 +154,10 @@ Juri tidak perlu akun untuk mencoba alur utama. Buka [`/demo`](https://orga-flow
 
 ## 10. Tim Pengembang
 
-[Nama anggota tim, 2 sampai 4 orang, jika semuanya setuju dicantumkan]
+Nama Ketua Tim	: Bagus Rafly Maulana Siregar (NIM: 2408561062)
+Nama Anggota 1	: I Putu Bryan Ello Winata (NIM: 250861059)
+Nama Anggota 2	: Ni Luh Putu Arvina Indira Arda (NIM: 2408561006)
+
 
 ## 11. Lisensi dan Atribusi
 
