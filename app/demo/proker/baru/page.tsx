@@ -19,7 +19,7 @@ export default function ProkerBaru() {
         successText="Ini mode demo, jadi data belum benar-benar disimpan. Setelah Supabase terhubung, proker akan muncul di daftar."
         fields={[
           { name: "name", label: "Nama proker", placeholder: "Contoh: Temu Anggota 2027" },
-          { name: "unit", label: "Bidang penyelenggara", type: "select", options: daftarBidang },
+          { name: "unit", label: "Bidang penanggung jawab", type: "text", options: daftarBidang, required: false, placeholder: "Pilih atau ketik nama bidang", hint: "Bidang yang belum ada dibuat otomatis." },
           { name: "lead", label: "Ketua proker", type: "select", options: MEMBERS.map((m) => m.name), hint: "Boleh dari Inti Organisasi atau Anggota. Ketua mengatur proker ini saja." },
           { name: "koor", label: "Koordinator", type: "people", options: MEMBERS.map((m) => m.name), required: false, hint: "Membantu ketua mengurus proker. Sienya dibuat di halaman Tim setelah proker tersimpan." },
           { name: "members", label: "Anggota proker", type: "people", options: MEMBERS.map((m) => m.name), required: false },

@@ -339,11 +339,10 @@ function KartuPanitia({ className }: Kartu) {
 }
 
 function KartuBarang({ className }: Kartu) {
-  const { name, role } = useCan();
-  const terima = applicants.use().find((x) => x.name === name && x.status === "Diterima");
+  const { role } = useCan();
   const barang = ITEMS.filter((i) => i.kind === "Barang").slice(0, 4);
   return (
-    <Petak judul="Barang yang bisa dipinjam" ket={role !== "Umum" ? "Untuk proker, kegiatan, atau kepanitiaanmu" : terima ? `Untuk Panitia ${terima.proker}` : "Terbuka setelah kamu diterima sebagai panitia"} href="/demo/peminjaman" className={className}>
+    <Petak judul="Barang yang bisa dipinjam" ket={role !== "Umum" ? "Untuk proker, kegiatan, atau kepanitiaanmu" : "Ajukan, lalu Inti Organisasinya memutuskan"} href="/demo/peminjaman" className={className}>
       <ul className="grid flex-1 content-start">
         {barang.map((i) => (
           <li key={i.id} className="flex items-center justify-between gap-3 border-t border-line py-3">
@@ -400,7 +399,6 @@ function BerandaUmum() {
   const { name } = useCan();
   const mine = applicants.use().filter((a) => a.name === name);
   const a = mine.find((x) => x.status === "Diterima") ?? mine[0];
-  const pinjam = loans.use().filter((l) => l.by === name);
   const di = a ? LANGKAH_DAFTAR.indexOf(a.status) : -1;
   const terima = a?.status === "Diterima";
   return (
@@ -411,7 +409,7 @@ function BerandaUmum() {
           <Fokus
             className="xl:col-span-8"
             judul={terima ? `Kamu diterima di Panitia ${a.proker}` : `Pendaftaranmu di Panitia ${a.proker}`}
-            teks={terima ? `Sie ${a.position}. Sekarang kamu bisa meminjam barang untuk kepanitiaan ini.` : `Sie ${a.position}. Status sekarang: ${a.status === "Masuk" ? "menunggu ditinjau" : a.status.toLowerCase()}.`}
+            teks={terima ? `Sie ${a.position}. Rapat dan acaranya muncul di berandamu.` : `Sie ${a.position}. Status sekarang: ${a.status === "Masuk" ? "menunggu ditinjau" : a.status.toLowerCase()}.`}
             aksi={
               <>
                 {terima && <Link href="/demo/peminjaman/baru" className={TOMBOL_FOKUS}>Pinjam barang</Link>}
@@ -424,7 +422,6 @@ function BerandaUmum() {
                   { nama: "Mendaftar", ket: "terkirim", selesai: true },
                   { nama: "Ditinjau", ket: "oleh pengurus proker", selesai: di >= 1 },
                   { nama: "Diterima", ket: "menunggu keputusan", selesai: di >= 2 },
-                  { nama: "Pinjam barang", ket: "untuk kepanitiaanmu", selesai: pinjam.length > 0 },
                 ]}
               />
             }

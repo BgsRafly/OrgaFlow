@@ -530,7 +530,7 @@ export async function BagianPengaturan({ c: { db, org, isCore }, p, manage }: Ba
           <ActForm
           action={editProgramAction}
           submit="Simpan"
-          hidden={{ program: id }}
+          hidden={{ program: id, org: org.id }}
           className="mt-4 grid gap-4 md:grid-cols-2"
               >
           <In label="Nama" name="name" defaultValue={p.name} className="md:col-span-2" />
@@ -584,16 +584,14 @@ export async function BagianPengaturan({ c: { db, org, isCore }, p, manage }: Ba
                 inputMode="numeric"
                 defaultValue={p.budget}
               />
-              <Sel
-                label="Bidang"
-                name="division"
+              <In
+                label="Bidang penanggung jawab"
+                name="division_name"
                 required={false}
-                empty="Tanpa bidang"
-                defaultValue={p.division_id ?? ""}
-                options={units.map((u) => ({
-                  value: u.id,
-                  label: u.name,
-                }))}
+                placeholder="Pilih atau ketik nama bidang"
+                defaultValue={units.find((u) => u.id === p.division_id)?.name}
+                saran={units.map((u) => u.name)}
+                hint="Bidang yang belum ada dibuat otomatis. Kosongkan bila tanpa bidang."
               />
             </>
           )}

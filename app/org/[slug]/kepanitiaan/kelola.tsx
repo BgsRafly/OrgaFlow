@@ -53,7 +53,7 @@ export function FormPanitia({ org, program, sie = [], options }: { org: string; 
         label="Periode mulai"
         name="period_start"
         type="date"
-        hint="Pengguna umum hanya bisa meminjam barang dalam periode ini."
+        hint="Masa kerja panitianya."
       />
       <In label="Periode selesai" name="period_end" type="date" />
       <div className="md:col-span-2">
@@ -80,9 +80,8 @@ export async function DaftarPanitia({ db, org, list, prog }: { db: OrgCtx["db"];
           .in("committee_id", ids),
         db
           .from("committee_registrations")
-          .select(
-            "id, committee_id, position_id, user_id, motive, status, from_member, created_at",
-          )
+          // Semua kolom: "choice" baru ada setelah migrasi 0012.
+          .select("*")
           .in("committee_id", ids)
           .order("created_at"),
         db.from("program_sections").select("program_id, name, coordinator").in("program_id", list.map((c) => c.program_id)),
@@ -102,6 +101,12 @@ export async function DaftarPanitia({ db, org, list, prog }: { db: OrgCtx["db"];
         const rs = (regs.data ?? []).filter(
           (r) => r.committee_id === c.id,
         );
+        const orang = new Set(rs.map((r) => r.user_id)).size;
+        // Pilihan orang yang sama berurutan, dari yang paling diminati.
+        const urut = [...new Set(rs.map((r) => r.user_id))].flatMap((u) =>
+          rs.filter((r) => r.user_id === u).sort((x, y) => (x.choice ?? 1) - (y.choice ?? 1)),
+        );
+        const banyak = (u: string) => rs.filter((r) => r.user_id === u).length > 1;
         return (
           <Card key={c.id}>
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -165,14 +170,14 @@ export async function DaftarPanitia({ db, org, list, prog }: { db: OrgCtx["db"];
                 </li>
               ))}
             </ul>
-            <h3 className="mt-5 font-bold">Pendaftar ({rs.length})</h3>
+            <h3 className="mt-5 font-bold">Pendaftar ({orang})</h3>
             {rs.length === 0 ? (
               <EmptyLine icon="users" title="Belum ada pendaftar">
                 Pendaftar muncul di sini begitu ada yang mendaftar.
               </EmptyLine>
             ) : (
               <ul className="mt-2 divide-y divide-line">
-                {rs.map((r) => {
+                {urut.map((r) => {
                   const st =
                     REG_STATUS[r.status] ?? REG_STATUS.submitted;
                   return (
@@ -187,6 +192,7 @@ export async function DaftarPanitia({ db, org, list, prog }: { db: OrgCtx["db"];
                                 pos.find((p) => p.id === r.position_id)
                                   ?.name
                               }{" "}
+                              {banyak(r.user_id) && `· pilihan ${r.choice ?? 1} `}
                               · {r.from_member ? "anggota" : "umum"}
                             </span>
                           </p>

@@ -47,10 +47,12 @@ export default function PeminjamanPage({
         const res = resources.data ?? [];
         const all = (loans.data ?? []) as LoanRow[];
         const rname = new Map(res.map((r) => [String(r.id), r.name]));
-        const who = await names(
-          db,
-          all.map((l) => l.borrower),
-        );
+        const [nama, anggota] = await Promise.all([
+          names(db, all.map((l) => l.borrower)),
+          db.from("organization_members").select("user_id").eq("organization_id", org.id),
+        ]);
+        const dalam = new Set((anggota.data ?? []).map((m) => m.user_id));
+        const who = (id: string) => `${nama(id)}${dalam.has(id) ? "" : " (umum)"}`;
         const resourceName = (id: string) => rname.get(id) ?? "Barang";
         const mine = all.filter((l) => l.borrower === uid);
         const queue = all.filter(
@@ -283,8 +285,9 @@ export default function PeminjamanPage({
                       />
                     </ActForm>
                     <p className="mt-2 text-sm text-ink-3">
-                      Barang aktif bisa dipinjam pengguna umum yang diterima di
-                      kepanitiaan organisasi ini. Ruangan hanya untuk anggota.
+                      {org.public_services
+                        ? "Barang aktif bisa diajukan pengguna umum, dan kamu yang memutuskan. Ruangan hanya untuk anggota."
+                        : "Barang ini hanya untuk anggota dan panitia. Buka untuk umum lewat Pengaturan."}
                     </p>
                   </Buka>
                 )}

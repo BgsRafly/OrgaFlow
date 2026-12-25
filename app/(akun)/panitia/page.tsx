@@ -25,7 +25,7 @@ async function List() {
   const today = new Date().toISOString().slice(0, 10);
   const [open, mine] = await Promise.all([
     db.from("committees").select("id, program_id, name, description, closes_on, period_start, period_end").eq("status", "open").gte("closes_on", today).order("closes_on"),
-    db.from("committee_registrations").select("id, committee_id, status, created_at, committees(name, program_id, period_start, period_end)").eq("user_id", uid).order("created_at", { ascending: false }),
+    db.from("committee_registrations").select("id, committee_id, status, created_at, committees(name, program_id, period_start, period_end), committee_positions(name)").eq("user_id", uid).order("created_at", { ascending: false }),
   ]);
   const progIds = [...new Set([...(open.data ?? []).map((c) => c.program_id), ...(mine.data ?? []).map((r) => (Array.isArray(r.committees) ? r.committees[0] : r.committees)?.program_id)])].filter(Boolean);
   const { data: progs } = progIds.length ? await db.from("program_public").select("id, name, organization_name").in("id", progIds) : { data: [] };
@@ -46,15 +46,10 @@ async function List() {
                 <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                   <Link href={`/panitia/${r.committee_id}`} className="press">
                     <span className="block font-semibold">{c?.name}</span>
-                    <span className="text-sm text-ink-2">{p ? `${p.organization_name} · ${p.name}` : ""}</span>
+                    <span className="text-sm text-ink-2">{[`Sie ${(Array.isArray(r.committee_positions) ? r.committee_positions[0] : r.committee_positions)?.name ?? ""}`, p?.organization_name, p?.name].filter(Boolean).join(" · ")}</span>
                   </Link>
                   <span className="flex items-center gap-2">
                     <Badge tone={st.tone}>{st.label}</Badge>
-                    {r.status === "accepted" && (
-                      <Link href="/pinjam" className="text-sm font-semibold text-teal-strong">
-                        Pinjam barang
-                      </Link>
-                    )}
                   </span>
                 </li>
               );

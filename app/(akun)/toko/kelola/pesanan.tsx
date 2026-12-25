@@ -7,15 +7,23 @@ import { ORDER_STATUS } from "../labels";
 
 /** Pesanan masuk. Isi `program` untuk satu proker saja. */
 export async function DaftarPesanan({ db, uid, program }: { db: OrgCtx["db"]; uid: string; program?: string }) {
-  // RLS hanya mengembalikan pesanan milik sendiri dan pesanan proker yang kamu kelola.
+  // RLS juga mengembalikan pesananku di proker yang tidak kukelola; itu disaring di bawah.
   const q = db
     .from("shop_orders")
-    .select("id, program_id, buyer, status, total, note, created_at, shop_order_items(id, name, price, qty)")
-    .neq("buyer", uid);
+    .select("id, organization_id, program_id, buyer, status, total, note, created_at, shop_order_items(id, name, price, qty)");
   const { data } = await (program ? q.eq("program_id", program) : q)
     .order("created_at", { ascending: false })
     .limit(200);
-  const orders = data ?? [];
+  let orders = data ?? [];
+  const punyaku = orders.filter((o) => o.buyer === uid);
+  if (!program && punyaku.length > 0) {
+    const [{ data: inti }, { data: pegang }] = await Promise.all([
+      db.from("organization_members").select("organization_id").eq("user_id", uid).eq("active", true).eq("role", "core_admin"),
+      db.from("program_core_members").select("program_id").eq("user_id", uid),
+    ]);
+    const kelola = new Set([...(inti ?? []).map((m) => m.organization_id), ...(pegang ?? []).map((m) => m.program_id)]);
+    orders = orders.filter((o) => o.buyer !== uid || kelola.has(o.organization_id) || kelola.has(o.program_id));
+  }
   if (orders.length === 0) return program ? <p className="text-ink-2">Belum ada pesanan masuk.</p> : <Empty title="Belum ada pesanan masuk" icon="bag">Tambahkan merchandise dari menu Merchandise di dalam proker.</Empty>;
   const ids = [...new Set(orders.map((o) => String(o.program_id)))];
   const [{ data: progs }, who] = await Promise.all([
@@ -34,7 +42,7 @@ export async function DaftarPesanan({ db, uid, program }: { db: OrgCtx["db"]; ui
         <Card index={i}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="font-bold">{who(o.buyer)}</p>
+              <p className="font-bold">{who(o.buyer)}{o.buyer === uid && <span className="font-normal text-ink-2"> (pesananmu sendiri)</span>}</p>
               <p className="text-sm text-ink-3">
                 {program ? "" : `${p?.name ?? "Proker"} · `}{fmtDateTime(o.created_at)}
               </p>

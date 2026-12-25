@@ -23,7 +23,7 @@ const SCENE: Scene = {
 const ALIRAN = [
   { name: "Pengurus", text: "Susun program kerja, bagi tugasnya, lalu pantau semuanya dari satu tempat.", cta: "Daftarkan organisasi", as: "organisasi", tone: "text-white", dasar: "bg-[#24384a]" },
   { name: "Anggota", text: "Tahu jadwalnya, jawab undangan rapatnya, dan bergerak bersama.", cta: "Gabung dengan kode", as: "anggota", tone: "text-white", dasar: "bg-[#0c7779]" },
-  { name: "Umum", text: "Jadi panitia, pinjam barang untuk kegiatannya, dan belanja di toko.", cta: "Buat akun umum", as: "umum", tone: "text-[#202b37]", dasar: "bg-[#7fd0c9]" },
+  { name: "Umum", text: "Jadi panitia, pinjam barang organisasi, dan belanja di toko.", cta: "Buat akun umum", as: "umum", tone: "text-[#202b37]", dasar: "bg-[#7fd0c9]" },
 ];
 
 export function Hero() {

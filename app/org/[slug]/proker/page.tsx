@@ -2,7 +2,7 @@ import { Buka } from "@/app/_components/buka";
 import Link from "next/link";
 import { createProgramAction } from "@/app/_actions/org";
 import { ActForm } from "@/app/_components/act";
-import { Area, In, Sel } from "@/app/_components/inputs";
+import { Area, In } from "@/app/_components/inputs";
 import { Empty } from "@/app/_app/shell";
 import { Baris, DaftarPadat, Saring } from "@/app/_components/saring";
 import { Badge, PageHead, Progress } from "@/app/demo/_ui";
@@ -65,12 +65,13 @@ export default function ProkerList({
                     rows={3}
                     className="md:col-span-2"
                   />
-                  <Sel
+                  <In
                     label="Bidang penanggung jawab"
-                    name="division"
+                    name="division_name"
                     required={false}
-                    empty="Tanpa bidang"
-                    options={units.map((u) => ({ value: u.id, label: u.name }))}
+                    placeholder={units.length ? "Pilih atau ketik nama bidang" : "Contoh: Humas"}
+                    saran={units.map((u) => u.name)}
+                    hint="Bidang yang belum ada dibuat otomatis. Kosongkan bila tanpa bidang."
                   />
                   <In
                     label="Anggaran (Rp)"

@@ -171,7 +171,7 @@ export async function GET(
         .eq("committee_id", committee),
       db
         .from("committee_registrations")
-        .select("user_id, position_id, status, from_member, motive, created_at")
+        .select("*")
         .eq("committee_id", committee)
         .order("created_at"),
     ]);
@@ -182,10 +182,11 @@ export async function GET(
     );
     return csvResponse(
       `panitia-${slug}`,
-      ["Nama", "Sie", "Status", "Asal", "Motivasi", "Mendaftar"],
+      ["Nama", "Sie", "Pilihan ke", "Status", "Asal", "Motivasi", "Mendaftar"],
       (regs.data ?? []).map((r) => [
         who(r.user_id),
         seksi.get(r.position_id) ?? "",
+        r.choice ?? 1,
         REG_STATUS[r.status]?.label ?? r.status,
         r.from_member ? "Anggota" : "Umum",
         r.motive,

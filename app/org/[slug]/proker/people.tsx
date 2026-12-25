@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { Sel } from "@/app/_components/inputs";
+import { roleLabel } from "@/lib/org";
 
 /** Daftar centang untuk memilih orang. */
 export function PeoplePicker({
@@ -12,7 +13,7 @@ export function PeoplePicker({
   name: string;
   label: string;
   hint?: string;
-  people: { id: string; name: string }[];
+  people: { id: string; name: string; ket?: string }[];
   selected?: string[];
 }) {
   const id = useId();
@@ -40,7 +41,8 @@ export function PeoplePicker({
                 defaultChecked={selected.includes(p.id)}
                 className="size-5 accent-[var(--color-teal)]"
               />
-              {p.name}
+              <span className="min-w-0 flex-1">{p.name}</span>
+              {p.ket && <span className="shrink-0 text-sm text-ink-3">{p.ket}</span>}
             </label>
           ))}
         </div>
@@ -50,10 +52,18 @@ export function PeoplePicker({
 }
 
 /** Isian tim proker: satu ketua, lalu koordinator dan anggota. Dipakai form baru dan form ubah. */
-export function TimPicker({ people, ketua, koor = [], anggota = [] }: { people: { id: string; name: string }[]; ketua?: string; koor?: string[]; anggota?: string[] }) {
+export function TimPicker({ people: orang, ketua, koor = [], anggota = [] }: { people: { id: string; name: string; role: string; jabatan: string | null }[]; ketua?: string; koor?: string[]; anggota?: string[] }) {
+  const people = orang.map((p) => ({ id: p.id, name: p.name, ket: roleLabel(p.role, p.jabatan) }));
+  // Orang yang belum bergabung ke organisasi tidak punya nama untuk dicentang.
+  const hanyaInti = orang.every((p) => p.role === "core_admin");
   return (
     <>
-      <Sel label="Ketua proker" name="lead" empty="Pilih nama" defaultValue={ketua ?? ""} options={people.map((p) => ({ value: p.id, label: p.name }))} hint="Boleh dari Inti Organisasi atau Anggota." />
+      {hanyaInti && (
+        <p role="note" className="rounded-md bg-warn-bg px-4 py-3 text-sm leading-6 text-warn md:col-span-2 xl:col-span-3">
+          Baru Inti Organisasi yang terdaftar, jadi hanya nama mereka yang muncul. Bagikan kode undangan dari menu Anggota, lalu anggota yang bergabung bisa dicentang di sini. Pengguna umum ikut proker lewat pendaftaran panitia.
+        </p>
+      )}
+      <Sel label="Ketua proker" name="lead" empty="Pilih nama" defaultValue={ketua ?? ""} options={people.map((p) => ({ value: p.id, label: `${p.name} (${p.ket})` }))} hint="Boleh dari Inti Organisasi atau Anggota." />
       <PeoplePicker name="koor" label="Koordinator" hint="Membantu ketua mengurus proker ini. Untuk memimpin satu sie, tunjuk dari bagian Sie dan koordinator di halaman Tim." people={people} selected={koor} />
       <PeoplePicker name="anggota" label="Anggota proker" hint="Ikut melihat proker dan tugasnya. Yang sudah jadi ketua atau koordinator tidak perlu dicentang." people={people} selected={anggota} />
     </>

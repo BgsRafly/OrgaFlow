@@ -24,17 +24,6 @@ export function LoanForm({ khusus }: { khusus?: string }) {
       <input name={n} type={type} className={`${INPUT} mt-1.5 h-11 font-normal`} {...extra} />
     </label>
   );
-  if (!purposes.length) {
-    return (
-      <Card>
-        <h2 className="text-lg font-bold">Daftar kepanitiaan dulu</h2>
-        <p className="mt-2 max-w-[60ch] text-ink-2">Barang dipinjamkan untuk kegiatan kepanitiaan. Kamu bisa meminjam setelah diterima jadi panitia.</p>
-        <Link href="/demo/kepanitiaan" className="mt-3 inline-flex h-11 items-center font-semibold text-teal-strong">
-          Lihat kepanitiaan
-        </Link>
-      </Card>
-    );
-  }
   return (
     <Card>
       <form noValidate className="space-y-4" onSubmit={(e) => {

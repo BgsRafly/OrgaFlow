@@ -23,7 +23,7 @@ export async function Ringkasan({ c, p }: BagianProps) {
       : Promise.resolve({ data: [] }),
     db.from("program_core_members").select("user_id, is_lead").eq("program_id", p.id),
     db.from("program_members").select("user_id", hitung).eq("program_id", p.id),
-    urus && on("kepanitiaan") ? db.from("committee_registrations").select("id, committees!inner(program_id)", hitung).eq("committees.program_id", p.id).in("status", ["submitted", "reviewed"]) : nol,
+    urus && on("kepanitiaan") ? db.from("committee_registrations").select("user_id, committees!inner(program_id)").eq("committees.program_id", p.id).in("status", ["submitted", "reviewed"]) : Promise.resolve({ data: [] }),
     urus && on("toko") ? db.from("shop_orders").select("id", hitung).eq("program_id", p.id).eq("status", "pending") : nol,
     urus && on("peminjaman") ? db.from("loans").select("id", hitung).eq("program_id", p.id).in("status", ["pending", "approved", "borrowed"]) : nol,
     urus && on("lpj") ? db.from("lpj_submissions").select("id", hitung).eq("program_id", p.id).neq("status", "rejected") : nol,
@@ -40,7 +40,7 @@ export async function Ringkasan({ c, p }: BagianProps) {
     ada ? [{ icon, text: n ? `${n} ${isi}` : kosong, ket, href: `${base}/${key}`, ...(n && tanda ? { tanda, tone: "warn" as const } : {}) }] : [];
   const antrean = urus
     ? [
-        ...baris(on("kepanitiaan"), "users", pendaftar.count, "calon panitia", "Tidak ada calon panitia baru", "Seleksi pendaftar", "panitia", "Seleksi"),
+        ...baris(on("kepanitiaan"), "users", new Set((pendaftar.data ?? []).map((r) => r.user_id)).size, "calon panitia", "Tidak ada calon panitia baru", "Seleksi pendaftar", "panitia", "Seleksi"),
         ...baris(on("toko"), "bag", pesanan.count, "pesanan baru", "Tidak ada pesanan baru", "Merchandise proker", "merchandise", "Konfirmasi"),
         ...baris(on("peminjaman"), "package", pinjam.count, "peminjaman berjalan", "Belum ada peminjaman", "Barang dan ruangan", "peminjaman"),
         ...(on("lpj") ? [{ icon: "lpj" as const, text: lpj.count ? "LPJ sudah diajukan" : "LPJ belum diajukan", ket: lewat ? "Acaranya sudah selesai" : "Diajukan setelah hari H", href: `${base}/lpj`, ...(lewat && !lpj.count ? { tanda: "Ajukan", tone: "warn" as const } : {}) }] : []),

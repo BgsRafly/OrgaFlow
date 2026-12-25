@@ -19,7 +19,7 @@ export async function PapanAkun({ db, uid, tasks, now, anggota, organisasi, gabu
     db.from("notifications").select("id, title, href, read_at, created_at").eq("user_id", uid).order("created_at", { ascending: false }).limit(4),
     prokerSaya(),
   ]);
-  const { daftar, terbuka, nPinjam } = d;
+  const { daftar, terbuka } = d;
   const terima = daftar.find((r) => r.status === "accepted");
   const r = terima ?? daftar.find((x) => x.status !== "rejected");
   const urut = urutkan(tasks);
@@ -29,18 +29,17 @@ export async function PapanAkun({ db, uid, tasks, now, anggota, organisasi, gabu
     <Fokus
       className="xl:col-span-8"
       judul={terima ? `Kamu diterima di ${r.nama}` : `Pendaftaranmu di ${r.nama}`}
-      teks={terima ? "Sekarang kamu bisa meminjam barang untuk kepanitiaan ini." : `Status sekarang: ${(REG_STATUS[r.status]?.label ?? r.status).toLowerCase()}. Kamu akan diberi tahu hasilnya.`}
+      teks={terima ? "Rapat dan acaranya muncul di halaman kepanitiaan ini." : `Status sekarang: ${(REG_STATUS[r.status]?.label ?? r.status).toLowerCase()}. Kamu akan diberi tahu hasilnya.`}
       aksi={
         <>
-          {terima && <Link href="/pinjam" className={TOMBOL_FOKUS}>Pinjam barang</Link>}
-          <Link href={`/panitia/${r.panitia}`} className={terima ? TOMBOL_FOKUS_2 : TOMBOL_FOKUS}>Lihat pendaftaran</Link>
+          <Link href={`/panitia/${r.panitia}`} className={TOMBOL_FOKUS}>{terima ? "Buka kepanitiaan" : "Lihat pendaftaran"}</Link>
+          {terima && <Link href="/pinjam" className={TOMBOL_FOKUS_2}>Pinjam barang</Link>}
         </>
       }
       samping={<Langkah list={[
         { nama: "Mendaftar", ket: "terkirim", selesai: true },
         { nama: "Ditinjau", ket: "oleh pengurus proker", selesai: r.status !== "submitted" },
         { nama: "Diterima", ket: "menunggu keputusan", selesai: Boolean(terima) },
-        { nama: "Pinjam barang", ket: "untuk kepanitiaanmu", selesai: nPinjam > 0 },
       ]} />}
     />
   ) : (
@@ -78,7 +77,7 @@ export async function PapanAkun({ db, uid, tasks, now, anggota, organisasi, gabu
       <KartuStatus d={d} className="md:col-span-2 xl:col-span-4" />
       {/* Anggota juga pengguna umum: layanannya tetap ada. */}
       {anggota && <KartuPanitia d={d} className="xl:col-span-6" />}
-      {anggota && <KartuBarang d={d} anggota className="xl:col-span-6" />}
+      {anggota && <KartuBarang d={d} className="xl:col-span-6" />}
       <Petak judul="Kabar terbaru" href="/notifikasi" className="xl:col-span-4">
         {(kabar.data ?? []).length ? <Antrean rows={(kabar.data ?? []).map((k) => ({ icon: "bell", text: k.title, ket: fmtDateTime(k.created_at), href: k.href || "/notifikasi", ...(k.read_at ? {} : { tanda: "Baru" }) }))} /> : <p className="text-ink-2">Undangan, keputusan, dan status pesanan muncul di sini.</p>}
       </Petak>

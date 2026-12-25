@@ -18,7 +18,7 @@ import { ActButton, ActForm } from "@/app/_components/act";
 import { Area, Sel } from "@/app/_components/inputs";
 import { BackLink, Badge, Card, PageHead } from "@/app/demo/_ui";
 import { Icon } from "@/app/_components/icon";
-import { divisions, fmtDateTime, members, names } from "@/lib/org";
+import { divisions, fmtDateTime, members, names, roleLabel } from "@/lib/org";
 import { checkinLink, qrSvg } from "@/lib/qr";
 import { CheckinForm } from "./checkin";
 import { Inactive, OrgPage } from "../../_page";
@@ -48,7 +48,7 @@ export default function RapatDetail({
         const manage =
           (isCore || (a.program_id && leadIds.has(String(a.program_id)))) &&
           org.status === "active";
-        const [parts, program, people, units, checkin, attendance, open] =
+        const [parts, program, people, units, checkin, attendance, open, panitia] =
           await Promise.all([
             db
               .from("agenda_participants")
@@ -75,6 +75,14 @@ export default function RapatDetail({
               .select("user_id, method, checked_at")
               .eq("agenda_id", id),
             db.rpc("checkin_open", { p_agenda: id }),
+            // Panitia yang diterima, termasuk pengguna umum yang bukan anggota organisasi.
+            manage && a.program_id
+              ? db
+                  .from("committee_registrations")
+                  .select("user_id, committees!inner(program_id)")
+                  .eq("committees.program_id", a.program_id)
+                  .eq("status", "accepted")
+              : Promise.resolve({ data: [] }),
           ]);
         const present = new Map(
           (attendance.data ?? []).map((x) => [x.user_id, x]),
@@ -82,7 +90,7 @@ export default function RapatDetail({
         const code =
           checkin.data && !checkin.data.closed_at ? checkin.data.code : null;
         const qr = code
-          ? await qrSvg(await checkinLink(org.slug, id, code))
+          ? await qrSvg(await checkinLink(id, code))
           : null;
         const ended =
           new Date(a.ends_at).getTime() + 6 * 3_600_000 < new Date().getTime();
@@ -93,7 +101,17 @@ export default function RapatDetail({
         const who = await names(db, [
           ...list.map((p) => p.user_id),
           a.minutes_by,
+          ...(panitia.data ?? []).map((p) => p.user_id),
         ]);
+        const anggota = new Set(people.map((m) => m.id));
+        const calon = [
+          ...people
+            .filter((m) => m.active)
+            .map((m) => ({ id: m.id, name: m.name, ket: roleLabel(m.role, m.jabatan) })),
+          ...[...new Set((panitia.data ?? []).map((p) => String(p.user_id)))]
+            .filter((u) => !anggota.has(u))
+            .map((u) => ({ id: u, name: who(u), ket: "Panitia, umum" })),
+        ];
         const mine = list.find((p) => p.user_id === uid);
         const started = new Date(a.starts_at) <= new Date();
         const canMinutes =
@@ -477,9 +495,8 @@ export default function RapatDetail({
                         <PeoplePicker
                           name="users"
                           label="Orang"
-                          people={people.filter(
-                            (m) => m.active && !invitedIds.has(m.id),
-                          )}
+                          hint={a.program_id ? "Anggota organisasi dan panitia yang sudah diterima." : "Semua anggota organisasi yang aktif."}
+                          people={calon.filter((m) => !invitedIds.has(m.id))}
                         />
                       </ActForm>
                     </Card>
@@ -499,7 +516,7 @@ export default function RapatDetail({
                           required={false}
                           empty="Belum ditunjuk"
                           defaultValue={a.minutes_by ?? ""}
-                          options={list.map((p) => ({
+                          options={list.filter((p) => anggota.has(p.user_id)).map((p) => ({
                             value: p.user_id,
                             label: who(p.user_id),
                           }))}

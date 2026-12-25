@@ -15,7 +15,7 @@ export function qrSvg(text: string) {
   return QRCode.toString(text, { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#0b3d45", light: "#ffffff" } });
 }
 
-/** Tautan absen: membuka halaman rapat dengan kode sudah terisi. */
-export async function checkinLink(slug: string, agenda: string, code: string) {
-  return `${await siteOrigin()}/org/${slug}/rapat/${agenda}?kode=${code}`;
+/** Tautan absen: membuka undangan dengan kode sudah terisi. Anggota diteruskan ke halaman rapatnya. */
+export async function checkinLink(agenda: string, code: string) {
+  return `${await siteOrigin()}/undangan/${agenda}?kode=${code}`;
 }

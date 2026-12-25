@@ -15,7 +15,7 @@ export async function dataUmum(db: Db, uid: string, now: number) {
     db.from("committees").select("id, name, closes_on").eq("status", "open").gte("closes_on", new Date(now).toISOString().slice(0, 10)).order("closes_on").limit(5),
     db.from("shop_orders").select("id, status, total, created_at").eq("buyer", uid).order("created_at", { ascending: false }).limit(3),
     db.from("loans").select("id, status").eq("borrower", uid).in("status", ["pending", "approved", "borrowed"]),
-    db.from("resources").select("id, name, quantity, location").eq("kind", "barang").eq("active", true).order("name").limit(6),
+    db.rpc("borrowable_resources"),
     db.from("shop_items").select("id, name, price").eq("active", true).gt("stock", 0).order("created_at", { ascending: false }).limit(4),
     db.rpc("open_organizations"),
     db.rpc("my_applications"),
@@ -25,12 +25,14 @@ export async function dataUmum(db: Db, uid: string, now: number) {
     terbuka: buka.data ?? [],
     pesanan: pesan.data ?? [],
     nPinjam: pinjam.data?.length ?? 0,
-    barang: barang.data ?? [],
+    barang: ((barang.data ?? []) as Pinjaman[]).filter((b) => b.kind === "barang").slice(0, 4),
     jual: jual.data ?? [],
     organisasi: ((orgs.data ?? []) as OrgTerbuka[]).slice(0, 5),
     lamaran: ((lamar.data ?? []) as Lamaran[]).slice(0, 3),
   };
 }
+/** Baris dari fungsi borrowable_resources: semua yang boleh dipinjam pengguna ini. */
+export type Pinjaman = { id: string; organization_id: string; organization_name: string; kind: "barang" | "ruang"; name: string; quantity: number; location: string };
 export type Umum = Awaited<ReturnType<typeof dataUmum>>;
 type Kartu = { d: Umum; className?: string };
 
@@ -51,15 +53,14 @@ export function KartuPanitia({ d, className }: Kartu) {
   );
 }
 
-export function KartuBarang({ d, className, anggota = false }: Kartu & { anggota?: boolean }) {
-  const terima = d.daftar.find((r) => r.status === "accepted");
+export function KartuBarang({ d, className }: Kartu) {
   return (
-    <Petak judul="Barang yang bisa dipinjam" ket={terima ? `Untuk ${terima.nama}` : anggota ? "Pinjam untuk kegiatan lewat menu Peminjaman organisasimu" : "Terbuka setelah kamu diterima sebagai panitia"} href="/pinjam" className={className}>
+    <Petak judul="Barang yang bisa dipinjam" ket="Ajukan, lalu Inti Organisasinya memutuskan" href="/pinjam" className={className}>
       {d.barang.length ? (
         <ul className="grid content-start">
-          {d.barang.slice(0, 4).map((b) => (
+          {d.barang.map((b) => (
             <li key={b.id} className="flex items-center justify-between gap-3 border-t border-line py-3">
-              <span><span className="block font-semibold">{b.name}</span>{b.location && <span className="text-sm text-ink-2">{b.location}</span>}</span>
+              <span><span className="block font-semibold">{b.name}</span><span className="text-sm text-ink-2">{b.organization_name}</span></span>
               <span className="shrink-0 text-sm font-semibold text-teal-strong">{b.quantity} unit</span>
             </li>
           ))}

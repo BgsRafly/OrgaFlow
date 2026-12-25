@@ -1,7 +1,6 @@
 "use client";
 
 import { Buka } from "@/app/_components/buka";
-import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/app/_components/icon";
 import { Baris, DaftarPadat, Saring } from "@/app/_components/saring";
@@ -449,26 +448,6 @@ function LoanPanel({
         ? `${from} Des`
         : `${from} – ${last} Des`;
 
-  if (!purposes.length) {
-    return (
-      <section
-        aria-label={`Pinjam ${item.name}`}
-        className="panel p-5"
-      >
-        <h2 className="text-lg font-bold leading-tight">{item.name}</h2>
-        <p className="mt-4 leading-7 text-ink-2">
-          Barang dipinjamkan untuk kegiatan kepanitiaan. Daftar dulu, lalu
-          pinjam setelah kamu diterima.
-        </p>
-        <Link
-          href="/demo/kepanitiaan"
-          className="cair cair-teal press relative z-10 mt-6 inline-flex h-11 items-center px-5 text-sm font-semibold"
-        >
-          Lihat kepanitiaan
-        </Link>
-      </section>
-    );
-  }
 
   return (
     <section

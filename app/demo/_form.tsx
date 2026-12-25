@@ -136,9 +136,13 @@ export function DemoForm({
                   name={f.name}
                   type={f.type ?? "text"}
                   placeholder={f.placeholder}
+                  list={f.options ? `${id}-saran` : undefined}
                   aria-invalid={err ? true : undefined}
                   className={`${cls} h-12`}
                 />
+              )}
+              {(f.type ?? "text") === "text" && f.options && (
+                <datalist id={`${id}-saran`}>{f.options.map((o) => <option key={o} value={o} />)}</datalist>
               )}
               {err ? (
                 <p role="alert" className="mt-1.5 text-sm text-bad">

@@ -5,8 +5,8 @@ import { prokersOf, useCan } from "../role";
 import { applicants } from "../store";
 
 /**
- * Untuk apa tiap peran boleh meminjam (PRD FR-INV-10, FR-FAC-08).
- * Umum: hanya barang, hanya untuk kepanitiaan yang sudah menerimanya.
+ * Untuk apa tiap peran boleh meminjam.
+ * Umum: hanya barang, tanpa harus jadi panitia. Inti Organisasi yang memutuskan.
  */
 export function useLoanRules() {
   const { core, holds, role, name } = useCan();
@@ -17,8 +17,8 @@ export function useLoanRules() {
     core,
     umum,
     name,
-    label: umum ? "Untuk kepanitiaan" : !core && holds.length ? "Untuk proker" : "Untuk kegiatan",
-    purposes: umum ? mine.map((a) => `Panitia ${a.proker}`) : [...open.map((p) => p.name), "Kegiatan organisasi", ...mine.map((a) => `Panitia ${a.proker}`)],
+    label: umum ? "Untuk" : !core && holds.length ? "Untuk proker" : "Untuk kegiatan",
+    purposes: umum ? ["Kegiatan pribadi", ...mine.map((a) => `Panitia ${a.proker}`)] : [...open.map((p) => p.name), "Kegiatan organisasi", ...mine.map((a) => `Panitia ${a.proker}`)],
     allows: (kind: string) => !umum || kind === "Barang",
     items: ITEMS.filter((i) => !umum || i.kind === "Barang"),
   };
