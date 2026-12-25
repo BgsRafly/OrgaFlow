@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "../_components/icon";
 import { Water } from "../_components/water";
 import { AIR, live, type Scene } from "@/lib/water";
+import { Perahu } from "./perahu";
 import { scroll, gsap } from "./scroll";
 
 const SUNGAI: Scene = {
@@ -51,6 +52,7 @@ export function Alur() {
   const root = useRef<HTMLElement>(null);
   const slider = useRef<HTMLInputElement>(null);
   const held = useRef(false);
+  const kapal = useRef<HTMLDivElement>(null);
   const air = useRef(live({ wet: 0 }));
   const [at, setAt] = useState(0);
   // Pilihan pengunjung di tiap tahap dirangkum lagi di tahap Evaluasi.
@@ -64,6 +66,7 @@ export function Alur() {
     return scroll(el, (calm) => {
       const tracks = gsap.utils.toArray<HTMLElement>("[data-jalur]", el);
       const s = { p: 0 };
+      let lama = 0;
       const show = () => {
         const seg = s.p * 3;
         const i = Math.min(Math.floor(seg), 2);
@@ -73,7 +76,18 @@ export function Alur() {
         tracks.forEach((x) => (x.style.transform = `translateX(${-pos * 25}%)`));
         setAt(Math.round(pos));
         const w = slider.current?.clientWidth || 1;
-        air.current.wet = (42 + s.p * (w - 84)) / w;
+        const x = 62 + s.p * (w - 124);
+        air.current.wet = x / w;
+        // Perahu berlayar di batas air dan menghadap arah geraknya.
+        const k = kapal.current;
+        if (k) {
+          k.style.transform = `translateX(${x.toFixed(1)}px)`;
+          if (Math.abs(s.p - lama) > 0.002) {
+            k.style.setProperty("--arah", s.p > lama ? "1" : "-1");
+            lama = s.p;
+          }
+          k.toggleAttribute("data-berlayar", s.p > 0.02);
+        }
         if (slider.current && !held.current) slider.current.value = String(s.p * 100);
       };
       show();
@@ -191,7 +205,7 @@ export function Alur() {
   ];
 
   return (
-    <section ref={root} id="cara-kerja" className="relative h-[420svh]">
+    <section ref={root} id="cara-kerja" className="relative h-[260svh]">
       <h2 className="sr-only">Cara kerja</h2>
       <div className="sticky top-0 h-[100svh] min-h-[640px] overflow-clip">
         {/* Nama tahap berdiri di belakang sungai, kakinya terendam. */}
@@ -224,8 +238,16 @@ export function Alur() {
               e.preventDefault();
               go(Math.min(Math.max(at + d, 0), 3) / 3, "smooth");
             }}
-            className="seret absolute inset-x-0 top-1/2 w-full -translate-y-1/2"
+            className="seret peer absolute inset-x-0 top-1/2 w-full -translate-y-1/2"
           />
+          {/* Perahu yang terlihat; pegangan aslinya transparan di titik yang sama. */}
+          <div ref={kapal} aria-hidden="true" className="group pointer-events-none absolute left-0 top-1/2 will-change-transform peer-active:[&>svg]:w-28 md:peer-active:[&>svg]:w-32">
+            <Perahu className="absolute bottom-[-22px] left-0 w-24 max-w-none -translate-x-1/2 transition-[width,scale] duration-200 md:w-28" />
+            <span className="glass absolute left-0 top-9 flex -translate-x-[46px] items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-semibold text-ink transition-opacity duration-300 group-data-berlayar:opacity-0">
+              Geser perahunya
+              <Icon name="arrowRight" size={14} />
+            </span>
+          </div>
         </div>
         <div data-jalur className="absolute bottom-[92px] left-0 top-[37%] flex w-[400%] md:bottom-[100px] md:top-[50%]">
           {STEPS.map((s, i) => (

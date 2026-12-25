@@ -33,6 +33,7 @@ export function In({
   step,
   inputMode,
   accept,
+  saran,
 }: Common & {
   type?: string;
   defaultValue?: string | number;
@@ -42,6 +43,8 @@ export function In({
   step?: string | number;
   inputMode?: "numeric" | "decimal" | "text";
   accept?: string;
+  /** Pilihan yang muncul saat mengetik; isian lain tetap boleh. */
+  saran?: string[];
 }) {
   const id = useId();
   return (
@@ -58,9 +61,15 @@ export function In({
         step={step}
         inputMode={inputMode}
         accept={accept}
+        list={saran?.length ? `${id}-saran` : undefined}
         aria-describedby={hint ? `${id}-hint` : undefined}
         className={`${BASE} ${type === "file" ? "py-2" : "h-12"}`}
       />
+      {saran && saran.length > 0 && (
+        <datalist id={`${id}-saran`}>
+          {saran.map((s) => <option key={s} value={s} />)}
+        </datalist>
+      )}
     </Wrap>
   );
 }
@@ -89,10 +98,11 @@ export function Sel({
   hint,
   required = true,
   className,
-  options,
+  options = [],
+  groups = [],
   defaultValue,
   empty,
-}: Common & { options: { value: string; label: string }[]; defaultValue?: string; empty?: string }) {
+}: Common & { options?: { value: string; label: string }[]; groups?: { label: string; options: { value: string; label: string }[] }[]; defaultValue?: string; empty?: string }) {
   const id = useId();
   return (
     <Wrap id={id} label={label} hint={hint} className={className}>
@@ -102,6 +112,15 @@ export function Sel({
           <option key={o.value} value={o.value}>
             {o.label}
           </option>
+        ))}
+        {groups.map((g) => (
+          <optgroup key={g.label} label={g.label}>
+            {g.options.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </optgroup>
         ))}
       </select>
     </Wrap>

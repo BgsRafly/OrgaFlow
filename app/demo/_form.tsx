@@ -10,7 +10,7 @@ import { Card } from "./_ui";
 export type FieldDef = {
   name: string;
   label: string;
-  type?: "text" | "textarea" | "select" | "date" | "time" | "number" | "file";
+  type?: "text" | "textarea" | "select" | "date" | "time" | "number" | "file" | "people";
   options?: string[];
   placeholder?: string;
   hint?: string;
@@ -88,11 +88,24 @@ export function DemoForm({
           const cls = `${BASE} ${err ? "border-bad" : ""}`;
           return (
             <div key={f.name}>
-              <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">
-                {f.label}
-              </label>
+              {f.type === "people" ? (
+                <p id={`${id}-judul`} className="mb-1.5 text-sm font-semibold">{f.label}</p>
+              ) : (
+                <label htmlFor={id} className="mb-1.5 block text-sm font-semibold">
+                  {f.label}
+                </label>
+              )}
               {f.type === "file" ? (
                 <FilePicker id={id} name={f.name} />
+              ) : f.type === "people" ? (
+                <div role="group" aria-labelledby={`${id}-judul`} className="grid max-h-52 gap-x-4 overflow-y-auto rounded-md border border-line-strong bg-surface p-2 sm:grid-cols-2">
+                  {f.options?.map((o) => (
+                    <label key={o} className="flex min-h-11 cursor-pointer items-center gap-3 rounded px-2 hover:bg-mint/20">
+                      <input type="checkbox" name={f.name} value={o} className="size-5 accent-[var(--teal)]" />
+                      {o}
+                    </label>
+                  ))}
+                </div>
               ) : f.type === "textarea" ? (
                 <textarea
                   id={id}
@@ -123,9 +136,13 @@ export function DemoForm({
                   name={f.name}
                   type={f.type ?? "text"}
                   placeholder={f.placeholder}
+                  list={f.options ? `${id}-saran` : undefined}
                   aria-invalid={err ? true : undefined}
                   className={`${cls} h-12`}
                 />
+              )}
+              {(f.type ?? "text") === "text" && f.options && (
+                <datalist id={`${id}-saran`}>{f.options.map((o) => <option key={o} value={o} />)}</datalist>
               )}
               {err ? (
                 <p role="alert" className="mt-1.5 text-sm text-bad">

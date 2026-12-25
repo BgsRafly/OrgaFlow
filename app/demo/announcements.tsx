@@ -3,32 +3,32 @@
 import { useState } from "react";
 import { play } from "@/lib/sfx";
 import { Btn, INPUT } from "./_kit";
+import { Petak } from "@/app/_components/papan";
 import { useCan } from "./role";
-import { Card } from "./_ui";
+import { announcements as store } from "./store";
 
-export function Announcements() {
+export function Announcements({ className = "" }: { className?: string }) {
   const { core } = useCan();
-  const [list, setList] = useState(["Rapat pleno 20 Desember wajib dihadiri seluruh anggota."]);
+  const list = store.use();
   const [text, setText] = useState("");
   return (
-    <Card>
-      <h2 className="text-2xl font-bold">Pengumuman</h2>
-      <ul className="mt-3 space-y-2">
+    <Petak judul="Pengumuman" className={className}>
+      <ul className="space-y-2">
         {list.map((a, i) => <li key={list.length - i} className="rounded-md border border-line bg-canvas p-3.5">{a}</li>)}
       </ul>
       {core && (
-        <form className="mt-3 flex flex-wrap gap-3"
+        <form className="mt-auto flex flex-wrap gap-2 pt-3"
           onSubmit={(e) => {
             e.preventDefault();
             if (!text.trim()) return play("error");
-            setList((l) => [text.trim(), ...l]);
+            store.set((l) => [text.trim(), ...l]);
             setText("");
             play("success");
           }}>
-          <input aria-label="Pengumuman baru" placeholder="Tulis pengumuman" value={text} onChange={(e) => setText(e.target.value)} className={`${INPUT} h-11 min-w-0 flex-1`} />
+          <input aria-label="Pengumuman baru" placeholder="Tulis pengumuman" value={text} onChange={(e) => setText(e.target.value)} className={`${INPUT} h-11 min-w-0 flex-1 basis-40`} />
           <Btn type="submit" variant="primary" data-sfx="off">Umumkan</Btn>
         </form>
       )}
-    </Card>
+    </Petak>
   );
 }

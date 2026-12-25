@@ -8,7 +8,7 @@ export const LPJ_STATUS: Record<string, { label: string; tone: Tone }> = {
 };
 
 export const REVIEWER: Record<string, string> = {
-  ketua_unit: "Ketua Unit",
+  ketua_unit: "Ketua Bidang",
   sekretaris: "Sekretaris",
   bendahara: "Bendahara",
   ketua_umum: "Ketua Umum",

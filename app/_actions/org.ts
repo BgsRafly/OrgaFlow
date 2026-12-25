@@ -7,6 +7,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { act, explain, lines, MAX_FILE, num, opt, safeName, str, wib } from "@/lib/act";
 import type { FormState } from "@/lib/auth-shared";
+import { bacaBidang, rencanaPimpinan, type OrangBidang } from "@/lib/bidang";
 import { getSession, type Db } from "@/lib/org";
 
 type S = FormState;
@@ -50,8 +51,11 @@ export async function deleteAnnouncementAction(_: S, fd: FormData): Promise<S> {
 }
 
 export async function setMemberAction(_: S, fd: FormData): Promise<S> {
-  const role = str(fd, "role");
-  const jabatan = role === "core_admin" ? str(fd, "jabatan") || "lainnya" : null;
+  // Satu pilihan: "anggota", atau salah satu jabatan Inti Organisasi.
+  const pilih = str(fd, "jabatan") || "anggota";
+  const role = pilih === "anggota" ? "member" : "core_admin";
+  const jabatan = pilih === "anggota" ? null : pilih;
+  if ((jabatan === "ketua_unit" || jabatan === "wakil_unit") && !opt(fd, "division")) return { error: "Pilih bidang yang dipimpinnya." };
   return act("Peran anggota disimpan.", async ({ db }) => {
     const { error } = await db.rpc("set_member", {
       p_org: str(fd, "org"),
@@ -69,17 +73,80 @@ export async function regenerateInviteAction(_: S, fd: FormData): Promise<S> {
   return act("Kode undangan baru dibuat. Kode lama tidak berlaku lagi.", async ({ db }) => (await db.rpc("regenerate_invite", { p_org: str(fd, "org") })).error);
 }
 
-export async function addDivisionAction(_: S, fd: FormData): Promise<S> {
+export async function saveRecruitmentAction(_: S, fd: FormData): Promise<S> {
+  const open = fd.get("open") === "on";
+  const closes_on = str(fd, "closes_on");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(closes_on)) return { error: "Isi tanggal penutupan." };
+  if (open && closes_on < new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date())) return { error: "Tanggal penutupan sudah lewat." };
+  return act(open ? "Pendaftaran anggota dibuka." : "Pendaftaran anggota ditutup.", async ({ db }) =>
+    (await db.from("org_recruitment").upsert({ organization_id: str(fd, "org"), open, closes_on, message: str(fd, "message").slice(0, 500), updated_at: new Date().toISOString() })).error);
+}
+
+export async function applyOrgAction(_: S, fd: FormData): Promise<S> {
+  const motive = str(fd, "motive");
+  if (motive.length < 3) return { error: "Tulis alasanmu ingin bergabung." };
+  return act("Lamaran terkirim. Kamu akan diberi tahu hasilnya.", async ({ db }) => (await db.rpc("apply_organization", { p_org: str(fd, "org"), p_motive: motive })).error);
+}
+
+export async function decideApplicationAction(_: S, fd: FormData): Promise<S> {
+  const terima = str(fd, "accept") === "1";
+  return act(terima ? "Pelamar diterima sebagai anggota." : "Lamaran ditolak.", async ({ db }) => (await db.rpc("decide_application", { p_id: str(fd, "id"), p_accept: terima })).error);
+}
+
+export async function addDivisionsAction(_: S, fd: FormData): Promise<S> {
+  const org = str(fd, "org");
+  const { db } = await getSession();
+  const ada = await db.from("divisions").select("name").eq("organization_id", org);
+  if (ada.error) return { error: explain(ada.error) };
+  const isi = bacaBidang(str(fd, "names"), ada.data.map((d) => String(d.name)));
+  if ("error" in isi) return { error: isi.error };
+  const lewat = isi.lewat.length ? ` ${isi.lewat.length} dilewati karena sudah ada.` : "";
+  return act(`${isi.baru.length} bidang ditambahkan.${lewat}`, async () => (await db.from("divisions").insert(isi.baru.map((name) => ({ organization_id: org, name })))).error);
+}
+
+const orangBidang = async (db: Db, org: string) => {
+  const { data, error } = await db.from("organization_members").select("user_id, role, jabatan, division_id, active").eq("organization_id", org);
+  return { error, list: (data ?? []).map((m): OrangBidang => ({ id: String(m.user_id), role: String(m.role), jabatan: m.jabatan, division: m.division_id, active: Boolean(m.active) })) };
+};
+
+export async function saveDivisionAction(_: S, fd: FormData): Promise<S> {
+  const org = str(fd, "org");
+  const id = str(fd, "id");
   const name = str(fd, "name");
-  if (name.length < 2) return { error: "Tulis nama unit." };
-  return act("Unit ditambahkan.", async ({ db }) => {
-    const { error } = await db.from("divisions").insert({ organization_id: str(fd, "org"), name, description: str(fd, "description") });
-    return error;
+  if (name.length < 2 || name.length > 60) return { error: "Nama bidang 2 sampai 60 huruf." };
+  return act("Bidang disimpan.", async ({ db, uid }) => {
+    const [orang, semua] = await Promise.all([orangBidang(db, org), db.from("divisions").select("id, name").eq("organization_id", org)]);
+    if (orang.error ?? semua.error) return orang.error ?? semua.error;
+    if ((semua.data ?? []).some((d) => d.id !== id && String(d.name).toLowerCase() === name.toLowerCase())) return `Bidang ${name} sudah ada.`;
+    const rencana = rencanaPimpinan(id, uid, orang.list, { head: opt(fd, "head"), deputy: opt(fd, "deputy"), headWas: opt(fd, "head_was"), deputyWas: opt(fd, "deputy_was") });
+    if ("error" in rencana) return rencana.error;
+    const { data, error } = await db.from("divisions").update({ name, description: str(fd, "description") }).eq("id", id).eq("organization_id", org).select("id");
+    if (error) return error;
+    if (!data.length) return "Bidang ini tidak ditemukan, atau kamu tidak punya hak mengubahnya.";
+    for (const u of rencana.ubah) {
+      const r = await db.rpc("set_member", { p_org: org, p_user: u.user, p_role: u.role, p_jabatan: u.jabatan, p_division: u.division, p_active: true });
+      if (r.error) return r.error;
+    }
   });
 }
 
 export async function deleteDivisionAction(_: S, fd: FormData): Promise<S> {
-  return act("Unit dihapus.", async ({ db }) => (await db.from("divisions").delete().eq("id", str(fd, "id"))).error);
+  const org = str(fd, "org");
+  const id = str(fd, "id");
+  return act("Bidang dihapus.", async ({ db, uid }) => {
+    const orang = await orangBidang(db, org);
+    if (orang.error) return orang.error;
+    const pimpinan = orang.list.filter((p) => p.division === id && (p.jabatan === "ketua_unit" || p.jabatan === "wakil_unit"));
+    if (pimpinan.some((p) => p.id === uid)) return "Kamu menjabat di bidang ini. Minta Inti Organisasi lain menghapusnya.";
+    // Jabatannya dilepas dulu: ketua atau wakil tanpa bidang tidak sah.
+    for (const p of pimpinan) {
+      const r = await db.rpc("set_member", { p_org: org, p_user: p.id, p_role: "member", p_jabatan: null, p_division: null, p_active: p.active });
+      if (r.error) return r.error;
+    }
+    const { data, error } = await db.from("divisions").delete().eq("id", id).eq("organization_id", org).select("id");
+    if (error) return error;
+    if (!data.length) return "Bidang ini tidak ditemukan, atau kamu tidak punya hak menghapusnya.";
+  });
 }
 
 export async function saveSettingsAction(_: S, fd: FormData): Promise<S> {
@@ -116,21 +183,46 @@ export async function saveStageAction(_: S, fd: FormData): Promise<S> {
 
 // ---------------------------------------------------------------- Proker
 
+/** Bidang dari nama yang diketik: pakai yang sudah ada, atau buat baru. Kosong berarti tanpa bidang. */
+async function bidangDari(db: Db, org: string, ketik: string): Promise<{ id: string | null } | { error: string }> {
+  const name = ketik.replace(/\s+/g, " ");
+  if (!name) return { id: null };
+  const { data, error } = await db.from("divisions").select("id, name").eq("organization_id", org);
+  if (error) return { error: explain(error) };
+  const ada = data.find((d) => String(d.name).toLowerCase() === name.toLowerCase());
+  if (ada) return { id: String(ada.id) };
+  if (name.length < 2 || name.length > 60) return { error: "Nama bidang 2 sampai 60 huruf." };
+  const baru = await db.from("divisions").insert({ organization_id: org, name }).select("id").single();
+  return baru.error ? { error: explain(baru.error) } : { id: String(baru.data.id) };
+}
+
+/** Simpan ketua, koordinator, dan anggota proker sekaligus. */
+async function saveTeam(db: Db, program: string, fd: FormData) {
+  const ids = (k: string) => fd.getAll(k).map(String).filter(Boolean);
+  const [lead, koor, anggota] = [str(fd, "lead"), ids("koor"), ids("anggota")];
+  const { error } = await db.rpc("set_program_team", { p_program: program, p_lead: lead, p_koor: koor, p_anggota: anggota });
+  // Migrasi 0009 belum dijalankan: ketua dan koordinator tetap bisa disimpan cara lama.
+  if (error?.code === "PGRST202" && anggota.length === 0)
+    return (await db.rpc("set_program_core", { p_program: program, p_users: [lead, ...koor.filter((k) => k !== lead)] })).error;
+  return error;
+}
+
 export async function createProgramAction(_: S, fd: FormData): Promise<S> {
   const name = str(fd, "name");
-  const cores = fd.getAll("cores").map(String).filter(Boolean);
   const budget = num(fd, "budget") || 0;
   if (name.length < 3) return { error: "Nama proker minimal 3 huruf." };
-  if (cores.length === 0) return { error: "Pilih minimal satu inti proker." };
+  if (!str(fd, "lead")) return { error: "Pilih ketua proker." };
   if (budget < 0) return { error: "Anggaran tidak boleh negatif." };
   const { db, uid } = await getSession();
+  const bidang = await bidangDari(db, str(fd, "org"), str(fd, "division_name"));
+  if ("error" in bidang) return { error: bidang.error };
   const { data, error } = await db
     .from("programs")
     .insert({
       organization_id: str(fd, "org"),
       name,
       description: str(fd, "description"),
-      division_id: opt(fd, "division"),
+      division_id: bidang.id,
       starts_on: opt(fd, "starts_on"),
       event_on: opt(fd, "event_on"),
       ends_on: opt(fd, "ends_on"),
@@ -140,8 +232,8 @@ export async function createProgramAction(_: S, fd: FormData): Promise<S> {
     .select("id")
     .single();
   if (error) return { error: explain(error) };
-  const set = await db.rpc("set_program_core", { p_program: data.id, p_users: cores });
-  if (set.error) return { error: `Proker dibuat, tetapi inti proker belum tersimpan: ${explain(set.error)}` };
+  const gagal = await saveTeam(db, data.id, fd);
+  if (gagal) return { error: `Proker sudah masuk, tetapi timnya belum tersimpan: ${explain(gagal)} Lanjutkan dari halaman proker, jangan kirim ulang.` };
   redirect(`/org/${str(fd, "slug")}/proker/${data.id}`);
 }
 
@@ -157,9 +249,13 @@ export async function editProgramAction(_: S, fd: FormData): Promise<S> {
       event_on: opt(fd, "event_on"),
       ends_on: opt(fd, "ends_on"),
     };
-    // Hanya Inti Organisasi yang mengirim anggaran dan unit; trigger database menolak selain itu.
+    // Hanya Inti Organisasi yang mengirim anggaran dan bidang; trigger database menolak selain itu.
     if (fd.has("budget")) patch.budget = num(fd, "budget") || 0;
-    if (fd.has("division")) patch.division_id = opt(fd, "division");
+    if (fd.has("division_name")) {
+      const bidang = await bidangDari(db, str(fd, "org"), str(fd, "division_name"));
+      if ("error" in bidang) return bidang.error;
+      patch.division_id = bidang.id;
+    }
     const { error } = await db.from("programs").update(patch).eq("id", str(fd, "program"));
     return error;
   });
@@ -177,10 +273,21 @@ export async function progressAction(_: S, fd: FormData): Promise<S> {
   });
 }
 
-export async function setProgramCoreAction(_: S, fd: FormData): Promise<S> {
-  const cores = fd.getAll("cores").map(String).filter(Boolean);
-  if (cores.length === 0) return { error: "Pilih minimal satu inti proker." };
-  return act("Inti proker disimpan.", async ({ db }) => (await db.rpc("set_program_core", { p_program: str(fd, "program"), p_users: cores })).error);
+export async function setProgramTeamAction(_: S, fd: FormData): Promise<S> {
+  if (!str(fd, "lead")) return { error: "Pilih ketua proker." };
+  return act("Tim proker disimpan.", ({ db }) => saveTeam(db, str(fd, "program"), fd));
+}
+
+/** Buat sie, atau ubah nama dan koordinatornya bila `id` diisi. */
+export async function saveSectionAction(_: S, fd: FormData): Promise<S> {
+  const name = str(fd, "name");
+  if (name.length < 2 || name.length > 40) return { error: "Nama sie 2 sampai 40 huruf." };
+  return act(`Sie ${name} disimpan.`, async ({ db }) =>
+    (await db.rpc("save_program_section", { p_program: str(fd, "program"), p_id: opt(fd, "id"), p_name: name, p_coordinator: opt(fd, "coordinator") })).error);
+}
+
+export async function deleteSectionAction(_: S, fd: FormData): Promise<S> {
+  return act("Sie dihapus.", async ({ db }) => (await db.rpc("delete_program_section", { p_id: str(fd, "id") })).error);
 }
 
 export async function addTaskAction(_: S, fd: FormData): Promise<S> {
@@ -495,7 +602,7 @@ export async function createCommitteeAction(_: S, fd: FormData): Promise<S> {
     return { name: n.trim(), quota: Math.max(1, Math.min(500, Number(q) || 5)) };
   });
   if (name.length < 3) return { error: "Tulis nama kepanitiaan." };
-  if (positions.length === 0) return { error: "Tulis minimal satu seksi, satu per baris." };
+  if (positions.length === 0) return { error: "Tulis minimal satu sie, satu per baris." };
   for (const k of ["closes_on", "period_start", "period_end"]) if (!str(fd, k)) return { error: "Isi batas pendaftaran dan periode kepanitiaan." };
   if (str(fd, "period_end") < str(fd, "period_start")) return { error: "Periode selesai harus setelah periode mulai." };
   return act("Kepanitiaan dibuka.", async ({ db, uid }) => {
@@ -526,8 +633,11 @@ export async function setCommitteeStatusAction(_: S, fd: FormData): Promise<S> {
 }
 
 export async function registerCommitteeAction(_: S, fd: FormData): Promise<S> {
-  if (!str(fd, "position")) return { error: "Pilih seksi yang kamu minati." };
-  return act("Pendaftaranmu terkirim. Kamu diberi tahu hasilnya.", async ({ db }) => (await db.rpc("register_committee", { p_position: str(fd, "position"), p_motive: str(fd, "motive") })).error);
+  const pilihan = fd.getAll("position").map(String).filter(Boolean);
+  if (pilihan.length === 0) return { error: "Pilih sie yang kamu minati." };
+  if (new Set(pilihan).size !== pilihan.length) return { error: "Pilihan sie tidak boleh sama." };
+  return act("Pendaftaranmu terkirim. Kamu diberi tahu hasilnya.", async ({ db }) =>
+    (await db.rpc("register_committee_choices", { p_committee: str(fd, "committee"), p_positions: pilihan, p_motive: str(fd, "motive") })).error);
 }
 
 export async function setRegistrationAction(_: S, fd: FormData): Promise<S> {

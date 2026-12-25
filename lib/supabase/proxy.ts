@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseConfig } from "./config";
 
 const AUTH_PAGES = ["/masuk", "/daftar"];
-const PROTECTED_PREFIX = ["/beranda", "/admin", "/org", "/panitia", "/pinjam", "/toko", "/notifikasi", "/tugas", "/absen"];
+const PROTECTED_PREFIX = ["/beranda", "/admin", "/org", "/panitia", "/gabung", "/pinjam", "/toko", "/notifikasi", "/tugas", "/absen", "/undangan"];
 
 const startsWithAny = (path: string, list: string[]) =>
   list.some((p) => path === p || path.startsWith(`${p}/`));

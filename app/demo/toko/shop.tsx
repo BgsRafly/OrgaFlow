@@ -1,15 +1,20 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
+import { Icon } from "@/app/_components/icon";
 import { play } from "@/lib/sfx";
 import { Btn, Confirm, INPUT, Tabs } from "../_kit";
 import { useCan } from "../role";
 import { items as itemStore, newId, orders as orderStore, type Item, type Order } from "../store";
 import { Badge, Card } from "../_ui";
 import { ManageItems } from "./manage";
+import { Baris, Saring } from "@/app/_components/saring";
 
-const FLOW = ["Menunggu", "Dikonfirmasi", "Siap diambil", "Selesai"];
+export const FLOW = ["Menunggu", "Dikonfirmasi", "Siap diambil", "Selesai"];
 const TABS = ["Katalog", "Pesananku", "Pesanan masuk", "Kelola"] as const;
+// Foto contoh dari Freepik, sama dengan bagian toko di landing. Barang tanpa foto memakai ikon.
+export const FOTO: Record<string, string> = { s1: "kaus", s2: "lanyard", s3: "tote", s5: "buku" };
 const rp = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
 
 export function Shop() {
@@ -17,7 +22,6 @@ export function Shop() {
   const items = itemStore.use();
   const orders = orderStore.use();
   const [tab, setTab] = useState<(typeof TABS)[number]>("Katalog");
-  const [proker, setProker] = useState("Semua");
   const [qty, setQty] = useState<Record<string, number>>({});
   const [note, setNote] = useState("");
   const [ask, setAsk] = useState(false);
@@ -26,14 +30,13 @@ export function Shop() {
   const shown = tabs.includes(tab) ? tab : "Katalog";
   const catalog = items.filter((i) => i.active);
   const prokers = [...new Set(catalog.map((i) => i.proker))];
-  const only = prokers.includes(proker) ? proker : "Semua";
   const count = (i: Item) => Math.min(qty[i.id] ?? 0, i.stock);
   const cart = catalog.filter((i) => count(i) > 0);
   const total = cart.reduce((a, i) => a + i.price * count(i), 0);
   const set = (id: string, n: number) => setQty((s) => ({ ...s, [id]: n }));
 
   function send() {
-    // Satu pesanan per proker, supaya tiap inti proker hanya memproses miliknya.
+    // Satu pesanan per proker, supaya tiap pengurus proker hanya memproses miliknya.
     const made: Order[] = [...new Set(cart.map((i) => i.proker))].map((p) => {
       const lines = cart.filter((i) => i.proker === p);
       return {
@@ -63,51 +66,60 @@ export function Shop() {
       {shown === "Pesanan masuk" && <Orders seller list={orders.filter((o) => manages(o.proker))} empty="Belum ada pesanan masuk." />}
       {shown === "Katalog" && (
         <>
-          <div role="group" aria-label="Pilih proker" className="mb-5 flex flex-wrap gap-x-5 gap-y-1">
-            {["Semua", ...prokers].map((p) => (
-              <button
-                key={p}
-                type="button"
-                data-sfx="toggle"
-                aria-pressed={only === p}
-                onClick={() => setProker(p)}
-                className={`press h-11 text-[15px] font-semibold underline-offset-8 ${only === p ? "text-teal-strong underline decoration-2" : "text-ink-2 hover:text-ink"}`}
-              >
-                {p}
-              </button>
-            ))}
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {catalog
-              .filter((i) => only === "Semua" || i.proker === only)
-              .map((it, i) => {
+          <Saring
+            data={catalog.map((it) => ({ id: it.id, cari: `${it.name} ${it.proker}`, status: it.proker, urut: { nama: it.name, murah: it.price, mahal: -it.price } }))}
+            label="merchandise"
+            status={prokers}
+            urut={[{ key: "nama", label: "Nama" }, { key: "murah", label: "Harga terendah" }, { key: "mahal", label: "Harga tertinggi" }]}
+          >
+            <ul aria-label="Katalog merchandise" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {catalog.map((it) => {
                 const n = count(it);
                 return (
-                  <Card key={it.id} index={i} className="flex flex-col">
-                    <h2 className="text-xl font-bold">{it.name}</h2>
-                    <p className="mt-1 text-sm text-ink-2">Dari proker {it.proker}</p>
-                    <div className="mt-6 flex flex-1 flex-wrap items-end justify-between gap-3">
+                  <Baris key={it.id} id={it.id} className="panel flex flex-col p-4">
+                    <div className="flex items-center gap-4">
+                      <span className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-md bg-mint-soft text-teal-strong">
+                        {FOTO[it.id] ? (
+                          <Image src={`/merch/${FOTO[it.id]}.webp`} alt="" width={160} height={160} unoptimized className="size-full object-cover" />
+                        ) : (
+                          <Icon name="bag" size={26} />
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                        <h2 className="font-bold">{it.name}</h2>
+                        <p className="text-sm text-ink-2">{it.proker}</p>
+                      </div>
+                    </div>
+                    <div className="mt-4 flex flex-1 flex-wrap items-end justify-between gap-3">
                       <div>
-                        <p className="display text-2xl font-bold">{rp(it.price)}</p>
-                        <p className="text-sm text-ink-3">{it.stock ? `Stok ${it.stock}` : "Habis"}</p>
+                        <p className="text-lg font-bold tabular-nums">{rp(it.price)}</p>
+                        <p className={`text-sm ${it.stock ? "text-ink-3" : "text-warn"}`}>{it.stock ? `Stok ${it.stock}` : "Habis"}</p>
                       </div>
                       <div className="flex items-center gap-2">
                         <Btn aria-label={`Kurangi ${it.name}`} disabled={n === 0} onClick={() => set(it.id, n - 1)} className="!w-11 !px-0">
                           −
                         </Btn>
-                        <span className="w-6 text-center font-bold">{n}</span>
+                        <span className="w-6 text-center font-bold tabular-nums">{n}</span>
                         <Btn aria-label={`Tambah ${it.name}`} disabled={n >= it.stock} onClick={() => set(it.id, n + 1)} className="!w-11 !px-0">
                           +
                         </Btn>
                       </div>
                     </div>
-                  </Card>
+                  </Baris>
                 );
               })}
-          </div>
+            </ul>
+          </Saring>
+          <p className="mt-4 text-sm text-ink-3">
+            Foto contoh oleh{" "}
+            <a className="underline" href="https://www.freepik.com" rel="noopener noreferrer" target="_blank">
+              Freepik
+            </a>
+            , rawpixel.com, dan qalebstudio di Freepik.
+          </p>
           {cart.length > 0 && (
             <Card className="mt-4">
-              <h2 className="text-2xl font-bold">Ringkasan pesanan</h2>
+              <h2 className="text-lg font-bold">Ringkasan pesanan</h2>
               <ul className="mt-3 space-y-1 text-ink-2">
                 {cart.map((i) => (
                   <li key={i.id} className="flex justify-between gap-3">
@@ -140,7 +152,7 @@ export function Shop() {
   );
 }
 
-function Orders({ list, seller = false, empty }: { list: Order[]; seller?: boolean; empty: string }) {
+export function Orders({ list, seller = false, empty }: { list: Order[]; seller?: boolean; empty: string }) {
   if (!list.length) return <p className="text-ink-2">{empty}</p>;
   const active = list.filter((o) => !o.cancelled);
   const patch = (id: string, p: Partial<Order>) => orderStore.set((all) => all.map((o) => (o.id === id ? { ...o, ...p } : o)));

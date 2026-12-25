@@ -1,3 +1,4 @@
+import { Buka } from "@/app/_components/buka";
 import { Download, PrintLink } from "@/app/_components/download";
 import { EmptyLine } from "@/app/_app/shell";
 import Link from "next/link";
@@ -17,7 +18,7 @@ import { ActButton, ActForm } from "@/app/_components/act";
 import { Area, Sel } from "@/app/_components/inputs";
 import { BackLink, Badge, Card, PageHead } from "@/app/demo/_ui";
 import { Icon } from "@/app/_components/icon";
-import { divisions, fmtDateTime, members, names } from "@/lib/org";
+import { divisions, fmtDateTime, members, names, roleLabel } from "@/lib/org";
 import { checkinLink, qrSvg } from "@/lib/qr";
 import { CheckinForm } from "./checkin";
 import { Inactive, OrgPage } from "../../_page";
@@ -47,7 +48,7 @@ export default function RapatDetail({
         const manage =
           (isCore || (a.program_id && leadIds.has(String(a.program_id)))) &&
           org.status === "active";
-        const [parts, program, people, units, checkin, attendance, open] =
+        const [parts, program, people, units, checkin, attendance, open, panitia] =
           await Promise.all([
             db
               .from("agenda_participants")
@@ -74,6 +75,14 @@ export default function RapatDetail({
               .select("user_id, method, checked_at")
               .eq("agenda_id", id),
             db.rpc("checkin_open", { p_agenda: id }),
+            // Panitia yang diterima, termasuk pengguna umum yang bukan anggota organisasi.
+            manage && a.program_id
+              ? db
+                  .from("committee_registrations")
+                  .select("user_id, committees!inner(program_id)")
+                  .eq("committees.program_id", a.program_id)
+                  .eq("status", "accepted")
+              : Promise.resolve({ data: [] }),
           ]);
         const present = new Map(
           (attendance.data ?? []).map((x) => [x.user_id, x]),
@@ -81,7 +90,7 @@ export default function RapatDetail({
         const code =
           checkin.data && !checkin.data.closed_at ? checkin.data.code : null;
         const qr = code
-          ? await qrSvg(await checkinLink(org.slug, id, code))
+          ? await qrSvg(await checkinLink(id, code))
           : null;
         const ended =
           new Date(a.ends_at).getTime() + 6 * 3_600_000 < new Date().getTime();
@@ -92,7 +101,17 @@ export default function RapatDetail({
         const who = await names(db, [
           ...list.map((p) => p.user_id),
           a.minutes_by,
+          ...(panitia.data ?? []).map((p) => p.user_id),
         ]);
+        const anggota = new Set(people.map((m) => m.id));
+        const calon = [
+          ...people
+            .filter((m) => m.active)
+            .map((m) => ({ id: m.id, name: m.name, ket: roleLabel(m.role, m.jabatan) })),
+          ...[...new Set((panitia.data ?? []).map((p) => String(p.user_id)))]
+            .filter((u) => !anggota.has(u))
+            .map((u) => ({ id: u, name: who(u), ket: "Panitia, umum" })),
+        ];
         const mine = list.find((p) => p.user_id === uid);
         const started = new Date(a.starts_at) <= new Date();
         const canMinutes =
@@ -106,7 +125,14 @@ export default function RapatDetail({
 
         return (
           <>
-            <BackLink href={`/org/${org.slug}/rapat`}>Semua agenda</BackLink>
+            <div className="flex flex-wrap gap-x-6">
+              <BackLink href={`/org/${org.slug}/rapat`}>Semua agenda</BackLink>
+              {program.data && (
+                <BackLink href={`/org/${org.slug}/proker/${program.data.id}/rapat`}>
+                  Rapat {program.data.name}
+                </BackLink>
+              )}
+            </div>
             <PageHead
               title={a.title}
               subtitle={`${fmtDateTime(a.starts_at)} – ${fmtDateTime(a.ends_at)}${a.place ? ` · ${a.place}` : ""}`}
@@ -162,7 +188,7 @@ export default function RapatDetail({
 
                 <Card>
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="text-xl font-bold">Notulen</h2>
+                    <h2 className="text-lg font-bold">Notulen</h2>
                     {a.minutes_by && (
                       <span className="text-sm text-ink-3">
                         Notulis: {who(a.minutes_by)}
@@ -196,7 +222,7 @@ export default function RapatDetail({
                 {manage && (
                   <Card>
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <h2 className="text-xl font-bold">Peserta</h2>
+                      <h2 className="text-lg font-bold">Peserta</h2>
                       {list.length > 0 && (
                         <span className="flex flex-wrap gap-2">
                           <PrintLink
@@ -398,10 +424,7 @@ export default function RapatDetail({
                           hidden={{ agenda: id, rsvp: "attending" }}
                           className="space-y-2"
                         />
-                        <details>
-                          <summary className="cursor-pointer font-semibold text-teal-strong">
-                            Tidak bisa hadir
-                          </summary>
+                        <Buka label="Tidak bisa hadir">
                           <ActForm
                             action={rsvpAction}
                             submit="Kirim alasan"
@@ -416,7 +439,7 @@ export default function RapatDetail({
                               defaultValue={mine.reason}
                             />
                           </ActForm>
-                        </details>
+                        </Buka>
                       </div>
                     )}
                   </Card>
@@ -444,14 +467,14 @@ export default function RapatDetail({
                                     value: "semua",
                                     label: "Semua anggota aktif",
                                   },
-                                  { value: "unit", label: "Satu unit" },
+                                  { value: "unit", label: "Satu bidang" },
                                 ]
                               : []),
                             ...(a.program_id
                               ? [
                                   {
                                     value: "panitia",
-                                    label: "Inti proker dan panitia",
+                                    label: "Seluruh tim dan panitia",
                                   },
                                 ]
                               : []),
@@ -459,10 +482,10 @@ export default function RapatDetail({
                         />
                         {isCore && (
                           <Sel
-                            label="Unit"
+                            label="Bidang"
                             name="division"
                             required={false}
-                            empty="Pilih unit"
+                            empty="Pilih bidang"
                             options={units.map((u) => ({
                               value: u.id,
                               label: u.name,
@@ -472,9 +495,8 @@ export default function RapatDetail({
                         <PeoplePicker
                           name="users"
                           label="Orang"
-                          people={people.filter(
-                            (m) => m.active && !invitedIds.has(m.id),
-                          )}
+                          hint={a.program_id ? "Anggota organisasi dan panitia yang sudah diterima." : "Semua anggota organisasi yang aktif."}
+                          people={calon.filter((m) => !invitedIds.has(m.id))}
                         />
                       </ActForm>
                     </Card>
@@ -494,7 +516,7 @@ export default function RapatDetail({
                           required={false}
                           empty="Belum ditunjuk"
                           defaultValue={a.minutes_by ?? ""}
-                          options={list.map((p) => ({
+                          options={list.filter((p) => anggota.has(p.user_id)).map((p) => ({
                             value: p.user_id,
                             label: who(p.user_id),
                           }))}

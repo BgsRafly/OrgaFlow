@@ -1,68 +1,73 @@
 "use client";
 
 import { useState } from "react";
-import { MEMBERS, PROKERS } from "@/lib/demo-data";
+import { PROKERS } from "@/lib/demo-data";
 import { Btn, Confirm, INPUT } from "../_kit";
 import { useOrg } from "../org-store";
-import { Badge, Card } from "../_ui";
+import { anggota, tim } from "../store";
+import { Badge } from "../_ui";
+import { Baris, DaftarPadat, Saring } from "@/app/_components/saring";
 
-const ROLES = ["Ketua Umum", "Sekretaris", "Bendahara", "Ketua Unit", "Wakil Unit", "Anggota"];
-
-// Inti proker ditetapkan per proker, terpisah dari jabatan di organisasi.
-const intiOf = (name: string) => PROKERS.find((p) => p.lead === name)?.name;
+// Memilih salah satu jabatan ini berarti mengangkat seorang anggota menjadi Inti Organisasi.
+const INTI = ["Ketua Umum", "Wakil Ketua", "Sekretaris", "Bendahara", "Ketua Bidang", "Wakil Bidang"];
+const ROLES = [...INTI, "Anggota"];
 
 export function Members() {
-  const [list, setList] = useState(MEMBERS.map((m) => ({ ...m, active: true })));
-  const [pending, setPending] = useState(["Laras Ayu", "Hendra Saputra"]);
+  const list = anggota.use();
+  const isiTim = tim.use();
+  // Tugas di proker ditetapkan per proker, terpisah dari jabatan di organisasi.
+  const tugasDi = (nama: string) => PROKERS.flatMap((p) => { const t = isiTim[p.id]?.find((x) => x.nama === nama); return t ? [`${t.posisi} ${p.name}`] : []; }).join(", ");
   const [off, setOff] = useState<string | null>(null);
   const org = useOrg();
   const roleLabel = (r: string) =>
-    r === "Ketua Unit" ? org.head : r === "Wakil Unit" ? `Wakil ${org.unit}` : r;
+    r === "Ketua Bidang" ? org.head : r === "Wakil Bidang" ? `Wakil ${org.unit}` : r;
   const patch = (name: string, p: Partial<(typeof list)[number]>) =>
-    setList((s) => s.map((m) => (m.name === name ? { ...m, ...p } : m)));
+    anggota.set((s) => s.map((m) => (m.name === name ? { ...m, ...p } : m)));
 
   return (
     <>
-      {pending.length > 0 && (
-        <Card className="mb-6">
-          <h2 className="font-bold">Menunggu persetujuan ({pending.length})</h2>
-          <ul className="mt-3 divide-y divide-line">
-            {pending.map((n) => (
-              <li key={n} className="flex flex-wrap items-center gap-3 py-3">
-                <span className="flex-1 font-semibold">{n}</span>
-                <Btn variant="primary" data-sfx="success"
-                  onClick={() => {
-                    setList((s) => [...s, { name: n, role: "Anggota", unit: "Belum ada unit", active: true }]);
-                    setPending((p) => p.filter((x) => x !== n));
-                  }}>Setujui</Btn>
-                <Btn variant="danger" onClick={() => setPending((p) => p.filter((x) => x !== n))}>Tolak</Btn>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {list.map((m, i) => (
-          <Card key={m.name} index={i} lift className="!p-4">
-            <div className="flex items-center gap-4">
-              <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-mint-soft font-bold text-teal-strong">
+      <Saring
+        data={list.map((m) => ({ id: m.name, cari: `${m.name} ${m.unit} ${roleLabel(m.role)} ${tugasDi(m.name)}`, status: m.role === "Anggota" ? "Anggota" : "Inti Organisasi", urut: { nama: m.name, jabatan: ROLES.indexOf(m.role) } }))}
+        label="anggota"
+        status={["Inti Organisasi", "Anggota"]}
+        urut={[{ key: "nama", label: "Nama" }, { key: "jabatan", label: "Jabatan" }]}
+      >
+        <DaftarPadat label="Daftar anggota">
+          {list.map((m) => (
+            <Baris key={m.name} id={m.name} className={`flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:flex-nowrap md:px-5 ${m.active ? "" : "bg-muted/50"}`}>
+              <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-mint-soft text-sm font-bold text-teal-strong">
                 {m.name.split(" ").map((p) => p[0]).slice(0, 2).join("")}
               </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{m.name}</p>
-                <p className="truncate text-sm text-ink-3">{m.unit}{intiOf(m.name) && `, inti ${intiOf(m.name)}`}</p>
+              <div className="min-w-0 flex-1 basis-40">
+                <p className="flex items-center gap-2 truncate font-semibold">
+                  {m.name}
+                  {!m.active && <Badge tone="neutral">Nonaktif</Badge>}
+                </p>
+                <p className="truncate text-sm text-ink-3">
+                  {m.unit}
+                  {tugasDi(m.name) && `. ${tugasDi(m.name)}`}
+                </p>
               </div>
-              {!m.active && <Badge tone="neutral">Nonaktif</Badge>}
-            </div>
-            <select aria-label={`Jabatan ${m.name}`} value={m.role} disabled={!m.active} onChange={(e) => patch(m.name, { role: e.target.value })} className={`${INPUT} mt-3 h-11`}>
-              {ROLES.map((r) => <option key={r} value={r}>{roleLabel(r)}</option>)}
-            </select>
-            <Btn className="mt-2 w-full" variant={m.active ? "danger" : "secondary"} onClick={() => (m.active ? setOff(m.name) : patch(m.name, { active: true }))}>
-              {m.active ? "Nonaktifkan" : "Aktifkan lagi"}
-            </Btn>
-          </Card>
-        ))}
-      </div>
+              {/* Di ponsel jabatan dan tombolnya punya baris sendiri supaya terbaca utuh. */}
+              <div className="flex basis-full items-center gap-2 md:basis-auto md:gap-4">
+                <select aria-label={`Jabatan ${m.name}`} value={m.role} disabled={!m.active} onChange={(e) => patch(m.name, { role: e.target.value })} className={`${INPUT} h-11 min-w-0 flex-1 md:!w-48 md:flex-none`}>
+                  <option value="Anggota">Anggota</option>
+                  <optgroup label="Inti Organisasi">
+                    {INTI.map((r) => (
+                      <option key={r} value={r}>
+                        {roleLabel(r)}
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+                <Btn variant={m.active ? "secondary" : "primary"} onClick={() => (m.active ? setOff(m.name) : patch(m.name, { active: true }))}>
+                  {m.active ? "Nonaktifkan" : "Aktifkan"}
+                </Btn>
+              </div>
+            </Baris>
+          ))}
+        </DaftarPadat>
+      </Saring>
       <Confirm open={off !== null} title={`Nonaktifkan ${off}?`} confirmLabel="Nonaktifkan" danger
         onConfirm={() => off && patch(off, { active: false })}
         onClose={() => setOff(null)}>

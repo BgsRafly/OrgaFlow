@@ -2,32 +2,36 @@
 
 import Link from "next/link";
 import { Icon, type IconName } from "@/app/_components/icon";
+import { MAIN } from "../nav";
 import { isOff, menuLabel, useOrg } from "../org-store";
 import { canOpen, RoleSwitch, useRole } from "../role";
 import { Card } from "../_ui";
 
 const MENUS: { href: string; label: string; text: string; icon: IconName }[] = [
-  { href: "/demo/anggota", label: "Anggota", text: "Inti organisasi, inti proker, dan anggota", icon: "users" },
+  { href: "/demo/anggota", label: "Anggota", text: "Jabatan dan open recruitment", icon: "user" },
   { href: "/demo/peminjaman", label: "Peminjaman", text: "Pinjam milik organisasi", icon: "package" },
-  { href: "/demo/kepanitiaan", label: "Kepanitiaan", text: "Susunan panitia per proker", icon: "flag" },
-  { href: "/demo/partisipasi", label: "Partisipasi", text: "Kehadiran dan rekap", icon: "check" },
+  { href: "/demo/kepanitiaan", label: "Kepanitiaan", text: "Susunan panitia per proker", icon: "users" },
+  { href: "/demo/gabung", label: "Gabung organisasi", text: "Yang membuka pendaftaran", icon: "layers" },
+  { href: "/demo/partisipasi", label: "Partisipasi", text: "Kehadiran dan rekap", icon: "fileCheck" },
   { href: "/demo/template", label: "Template dokumen", text: "LPJ dan RAB", icon: "copy" },
-  { href: "/demo/unit", label: "Unit dan divisi", text: "Ketua dan wakil unit", icon: "layers" },
+  { href: "/demo/unit", label: "Bidang", text: "Bidang organisasi dan ketuanya", icon: "layers" },
   { href: "/demo/toko", label: "Toko", text: "Merchandise dari tiap proker", icon: "bag" },
-  { href: "/demo/audit", label: "Riwayat aktivitas", text: "Audit log", icon: "history" },
-  { href: "/demo/saya", label: "Kegiatanku", text: "Tugas dan rapat sebagai anggota", icon: "user" },
+  { href: "/demo/audit", label: "Riwayat aktivitas", text: "Catatan tindakan penting", icon: "history" },
+  { href: "/demo/saya", label: "Kegiatanku", text: "Tugas dan rapat sebagai anggota", icon: "check" },
   { href: "/demo/notifikasi", label: "Notifikasi", text: "Pemberitahuan dalam aplikasi", icon: "bell" },
   { href: "/demo/admin", label: "Verifikasi organisasi", text: "Tampilan Super Admin", icon: "shield" },
   { href: "/demo/pengaturan", label: "Pengaturan", text: "Profil dan preferensi", icon: "settings" },
   { href: "/o/ruang-bersama", label: "Halaman publik", text: "Profil organisasi untuk umum", icon: "pin" },
 ];
 
+// Layanan umum milik akun pribadi, bukan bagian ruang organisasi. Dibuka lewat peran Umum.
+const LAYANAN = ["/demo/gabung", "/demo/toko"];
 
 export function Menu() {
   const role = useRole();
   const org = useOrg();
   const menus = MENUS.filter(
-    (m) => !isOff(org, m.href) && canOpen(role, m.href),
+    (m) => !isOff(org, m.href) && canOpen(role, m.href) && !(role === "Inti Organisasi" ? [...LAYANAN, "/demo/saya"] : role === "Anggota" ? LAYANAN : []).includes(m.href),
   );
   return (
     <>
@@ -36,7 +40,8 @@ export function Menu() {
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {menus.map((m, i) => (
-          <Link key={m.href} href={m.href} className="block">
+          // Yang sudah ada di menu samping cukup muncul di ponsel.
+          <Link key={m.href} href={m.href} className={`block ${role !== "Super Admin" && (m.href !== "/demo/gabung" || role === "Umum") && MAIN.some((x) => x.href === m.href) ? "lg:hidden" : ""}`}>
             <Card index={i} lift className="nudge flex items-center gap-4 !p-4">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-mint-soft text-teal-strong">
                 <Icon name={m.icon} size={20} />

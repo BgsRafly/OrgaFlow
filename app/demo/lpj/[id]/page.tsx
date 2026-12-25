@@ -26,7 +26,7 @@ async function Content({ params }: { params: PageProps<"/demo/lpj/[id]">["params
   const proker = PROKERS.find((p) => l.name === `LPJ ${p.name}`);
   return (
     <>
-      <div className="relative z-10 w-fit text-white [&_a]:text-white">
+      <div className="w-fit">
         <BackLink href="/demo/lpj">Semua LPJ</BackLink>
       </div>
       <Review lpj={l} stages={LPJ_STAGES} />
@@ -35,14 +35,14 @@ async function Content({ params }: { params: PageProps<"/demo/lpj/[id]">["params
         <div className="space-y-6">
           {proker && (
             <Card>
-              <h2 className="text-2xl font-bold">Anggaran</h2>
-              <p className="display mt-3 text-4xl font-bold">{proker.used}</p>
+              <h2 className="text-lg font-bold">Anggaran</h2>
+              <p className="display mt-3 text-2xl font-bold">{proker.used}</p>
               <p className="mb-4 text-ink-2">terpakai dari {proker.budget}</p>
               <Progress value={Math.round((digits(proker.used) / digits(proker.budget)) * 100)} />
             </Card>
           )}
           <Card>
-            <h2 className="text-2xl font-bold">Riwayat pemeriksaan</h2>
+            <h2 className="text-lg font-bold">Riwayat pemeriksaan</h2>
             <ol className="mt-4 space-y-4">
               {LPJ_STAGES.map((s, i) => {
                 const done = i + 1 < l.stage;

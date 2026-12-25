@@ -72,7 +72,7 @@ export function Fitur() {
     <section ref={root} id="fitur" className="relative overflow-hidden bg-[#202b37] pb-16 pt-28 text-white md:pb-24 md:pt-36">
       <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3 px-5 md:px-[4.4vw]">
         <h2 className="max-w-[20ch] text-4xl font-bold leading-none md:text-[clamp(2.6rem,4.6vw,4.4rem)]">Semua urusan organisasi, satu tempat.</h2>
-        <p className="max-w-[36ch] leading-7 text-white/75 md:text-lg">Alihkan airnya ke salah satu cabang, lalu coba langsung fiturnya.</p>
+        <p className="max-w-[36ch] text-pretty leading-7 text-white/75 md:text-lg">Alihkan airnya ke salah satu cabang, lalu coba langsung fiturnya.</p>
       </div>
       <div className="relative mt-4 md:mt-10 lg:grid lg:h-[600px] lg:grid-cols-[51%_1fr]">
         <div className="relative h-[210px] lg:h-full">

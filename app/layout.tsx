@@ -6,6 +6,7 @@ import { SfxProvider } from "./_components/sfx";
 import { LiquidLens } from "./_components/liquid-lens";
 import { ClickRipple } from "./_components/click-ripple";
 import { RippleTransition } from "./_components/ripple-transition";
+import { AuthTransition } from "./_components/auth-transition";
 
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
@@ -36,6 +37,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="id"
       data-theme="light"
+      // Gulir halus hanya untuk tautan di dalam halaman; pindah halaman langsung mulai dari atas.
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${jakarta.variable} ${familjen.variable} h-full antialiased`}
     >
@@ -46,6 +49,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             __html: `(function(){try{var t=localStorage.getItem("orgaflow-theme");if(t)document.documentElement.setAttribute("data-theme",t);if(t==="dark"){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#0f1621")}}catch(e){}})()`,
           }}
         />
+        {/* Pembuka landing: sekali per tab, diputuskan sebelum halaman digambar. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var k="orgaflow-pembuka";if(location.pathname==="/"&&!location.hash&&!sessionStorage.getItem(k)&&!matchMedia("(prefers-reduced-motion: reduce)").matches){sessionStorage.setItem(k,"1");document.documentElement.setAttribute("data-pembuka","")}}catch(e){}})()`,
+          }}
+        />
       </head>
       <body className="min-h-full flex flex-col">{children}
         <SfxProvider />
@@ -53,6 +62,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <LiquidLens />
         <Suspense>
           <RippleTransition />
+          <AuthTransition />
         </Suspense>
       </body>
     </html>

@@ -1,3 +1,4 @@
+import { Buka } from "@/app/_components/buka";
 import Link from "next/link";
 import { deleteTemplateAction, uploadTemplateAction } from "@/app/_actions/org";
 import { ActButton, ActForm } from "@/app/_components/act";
@@ -39,10 +40,7 @@ export default function TemplatePage({
             />
             <Inactive status={org.status} />
             {isCore && org.status === "active" && (
-              <details id="buat" className="panel mb-6 p-5 md:p-6">
-                <summary className="cursor-pointer text-lg font-bold">
-                  Unggah template
-                </summary>
+              <Buka id="buat" jenis="baru" label="Unggah template" className="mb-5">
                 <ActForm
                   action={uploadTemplateAction}
                   submit="Unggah"
@@ -80,12 +78,12 @@ export default function TemplatePage({
                     className="md:col-span-2"
                   />
                 </ActForm>
-              </details>
+              </Buka>
             )}
             {list.length === 0 ? (
               <Empty title="Belum ada template" icon="file">
                 {isCore
-                  ? "Unggah format LPJ atau RAB di atas supaya inti proker memakai format yang sama."
+                  ? "Unggah format LPJ atau RAB di atas supaya pengurus proker memakai format yang sama."
                   : "Template muncul di sini setelah Inti Organisasi mengunggahnya."}
               </Empty>
             ) : (

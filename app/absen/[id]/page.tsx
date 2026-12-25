@@ -34,7 +34,7 @@ async function Screen({ params }: { params: Promise<{ id: string }> }) {
   const o = Array.isArray(a.organizations) ? a.organizations[0] : a.organizations;
   const back = `/org/${o?.slug}/rapat/${id}`;
   const open = c && !c.closed_at;
-  const qr = open ? await qrSvg(await checkinLink(o?.slug ?? "", id, c.code)) : null;
+  const qr = open ? await qrSvg(await checkinLink(id, c.code)) : null;
 
   return (
     <>

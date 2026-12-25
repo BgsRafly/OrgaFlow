@@ -2,21 +2,17 @@
 
 import { useState } from "react";
 import { Icon } from "@/app/_components/icon";
-import { Water } from "@/app/_components/water";
 import type { Lpj } from "@/lib/demo-data";
 import { play } from "@/lib/sfx";
-import type { Scene } from "@/lib/water";
 import { Confirm } from "../../_kit";
 import { LpjPipe } from "../../lpj-pipe";
 import { useCan } from "../../role";
 
 const CHECKS = ["Nota lengkap", "Jumlah cocok", "Sisa dana kembali", "Bukti transfer", "Tanda tangan panitia"];
-const DATAR: Scene = { kind: "vessel", radius: 80, inset: 6, a: [0.48, 0.83, 0.79], b: [0.1, 0.62, 0.62] };
-const TEGAK: Scene = { ...DATAR, up: true };
 
 type State = "pending" | "approved" | "revision" | "rejected";
 
-/** Pemeriksaan satu tahap: tiap butir yang dicentang memajukan air di pipa. */
+/** Pemeriksaan satu tahap: daftar periksa lalu keputusan. */
 export function Review({ lpj, stages }: { lpj: Lpj; stages: readonly string[] }) {
   const { core } = useCan();
   const { stage, name } = lpj;
@@ -52,32 +48,27 @@ export function Review({ lpj, stages }: { lpj: Lpj; stages: readonly string[] })
   }[state];
 
   return (
-    <div className="atas-gelap bleed -mx-5 -mt-[136px] mb-10 bg-[#0b6f71] px-5 pb-12 pt-[136px] text-white lg:-ml-[272px] lg:-mr-8 lg:pl-[272px] lg:pr-8">
-      <h1 className="max-w-[16ch] text-balance pt-4 text-4xl font-bold leading-none md:text-6xl">{name}</h1>
-      <p className="mt-3 text-white/85">
+    <div className="mb-6">
+      <h1 className="text-2xl font-bold leading-tight md:text-[28px]">{name}</h1>
+      <p className="mt-0.5 text-sm text-ink-2">
         Diajukan {lpj.submitter}. Tahap {stage} dari {stages.length}, {stages[stage - 1]}.
       </p>
 
       {mine ? (
         <>
-          <p className="display mt-10 text-2xl font-bold md:text-3xl" role="status">
-            {state === "approved" ? "Air sampai di ujung tahapmu." : state !== "pending" ? "Pemeriksaan dihentikan." : `${checked.length} dari ${CHECKS.length} sudah kamu periksa`}
+          <div className="panel mt-5 p-4 md:p-5">
+          <p className="font-bold" role="status">
+            {state === "approved" ? "Tahapmu selesai." : state !== "pending" ? "Pemeriksaan dihentikan." : `${checked.length} dari ${CHECKS.length} sudah kamu periksa`}
           </p>
-          <div className="mt-5 flex gap-5 md:block">
-            <div className="relative h-[360px] w-24 shrink-0 md:h-32 md:w-full">
-              <div className="absolute inset-0 hidden md:block">
-                <Water scene={DATAR} level={checked.length / CHECKS.length} shadow={0} />
-              </div>
-              <div className="absolute inset-0 md:hidden">
-                <Water scene={TEGAK} level={checked.length / CHECKS.length} shadow={0} />
-              </div>
-              <div data-lens className="glass glass-clear absolute! inset-0 rounded-full" />
+          <div className="mt-3">
+            <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+              <div className="h-full rounded-full bg-teal transition-[width] duration-300" style={{ width: `${(checked.length / CHECKS.length) * 100}%` }} />
             </div>
-            <ul className="flex flex-1 flex-col-reverse md:mt-4 md:flex-row">
+            <ul className="mt-2 grid gap-1 sm:grid-cols-2 lg:grid-cols-3">
               {CHECKS.map((c) => {
                 const on = checked.includes(c);
                 return (
-                  <li key={c} className="flex flex-1 items-center md:justify-center">
+                  <li key={c}>
                     <button
                       type="button"
                       role="checkbox"
@@ -85,10 +76,10 @@ export function Review({ lpj, stages }: { lpj: Lpj; stages: readonly string[] })
                       data-sfx="off"
                       disabled={state !== "pending"}
                       onClick={() => toggle(c)}
-                      className="press flex min-h-11 items-center gap-3 rounded-2xl px-2 text-left text-[15px] font-semibold md:flex-col md:gap-2 md:text-center"
+                      className="press flex min-h-11 w-full items-center gap-3 rounded-2xl px-2 text-left text-[15px] font-medium hover:bg-mint/10"
                     >
-                      <span className={`flex size-8 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${on ? "bg-white text-[#0b6f71]" : "border-2 border-white/70 text-transparent"}`}>
-                        <Icon name="check" size={17} />
+                      <span className={`flex size-6 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${on ? "bg-teal text-white" : "shadow-[inset_0_0_0_2px_var(--line)] text-transparent"}`}>
+                        <Icon name="check" size={14} />
                       </span>
                       {c}
                     </button>
@@ -99,26 +90,26 @@ export function Review({ lpj, stages }: { lpj: Lpj; stages: readonly string[] })
           </div>
 
           {state === "pending" ? (
-            <div className="mt-10 grid gap-6 lg:grid-cols-2 lg:items-end">
+            <div className="mt-4 grid gap-4 border-t border-line pt-4 lg:grid-cols-2 lg:items-end">
               <div>
                 <label htmlFor="rev" className="mb-1.5 block text-sm font-semibold">
                   Catatan (wajib bila revisi atau tolak)
                 </label>
-                <textarea id="rev" rows={2} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-[22px] border border-white/45 bg-white/10 px-4 py-3 leading-6" />
+                <textarea id="rev" rows={2} value={note} onChange={(e) => setNote(e.target.value)} className="w-full rounded-[18px] border border-line bg-surface px-4 py-3 leading-6 focus-visible:border-teal" />
                 {err && (
-                  <p role="alert" className="mt-1.5 text-sm font-semibold text-[#ffe1b3]">
+                  <p role="alert" className="mt-1.5 text-sm font-semibold text-bad">
                     {err}
                   </p>
                 )}
               </div>
               <div className="flex flex-wrap gap-3 lg:justify-end">
-                <button type="button" onClick={() => needNote("Tulis alasan penolakan.") && setAsk("reject")} className="press h-12 rounded-full px-5 text-[15px] font-semibold hover:bg-white/15">
+                <button type="button" onClick={() => needNote("Tulis alasan penolakan.") && setAsk("reject")} className="press h-11 rounded-full px-4 text-sm font-semibold text-bad hover:bg-bad-bg">
                   Tolak
                 </button>
                 <button
                   type="button"
                   data-sfx="off"
-                  className="cair cair-kaca press h-12 px-6 text-[15px] font-semibold"
+                  className="cair cair-kaca press h-11 px-5 text-sm font-semibold"
                   onClick={() => {
                     if (!needNote("Tulis alasan revisi agar pengaju tahu apa yang diperbaiki.")) return;
                     setState("revision");
@@ -127,21 +118,22 @@ export function Review({ lpj, stages }: { lpj: Lpj; stages: readonly string[] })
                 >
                   Minta revisi
                 </button>
-                <button type="button" disabled={left > 0} onClick={() => setAsk("approve")} className="cair cair-mint press h-12 px-6 text-[15px] font-semibold disabled:opacity-80">
+                <button type="button" disabled={left > 0} onClick={() => setAsk("approve")} className="cair cair-teal press h-11 px-5 text-sm font-semibold disabled:opacity-60">
                   {left > 0 ? `Setujui setelah ${left} lagi` : last ? "Setujui (final)" : "Setujui dan teruskan"}
                 </button>
               </div>
             </div>
           ) : (
-            <p className="glass glass-navy mt-10 max-w-2xl rounded-[28px] p-6 leading-7">
-              {result} <span className="text-white/75">Mode demo: belum tersimpan.</span>
+            <p className="mt-4 rounded-[18px] bg-mint-soft p-4 leading-7">
+              {result} <span className="text-ink-2">Mode demo: belum tersimpan.</span>
             </p>
           )}
+          </div>
         </>
       ) : (
-        <div className="mt-10">
-          <LpjPipe stage={stage} dark tall="h-24" />
-          <p className="mt-6 max-w-[60ch] leading-7 text-white/90">
+        <div className="panel mt-5 p-4 md:p-5">
+          <LpjPipe stage={stage} />
+          <p className="mt-4 max-w-[60ch] leading-7 text-ink-2">
             {lpj.note} Hanya pemeriksa tahap {stage} yang bisa memberi keputusan.
           </p>
         </div>

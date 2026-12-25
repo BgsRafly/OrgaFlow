@@ -19,10 +19,12 @@ export function explain(error: NonNullable<PgError>): string {
       return "Bentrok dengan jadwal lain yang sudah disetujui.";
     case "23514":
       return "Ada isian yang tidak memenuhi syarat. Periksa lagi.";
+    case "22P02":
     case "PGRST202":
+    case "PGRST205":
     case "42P01":
     case "42883":
-      return "Fitur ini belum ada di database. Jalankan migrasi 0004 lalu 0005 di Supabase.";
+      return "Fitur ini belum ada di database. Jalankan migrasi terbaru di folder supabase/migrations secara berurutan.";
     default:
       return error.message;
   }

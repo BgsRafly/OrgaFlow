@@ -1,3 +1,4 @@
+import { Buka } from "@/app/_components/buka";
 import { Download } from "@/app/_components/download";
 import {
   closeEventAction,
@@ -8,6 +9,7 @@ import { ActButton, ActForm } from "@/app/_components/act";
 import { In, Sel } from "@/app/_components/inputs";
 import { Empty } from "@/app/_app/shell";
 import { Badge, Card, PageHead } from "@/app/demo/_ui";
+import { sebutBidang } from "@/lib/bidang";
 import { divisions, fmtDate, fmtDateTime, members } from "@/lib/org";
 import { Inactive, OrgPage } from "../_page";
 
@@ -47,9 +49,7 @@ export default function PartisipasiPage({
         const recs = records.data ?? [];
         const now = new Date().toISOString();
         const unit = new Map(units.map((u) => [u.id, u.name]));
-        const fillers = people.filter(
-          (p) => p.active && p.role !== "core_admin",
-        );
+        const fillers = people.filter((p) => p.active);
 
         return (
           <>
@@ -57,7 +57,7 @@ export default function PartisipasiPage({
               title="Partisipasi"
               subtitle={
                 isCore
-                  ? "Buka pengisian dan lihat rekap kehadiran anggota."
+                  ? "Isi kehadiranmu, buka pengisian, dan lihat rekap anggota."
                   : "Isi kehadiranmu sendiri sebelum batasnya."
               }
               action={
@@ -72,10 +72,7 @@ export default function PartisipasiPage({
             <Inactive status={org.status} />
 
             {isCore && org.status === "active" && (
-              <details id="buat" className="panel mb-6 p-5 md:p-6">
-                <summary className="cursor-pointer text-lg font-bold">
-                  Buka pengisian
-                </summary>
+              <Buka id="buat" jenis="baru" label="Buka pengisian" className="mb-5">
                 <ActForm
                   action={createEventAction}
                   submit="Buka"
@@ -100,11 +97,11 @@ export default function PartisipasiPage({
                     empty="Semua anggota"
                     options={units.map((u) => ({
                       value: u.id,
-                      label: `Unit ${u.name}`,
+                      label: sebutBidang(u.name),
                     }))}
                   />
                 </ActForm>
-              </details>
+              </Buka>
             )}
 
             {list.length === 0 ? (
@@ -136,7 +133,7 @@ export default function PartisipasiPage({
                                 ? `isi sampai ${fmtDateTime(e.closes_at)}`
                                 : "ditutup"}
                               {e.division_id
-                                ? ` · Unit ${unit.get(e.division_id) ?? ""}`
+                                ? ` · ${sebutBidang(unit.get(e.division_id) ?? "")}`
                                 : ""}
                             </p>
                           </div>
@@ -145,7 +142,7 @@ export default function PartisipasiPage({
                           </Badge>
                         </div>
 
-                        {isCore ? (
+                        {isCore && (
                           <>
                             <p className="mt-3 text-sm text-ink-2">
                               {STATUS.map(
@@ -155,10 +152,7 @@ export default function PartisipasiPage({
                               · {Math.max(0, target.length - these.length)}{" "}
                               belum mengisi
                             </p>
-                            <details className="mt-2">
-                              <summary className="cursor-pointer text-sm font-semibold text-teal-strong">
-                                Lihat rinciannya
-                              </summary>
+                            <Buka label="Lihat rinciannya" className="mt-2">
                               <ul className="mt-2 divide-y divide-line text-sm">
                                 {target.map((p) => {
                                   const r = these.find(
@@ -184,7 +178,7 @@ export default function PartisipasiPage({
                                   );
                                 })}
                               </ul>
-                            </details>
+                            </Buka>
                             {open && org.status === "active" && (
                               <div className="mt-3">
                                 <ActButton
@@ -196,7 +190,8 @@ export default function PartisipasiPage({
                               </div>
                             )}
                           </>
-                        ) : open && org.status === "active" ? (
+                        )}
+                        {open && org.status === "active" ? (
                           <ActForm
                             action={fillParticipationAction}
                             submit={mine ? "Perbarui" : "Kirim"}

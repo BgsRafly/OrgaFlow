@@ -1,10 +1,12 @@
 "use client";
 
+import { Buka } from "@/app/_components/buka";
 import { useState } from "react";
 import { MEMBERS } from "@/lib/demo-data";
 import { play } from "@/lib/sfx";
 import { Btn, INPUT } from "../../_kit";
 import { useCan } from "../../role";
+import { rsvp } from "../../store";
 import { Card } from "../../_ui";
 
 type Answer = "Hadir" | "Tidak bisa" | "Belum menjawab";
@@ -13,9 +15,11 @@ const QUIET = ["Yoga Prasetyo", "Maya Puspita", "Ilham Maulana", "Joko Susilo", 
 const PEOPLE = [...MEMBERS].sort((a, b) => Number(QUIET.includes(a.name)) - Number(QUIET.includes(b.name)));
 const initials = (n: string) => n.split(" ").slice(0, 2).map((w) => w[0]).join("");
 
-export function Attendance({ done }: { done: boolean }) {
-  const { lead, name: ME } = useCan();
-  const [mine, setMine] = useState<"Hadir" | "Tidak bisa" | null>(done ? "Hadir" : null);
+export function Attendance({ id, proker, done }: { id: string; proker: string; done: boolean }) {
+  const { manages, name: ME } = useCan();
+  const lead = manages(proker);
+  const kunci = `${ME}|${id}`;
+  const mine = rsvp.use()[kunci] ?? (done ? "Hadir" : null);
   const [reason, setReason] = useState("");
   const [nudged, setNudged] = useState<string[]>([]);
   const answer = (n: string): Answer => (n === ME ? (mine ?? "Belum menjawab") : QUIET.includes(n) && !done ? "Belum menjawab" : "Hadir");
@@ -24,52 +28,69 @@ export function Attendance({ done }: { done: boolean }) {
   const left = wait.filter((n) => !nudged.includes(n));
 
   return (
-    <section aria-label="Peserta">
-      <div className="relative mx-auto aspect-square w-full max-w-[440px]">
-        {PEOPLE.map((p, i) => {
-          const a = (i / PEOPLE.length) * Math.PI * 2 - Math.PI / 2;
-          const style = { left: `${(50 + 44.5 * Math.cos(a)).toFixed(2)}%`, top: `${(50 + 44.5 * Math.sin(a)).toFixed(2)}%` };
-          const state = answer(p.name);
-          const sent = nudged.includes(p.name);
-          const cls = "absolute -ml-[5.2%] -mt-[5.2%] flex aspect-square w-[10.4%] items-center justify-center text-[11px] font-bold sm:text-sm";
-          const look =
-            state === "Hadir" ? "tetes tetes-isi text-white" : state === "Tidak bisa" ? "rounded-full bg-muted text-ink-3 line-through" : sent ? "tetes-kosong border-teal! bg-mint-soft! text-teal-strong" : "tetes-kosong text-ink-2";
-          return lead && state === "Belum menjawab" && p.name !== ME && !sent ? (
-            <button key={p.name} type="button" data-sfx="success" title={`Ingatkan ${p.name}`} aria-label={`Ingatkan ${p.name}`} onClick={() => setNudged((n) => [...n, p.name])} style={style} className={`${cls} ${look} press after:absolute after:-inset-1.5 hover:border-teal`}>
-              {initials(p.name)}
-            </button>
-          ) : (
-            <span key={p.name} title={`${p.name}: ${state}`} style={style} className={`${cls} ${look}`}>
-              {initials(p.name)}
-            </span>
-          );
-        })}
-        <div className="absolute inset-[20%] flex flex-col items-center justify-center text-center">
-          <p className="display text-7xl font-bold leading-none sm:text-8xl">{names("Hadir").length}</p>
-          <p className="mt-1 text-ink-2">
-            dari {PEOPLE.length} {done ? "hadir" : "akan hadir"}
-          </p>
-          {!done && lead && (
-            <Btn className="mt-4" data-sfx="success" disabled={!left.length} onClick={() => setNudged(wait)}>
-              {left.length ? `Ingatkan ${left.length} orang` : "Semua diingatkan"}
-            </Btn>
-          )}
-        </div>
+    <section aria-label="Peserta" className="panel p-4 md:p-5">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="font-bold">Peserta</h2>
+        <p className="text-sm text-ink-2">
+          <span className="text-lg font-bold text-ink tabular-nums">{names("Hadir").length}</span> dari {PEOPLE.length} {done ? "hadir" : "akan hadir"}
+        </p>
       </div>
+      <div aria-hidden="true" className="mt-3 flex h-2 overflow-hidden rounded-full bg-muted">
+        <span className="bg-teal" style={{ width: `${(names("Hadir").length / PEOPLE.length) * 100}%` }} />
+        <span className="bg-ink-3/40" style={{ width: `${(names("Tidak bisa").length / PEOPLE.length) * 100}%` }} />
+      </div>
+      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-2">
+        <li className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-teal" /> Hadir {names("Hadir").length}</li>
+        <li className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-ink-3/40" /> Tidak bisa {names("Tidak bisa").length}</li>
+        <li className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-muted shadow-[inset_0_0_0_1px_var(--line)]" /> Belum menjawab {names("Belum menjawab").length}</li>
+      </ul>
+
+      {!done && wait.length > 0 && (
+        <div className="mt-4 border-t border-line pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-semibold">Belum menjawab</p>
+            {lead && (
+              <Btn data-sfx="success" disabled={!left.length} onClick={() => setNudged(wait)}>
+                {left.length ? `Ingatkan semua (${left.length})` : "Semua diingatkan"}
+              </Btn>
+            )}
+          </div>
+          <ul className="mt-2 divide-y divide-line">
+            {wait.map((n) => {
+              const sent = nudged.includes(n);
+              return (
+                <li key={n} className="flex items-center gap-3 py-2">
+                  <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold text-ink-2">
+                    {initials(n)}
+                  </span>
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{n}</span>
+                  {lead &&
+                    (sent ? (
+                      <span className="text-sm font-semibold text-teal-strong">Diingatkan</span>
+                    ) : (
+                      <button type="button" data-sfx="success" onClick={() => setNudged((x) => [...x, n])} className="press h-11 rounded-full px-3 text-sm font-semibold text-teal-strong hover:bg-mint/15">
+                        Ingatkan
+                      </button>
+                    ))}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
 
       {!done && (
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-3">
           <p className="font-semibold">Kamu hadir?</p>
           {(["Hadir", "Tidak bisa"] as const).map((a) => (
-            <Btn key={a} data-sfx="success" variant={mine === a ? "primary" : "secondary"} aria-pressed={mine === a} onClick={() => setMine(a)}>
+            <Btn key={a} data-sfx="success" variant={mine === a ? "primary" : "secondary"} aria-pressed={mine === a} onClick={() => rsvp.set((s) => ({ ...s, [kunci]: a }))}>
               {a}
             </Btn>
           ))}
           {mine === "Tidak bisa" && <input aria-label="Alasan (opsional)" placeholder="Alasan (opsional)" value={reason} onChange={(e) => setReason(e.target.value)} className={`${INPUT} h-11 !w-auto min-w-0 flex-1`} />}
         </div>
       )}
-      <details className="mt-3 text-center text-sm">
-        <summary className="inline-flex h-11 cursor-pointer items-center font-semibold text-teal-strong">Lihat nama</summary>
+      <Buka label="Lihat nama" className="mt-2">
         <dl className="grid gap-4 pt-2 text-left sm:grid-cols-3">
           {(["Hadir", "Tidak bisa", "Belum menjawab"] as const).map((g) => (
             <div key={g}>
@@ -80,18 +101,18 @@ export function Attendance({ done }: { done: boolean }) {
             </div>
           ))}
         </dl>
-      </details>
+      </Buka>
     </section>
   );
 }
 
-export function Minutes({ done }: { done: boolean }) {
-  const { lead } = useCan();
+export function Minutes({ proker, done }: { proker: string; done: boolean }) {
+  const lead = useCan().manages(proker);
   const [minutes, setMinutes] = useState("");
   const [saved, setSaved] = useState(false);
   return (
     <Card>
-      <h2 className="text-2xl font-bold">Notulen</h2>
+      <h2 className="text-lg font-bold">Notulen</h2>
       <textarea
         aria-label="Notulen"
         readOnly={!lead}

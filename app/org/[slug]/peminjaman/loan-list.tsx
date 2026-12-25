@@ -1,3 +1,4 @@
+import { Buka } from "@/app/_components/buka";
 import { EmptyLine } from "@/app/_app/shell";
 import { decideLoanAction, markLoanAction } from "@/app/_actions/org";
 import { ActButton, ActForm } from "@/app/_components/act";
@@ -91,10 +92,7 @@ export function LoanList({
                     label="Setujui"
                     variant="primary"
                   />
-                  <details>
-                    <summary className="inline-flex min-h-11 cursor-pointer items-center px-2 text-sm font-semibold text-bad">
-                      Tolak
-                    </summary>
+                  <Buka jenis="bahaya" label="Tolak">
                     <ActForm
                       action={decideLoanAction}
                       submit="Kirim penolakan"
@@ -104,7 +102,7 @@ export function LoanList({
                     >
                       <In label="Alasan" name="reason" className="min-w-56" />
                     </ActForm>
-                  </details>
+                  </Buka>
                 </>
               )}
               {decide && l.status === "approved" && (

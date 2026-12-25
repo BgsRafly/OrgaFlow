@@ -7,8 +7,8 @@ import { useRole } from "../role";
 import { Card } from "../_ui";
 
 const TERMS = [
-  { key: "unit", label: "Sebutan untuk Unit" },
-  { key: "head", label: "Sebutan untuk Ketua Unit" },
+  { key: "unit", label: "Sebutan untuk Bidang" },
+  { key: "head", label: "Sebutan untuk Ketua Bidang" },
   { key: "program", label: "Sebutan untuk Program kerja" },
 ] as const;
 
@@ -52,7 +52,7 @@ function OrgForm({ org, saved, setSaved }: { org: Org; saved: boolean; setSaved:
         setSaved(true);
       }}>
       <Card>
-        <h2 className="text-2xl font-bold">Organisasi</h2>
+        <h2 className="text-lg font-bold">Organisasi</h2>
         <label className="mt-4 block text-sm font-semibold">Nama organisasi
           <input name="name" defaultValue={org.name} required className={`${INPUT} mt-1.5 h-11 font-normal`} />
         </label>
@@ -65,7 +65,7 @@ function OrgForm({ org, saved, setSaved }: { org: Org; saved: boolean; setSaved:
         {logo && <p className="mt-1 text-sm text-ink-3">Terpilih: {logo}</p>}
       </Card>
       <Card>
-        <h2 className="text-2xl font-bold">Modul aktif</h2>
+        <h2 className="text-lg font-bold">Modul aktif</h2>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
           {MODULES.map(({ name: m }) => (
             <label key={m} className="flex items-center gap-2">
@@ -76,7 +76,7 @@ function OrgForm({ org, saved, setSaved }: { org: Org; saved: boolean; setSaved:
         </div>
       </Card>
       <Card>
-        <h2 className="text-2xl font-bold">Istilah</h2>
+        <h2 className="text-lg font-bold">Istilah</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           {TERMS.map((t) => (
             <label key={t.key} className="block text-sm font-semibold">{t.label}
@@ -86,7 +86,7 @@ function OrgForm({ org, saved, setSaved }: { org: Org; saved: boolean; setSaved:
         </div>
       </Card>
       <Card>
-        <h2 className="text-2xl font-bold">Tahap LPJ</h2>
+        <h2 className="text-lg font-bold">Tahap LPJ</h2>
         <p className="text-sm text-ink-3">Berlaku untuk LPJ yang diajukan setelah disimpan.</p>
         <ol className="mt-3 space-y-2">
           {stages.map((s, i) => (
@@ -101,7 +101,7 @@ function OrgForm({ org, saved, setSaved }: { org: Org; saved: boolean; setSaved:
         <Btn className="mt-3" onClick={() => changeStages((s) => [...s, "Tahap baru"])}>Tambah tahap</Btn>
       </Card>
       <Card>
-        <h2 className="text-2xl font-bold">Halaman publik dan tenggat</h2>
+        <h2 className="text-lg font-bold">Halaman publik dan tenggat</h2>
         {([
           ["publicProfile", "Tampilkan profil organisasi ke publik"],
           ["publicEvents", "Tampilkan kegiatan mendatang ke publik"],

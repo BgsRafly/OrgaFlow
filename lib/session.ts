@@ -1,11 +1,12 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { createClient } from "./supabase/server";
 
 export type Membership = {
   role: string;
   jabatan: string | null;
-  org: { name: string; slug: string; status: string; reason: string | null } | null;
+  org: { id: string; name: string; slug: string; status: string; reason: string | null; modules: string[] } | null;
 };
 
 export type CurrentUser = {
@@ -23,8 +24,8 @@ export type CurrentUser = {
 
 // Data Access Layer: satu pintu untuk membaca pengguna yang sedang masuk.
 // Jangan mengandalkan proxy saja; selalu verifikasi di sini.
-// Membaca cookies(), jadi panggil dari dalam <Suspense>.
-export async function getCurrentUser(): Promise<CurrentUser> {
+// Membaca cookies(), jadi panggil dari dalam <Suspense>. Satu kali per request.
+export const getCurrentUser = cache(async (): Promise<CurrentUser> => {
   const supabase = await createClient();
   if (!supabase) redirect("/masuk");
 
@@ -34,7 +35,7 @@ export async function getCurrentUser(): Promise<CurrentUser> {
 
   const { data: rows, error: readError } = await supabase
     .from("organization_members")
-    .select("role, jabatan, organizations(name, slug, status, rejection_reason)")
+    .select("role, jabatan, organizations(id, name, slug, status, rejection_reason, modules)")
     .eq("user_id", user.id)
     .eq("active", true);
   if (readError) console.error("Gagal membaca keanggotaan:", readError.message);
@@ -44,7 +45,7 @@ export async function getCurrentUser(): Promise<CurrentUser> {
     return {
       role: String(r.role),
       jabatan: r.jabatan ? String(r.jabatan) : null,
-      org: org ? { name: String(org.name), slug: String(org.slug), status: String(org.status), reason: org.rejection_reason ? String(org.rejection_reason) : null } : null,
+      org: org ? { id: String(org.id), modules: (org.modules ?? []) as string[], name: String(org.name), slug: String(org.slug), status: String(org.status), reason: org.rejection_reason ? String(org.rejection_reason) : null } : null,
     };
   });
 
@@ -60,4 +61,4 @@ export async function getCurrentUser(): Promise<CurrentUser> {
     isPlatformAdmin: admin === true,
     memberships,
   };
-}
+});

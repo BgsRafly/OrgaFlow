@@ -11,7 +11,7 @@ export function Documents({ name }: { name: string }) {
     <div className="space-y-6">
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-2xl font-bold">Dokumen</h2>
+          <h2 className="text-lg font-bold">Dokumen</h2>
           <Badge tone="info">Versi {version}</Badge>
         </div>
         <ul className="mt-3 space-y-2">
@@ -29,7 +29,7 @@ export function Documents({ name }: { name: string }) {
         <p className="mt-2 text-sm text-ink-3">Versi lama tetap tersimpan. Revisi kembali ke tahap yang memintanya.</p>
       </Card>
       <Card>
-        <h2 className="text-2xl font-bold">Riwayat versi dan waktu</h2>
+        <h2 className="text-lg font-bold">Riwayat versi dan waktu</h2>
         <ul className="mt-3 space-y-2 text-sm text-ink-2">
           {version > 1 && <li>18 Des: pengaju mengunggah versi {version}.</li>}
           <li>15 Des, 11.20: versi 1 diajukan.</li>

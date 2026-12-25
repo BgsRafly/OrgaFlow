@@ -241,6 +241,11 @@ body {
   -webkit-backdrop-filter: blur(var(--frost, 3px)) saturate(1.3);
   backdrop-filter: var(--lens, ) blur(var(--frost, 3px)) saturate(1.3);
 }
+/* Perangkat yang kewalahan (lib/water.ts): kaca tanpa pembiasan. */
+[data-hemat] .glass {
+  -webkit-backdrop-filter: blur(var(--frost, 3px));
+  backdrop-filter: blur(var(--frost, 3px));
+}
 .glass::after {
   content: "";
   position: absolute;
@@ -334,6 +339,12 @@ body {
   background: var(--surface);
   color: var(--bad);
 }
+/* Tombol pembuka form yang sedang terbuka: tenang, supaya tombol simpan yang menonjol. */
+details[open] > summary.cair-teal {
+  --air: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
 .cair:disabled {
   cursor: not-allowed;
   opacity: 0.55;
@@ -416,9 +427,9 @@ body {
   box-shadow: inset 0 1.5px 3px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.1);
 }
 
-/* Isi halaman demo: lebar nyaman dibaca, kecuali bagian `bleed` yang selebar layar. */
+/* Isi halaman mengisi layar sampai sekitar 2.100 px, kecuali bagian `bleed` yang selebar layar. */
 .isi > :not(.bleed) {
-  max-width: 75rem;
+  max-width: 112rem;
 }
 
 /* Penggeser waktu: pipa air dengan tetes sebagai pegangan. */
@@ -462,7 +473,7 @@ body {
   background: radial-gradient(circle at 32% 20%, rgb(255 255 255 / 0.75) 0 5%, transparent 20%), radial-gradient(circle at 60% 88%, rgb(139 211 205 / 0.55), transparent 45%), #0b6f71;
 }
 
-/* Tetes besar yang diseret sepanjang sungai di bagian cara kerja. */
+/* Penggeser di sungai bagian cara kerja. Pegangannya transparan: yang terlihat adalah perahu (alur.tsx). */
 .seret {
   appearance: none;
   height: 88px;
@@ -482,13 +493,8 @@ body {
   width: 84px;
   height: 84px;
   margin-top: 2px;
-  border-radius: 48% 52% 50% 50% / 52% 50% 50% 48%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23202b37' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m8 8-4 4 4 4M16 8l4 4-4 4M4 12h16'/%3E%3C/svg%3E") center / 32px no-repeat, radial-gradient(circle at 32% 24%, #fff 0 7%, rgb(255 255 255 / 0.5) 13%, transparent 30%), linear-gradient(150deg, #e9f8f6, #8bd3cd);
-  box-shadow: inset 0 -5px 10px rgb(8 64 76 / 0.3), 0 8px 20px rgb(10 51 61 / 0.35);
-  transition: scale 200ms var(--ease-out);
-}
-.seret:active::-webkit-slider-thumb {
-  scale: 1.1;
+  border-radius: 50%;
+  background: transparent;
 }
 .seret:focus-visible::-webkit-slider-thumb {
   outline: 3px solid var(--ink);
@@ -502,7 +508,7 @@ body {
   height: 84px;
   border: 0;
   border-radius: 50%;
-  background: linear-gradient(150deg, #e9f8f6, #8bd3cd);
+  background: transparent;
 }
 
 /* Halaman yang bagian atasnya gelap (LPJ) membuat logo di kepala ikut putih. */
@@ -662,5 +668,58 @@ body {
   .kerlip,
   .kabut {
     animation: none;
+  }
+}
+
+/* Perahu kertas di sungai landing (app/_landing/perahu.tsx): menghadap arah geraknya dan terayun pelan. */
+.perahu {
+  scale: var(--arah, 1) 1;
+  transform-origin: 50% 90%;
+  transition: scale 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+  animation: perahu 2.6s ease-in-out infinite;
+}
+@keyframes perahu {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .perahu {
+    animation: none;
+  }
+}
+
+/* Pembuka landing (app/_landing/pembuka.tsx). Hanya tampil bila skrip di <head>
+   memasang data-pembuka: kunjungan baru, di "/", tanpa reduced motion. */
+.pembuka {
+  display: none;
+}
+[data-pembuka] .pembuka {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--canvas);
+  /* Bila skrip halaman gagal dimuat, lapisan ini tetap terbuka sendiri. */
+  animation: pembuka-lepas 0.3s 6s forwards;
+}
+.pembuka > span {
+  position: relative;
+  /* Ruang untuk ekor huruf g, karena warnanya dari latar. */
+  padding-block: 0.2em;
+  color: transparent;
+  background-clip: text;
+  clip-path: inset(0 100% 0 0);
+}
+@keyframes pembuka-lepas {
+  to {
+    opacity: 0;
+    visibility: hidden;
   }
 }

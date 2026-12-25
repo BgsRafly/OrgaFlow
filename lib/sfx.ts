@@ -75,16 +75,16 @@ export function unlockAudio() {
   if (c && c.state === "suspended") void c.resume();
 }
 
-// Nama berkas dan volume tiap suara.
+// Nama berkas dan volume tiap suara. Suara panjang disimpan sebagai MP3 supaya unduhannya kecil.
 const FILES: Record<Sound, [string, number]> = {
-  hover: ["hover", 0.35],
-  click: ["click", 0.8],
-  success: ["success", 1],
-  toggleOn: ["toggle-on", 0.9],
-  toggleOff: ["toggle-off", 0.9],
-  open: ["open", 0.6],
-  error: ["error", 1],
-  theme: ["theme", 0.7],
+  hover: ["hover.wav", 0.35],
+  click: ["click.wav", 0.8],
+  success: ["success.mp3", 1],
+  toggleOn: ["toggle-on.wav", 0.9],
+  toggleOff: ["toggle-off.wav", 0.9],
+  open: ["open.wav", 0.6],
+  error: ["error.mp3", 1],
+  theme: ["theme.mp3", 0.7],
 };
 
 // Suara panjang (bass drop) dihentikan dulu bila dipicu lagi agar tidak menumpuk.
@@ -96,7 +96,7 @@ const decoded = new Map<Sound, Promise<AudioBuffer | null>>();
 function fetchSound(sound: Sound) {
   let p = raw.get(sound);
   if (!p) {
-    p = fetch(`/sfx/${FILES[sound][0]}.wav`)
+    p = fetch(`/sfx/${FILES[sound][0]}`)
       .then((r) => (r.ok ? r.arrayBuffer() : null))
       .catch(() => null);
     raw.set(sound, p);
@@ -104,9 +104,13 @@ function fetchSound(sound: Sound) {
   return p;
 }
 
-// Unduh semua berkas lebih awal agar klik pertama tidak terlambat.
+// Unduh semua berkas agar klik pertama tidak terlambat, tetapi baru setelah halaman selesai dimuat.
 export function preloadSfx() {
-  (Object.keys(FILES) as Sound[]).forEach((s) => void fetchSound(s));
+  load();
+  if (!enabled) return;
+  const mulai = () => setTimeout(() => (Object.keys(FILES) as Sound[]).forEach((s) => void fetchSound(s)), 1500);
+  if (document.readyState === "complete") mulai();
+  else window.addEventListener("load", mulai, { once: true });
 }
 
 function buffer(c: AudioContext, sound: Sound) {

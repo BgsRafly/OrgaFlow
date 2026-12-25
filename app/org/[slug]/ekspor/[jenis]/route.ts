@@ -51,7 +51,7 @@ export async function GET(
     const unit = new Map(units.map((u) => [u.id, u.name]));
     return csvResponse(
       `anggota-${slug}`,
-      ["Nama", "Peran", "Jabatan", "Unit", "Status"],
+      ["Nama", "Peran", "Jabatan", "Bidang", "Status"],
       people.map((p) => [
         p.name,
         p.role === "core_admin" ? "Inti Organisasi" : "Anggota",
@@ -81,7 +81,7 @@ export async function GET(
       (records.data ?? []).map((r) => [`${r.event_id}:${r.user_id}`, r.status]),
     );
     const rows = people
-      .filter((p) => p.active && p.role !== "core_admin")
+      .filter((p) => p.active)
       .map((p) => {
         const cells = ev.map(
           (e) => PART[rec.get(`${e.id}:${p.id}`) ?? ""] ?? "Belum mengisi",
@@ -171,7 +171,7 @@ export async function GET(
         .eq("committee_id", committee),
       db
         .from("committee_registrations")
-        .select("user_id, position_id, status, from_member, motive, created_at")
+        .select("*")
         .eq("committee_id", committee)
         .order("created_at"),
     ]);
@@ -182,10 +182,11 @@ export async function GET(
     );
     return csvResponse(
       `panitia-${slug}`,
-      ["Nama", "Seksi", "Status", "Asal", "Motivasi", "Mendaftar"],
+      ["Nama", "Sie", "Pilihan ke", "Status", "Asal", "Motivasi", "Mendaftar"],
       (regs.data ?? []).map((r) => [
         who(r.user_id),
         seksi.get(r.position_id) ?? "",
+        r.choice ?? 1,
         REG_STATUS[r.status]?.label ?? r.status,
         r.from_member ? "Anggota" : "Umum",
         r.motive,
@@ -195,7 +196,7 @@ export async function GET(
   }
 
   if (jenis === "lpj") {
-    if (!c.canManageSome) return deny("Hanya inti proker dan Inti Organisasi.");
+    if (!c.canManageSome) return deny("Hanya pengurus proker dan Inti Organisasi.");
     const [subs, programs] = await Promise.all([
       db
         .from("lpj_submissions")

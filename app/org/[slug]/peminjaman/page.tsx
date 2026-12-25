@@ -1,3 +1,4 @@
+import { Buka } from "@/app/_components/buka";
 import { EmptyLine } from "@/app/_app/shell";
 import {
   addResourceAction,
@@ -46,10 +47,12 @@ export default function PeminjamanPage({
         const res = resources.data ?? [];
         const all = (loans.data ?? []) as LoanRow[];
         const rname = new Map(res.map((r) => [String(r.id), r.name]));
-        const who = await names(
-          db,
-          all.map((l) => l.borrower),
-        );
+        const [nama, anggota] = await Promise.all([
+          names(db, all.map((l) => l.borrower)),
+          db.from("organization_members").select("user_id").eq("organization_id", org.id),
+        ]);
+        const dalam = new Set((anggota.data ?? []).map((m) => m.user_id));
+        const who = (id: string) => `${nama(id)}${dalam.has(id) ? "" : " (umum)"}`;
         const resourceName = (id: string) => rname.get(id) ?? "Barang";
         const mine = all.filter((l) => l.borrower === uid);
         const queue = all.filter(
@@ -77,7 +80,7 @@ export default function PeminjamanPage({
                       : "xl:col-span-2"
                   }
                 >
-                  <h2 className="text-xl font-bold">
+                  <h2 className="text-lg font-bold">
                     Menunggu keputusan ({queue.length})
                   </h2>
                   <p className="mt-1 text-sm text-ink-2">
@@ -97,7 +100,7 @@ export default function PeminjamanPage({
 
               {org.status === "active" && usable.length > 0 && (
                 <Card>
-                  <h2 id="buat" className="scroll-mt-24 text-xl font-bold">
+                  <h2 id="buat" className="scroll-mt-24 text-lg font-bold">
                     Ajukan pinjam
                   </h2>
                   <ActForm
@@ -150,7 +153,7 @@ export default function PeminjamanPage({
               )}
 
               <Card>
-                <h2 className="text-xl font-bold">Pinjamanku</h2>
+                <h2 className="text-lg font-bold">Pinjamanku</h2>
                 <div className="mt-3">
                   <LoanList rows={mine} resourceName={resourceName} uid={uid} />
                 </div>
@@ -158,7 +161,7 @@ export default function PeminjamanPage({
 
               {isCore && (
                 <Card>
-                  <h2 className="text-xl font-bold">Sedang berjalan</h2>
+                  <h2 className="text-lg font-bold">Sedang berjalan</h2>
                   <div className="mt-3">
                     <LoanList
                       rows={running}
@@ -172,7 +175,7 @@ export default function PeminjamanPage({
               )}
 
               <Card className="xl:col-span-2">
-                <h2 className="text-xl font-bold">Daftar barang dan ruangan</h2>
+                <h2 className="text-lg font-bold">Daftar barang dan ruangan</h2>
                 {res.length === 0 ? (
                   <EmptyLine
                     icon="package"
@@ -227,10 +230,7 @@ export default function PeminjamanPage({
                   </ul>
                 )}
                 {isCore && org.status === "active" && (
-                  <details className="mt-5">
-                    <summary className="cursor-pointer font-semibold text-teal-strong">
-                      Tambah barang atau ruangan
-                    </summary>
+                  <Buka jenis="utama" label="Tambah barang atau ruangan" className="mt-5">
                     <ActForm
                       action={addResourceAction}
                       submit="Tambah"
@@ -285,10 +285,11 @@ export default function PeminjamanPage({
                       />
                     </ActForm>
                     <p className="mt-2 text-sm text-ink-3">
-                      Barang aktif bisa dipinjam pengguna umum yang diterima di
-                      kepanitiaan organisasi ini. Ruangan hanya untuk anggota.
+                      {org.public_services
+                        ? "Barang aktif bisa diajukan pengguna umum, dan kamu yang memutuskan. Ruangan hanya untuk anggota."
+                        : "Barang ini hanya untuk anggota dan panitia. Buka untuk umum lewat Pengaturan."}
                     </p>
-                  </details>
+                  </Buka>
                 )}
               </Card>
             </div>
