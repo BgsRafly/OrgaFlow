@@ -508,7 +508,15 @@ details[open] > summary.cair-teal {
 
 /* Isi halaman mengisi layar sampai sekitar 2.100 px, kecuali bagian `bleed` yang selebar layar. */
 .isi > :not(.bleed) {
-  max-width: 112rem;
+  /* 100% dulu: tanpa ini aturan ini menimpa max-w-full dan deret tab melewati layar ponsel. */
+  max-width: min(100%, 112rem);
+}
+
+/* Isi kolom boleh menyusut, supaya deret yang bisa digeser tidak melebarkan kolomnya di ponsel. */
+@layer base {
+  .isi .grid > * {
+    min-width: 0;
+  }
 }
 
 /* Penggeser waktu: pipa air dengan tetes sebagai pegangan. */

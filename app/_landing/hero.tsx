@@ -91,7 +91,7 @@ export function Hero() {
   }, []);
 
   return (
-    <section ref={root} className="relative flex h-[100svh] min-h-[680px] flex-col overflow-hidden pt-24 md:pt-28">
+    <section ref={root} className="relative flex h-[100svh] min-h-[740px] md:min-h-[680px] flex-col overflow-hidden pt-24 md:pt-28">
       <div data-judul className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2 px-5 md:px-[4.4vw]">
         <h1 className="text-[clamp(2.7rem,7.6vw,7.6rem)] font-bold leading-[0.92] tracking-[-0.035em]">
           Semua urusan, <span className="whitespace-nowrap">satu arus.</span>
@@ -108,8 +108,8 @@ export function Hero() {
         <Water scene={SCENE} live={air} />
         <div
           ref={rows}
-          className="relative grid h-full transition-[grid-template-rows] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none"
-          style={{ gridTemplateRows: ALIRAN.map((_, i) => (i === pick ? "3.4fr" : "1fr")).join(" ") }}
+          className="relative grid h-full [--buka:4.4fr] transition-[grid-template-rows] duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none md:[--buka:3.4fr]"
+          style={{ gridTemplateRows: ALIRAN.map((_, i) => (i === pick ? "var(--buka)" : "1fr")).join(" ") }}
         >
           {ALIRAN.map((a, i) => {
             const on = i === pick;
@@ -127,13 +127,13 @@ export function Hero() {
                     type="button"
                     aria-expanded={on}
                     onFocus={(e) => e.currentTarget.matches(":focus-visible") && setPick(i)}
-                    className={`display absolute top-1/2 origin-left whitespace-nowrap text-[clamp(3.2rem,9vw,9rem)] font-bold leading-none tracking-[-0.03em] transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${on ? "max-md:-translate-y-[125%] md:-translate-y-1/2" : "-translate-y-1/2 scale-[0.42]"}`}
+                    className={`display absolute top-1/2 origin-left whitespace-nowrap text-[clamp(3.2rem,9vw,9rem)] font-bold leading-none tracking-[-0.03em] transition-transform duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${on ? "max-md:-translate-y-[195%] md:-translate-y-1/2" : "-translate-y-1/2 scale-[0.42]"}`}
                   >
                     {a.name}
                   </button>
                   <div
                     inert={!on}
-                    className={`absolute left-5 right-5 top-1/2 transition-[opacity,translate] duration-500 ease-[var(--ease-out)] max-md:mt-3 md:left-[56%] md:right-[4.4vw] md:-translate-y-1/2 ${on ? "delay-200" : "translate-x-10 opacity-0"}`}
+                    className={`absolute left-5 right-5 top-1/2 transition-[opacity,translate] duration-500 ease-[var(--ease-out)] max-md:-mt-9 md:left-[56%] md:right-[4.4vw] md:-translate-y-1/2 ${on ? "delay-200" : "translate-x-10 opacity-0"}`}
                   >
                     <p className="max-w-[34ch] text-[17px] font-medium leading-6 md:text-[clamp(1.15rem,1.7vw,1.6rem)] md:leading-[1.35]">{a.text}</p>
                     <LinkButton href={`/daftar?sebagai=${a.as}`} variant="secondary" className="mt-4 md:mt-6">
