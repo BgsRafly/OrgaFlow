@@ -11,7 +11,7 @@ import { BackLink, Badge, Card, PageHead } from "@/app/demo/_ui";
 import { CheckinForm } from "@/app/org/[slug]/rapat/[id]/checkin";
 import { fmtDateTime, getSession } from "@/lib/org";
 
-export const metadata: Metadata = { title: "Undangan — OrgaFlow" };
+export const metadata: Metadata = { title: "Undangan" };
 
 /**
  * Tujuan semua tautan undangan dan QR absen. Anggota diteruskan ke ruang organisasinya;

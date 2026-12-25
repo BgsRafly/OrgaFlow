@@ -19,7 +19,7 @@ const familjen = Familjen_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "OrgaFlow — Semua urusan, satu arus",
+  title: { default: "OrgaFlow", template: "%s | OrgaFlow" },
   description:
     "OrgaFlow membantu organisasi mengalirkan program kerja, rapat, kepanitiaan, peminjaman, toko, dan laporannya, sekaligus membuka kepanitiaannya untuk umum.",
 };

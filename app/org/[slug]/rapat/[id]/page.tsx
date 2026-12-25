@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Buka } from "@/app/_components/buka";
 import { Download, PrintLink } from "@/app/_components/download";
 import { EmptyLine } from "@/app/_app/shell";
@@ -23,6 +24,8 @@ import { checkinLink, qrSvg } from "@/lib/qr";
 import { CheckinForm } from "./checkin";
 import { Inactive, OrgPage } from "../../_page";
 import { PeoplePicker } from "../../proker/people";
+
+export const metadata: Metadata = { title: "Detail agenda" };
 
 const RSVP = {
   pending: { label: "Belum menjawab", tone: "warn" },

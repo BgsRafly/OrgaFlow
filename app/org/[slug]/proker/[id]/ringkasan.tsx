@@ -1,8 +1,10 @@
 import { io } from "next/cache";
 import Link from "next/link";
 import { Antrean, type BarisAntrean } from "@/app/_app/tugas-fokus";
+import { Icon } from "@/app/_components/icon";
 import { Fokus, Papan, Petak, TOMBOL_FOKUS, TOMBOL_FOKUS_2 } from "@/app/_components/papan";
 import { fmtDate, fmtDateTime, fmtRp, names } from "@/lib/org";
+import { perluPerhatian } from "@/lib/perhatian";
 import type { BagianProps } from "./bagian";
 
 const hariIni = (now: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(now);
@@ -29,7 +31,8 @@ export async function Ringkasan({ c, p }: BagianProps) {
     urus && on("lpj") ? db.from("lpj_submissions").select("id", hitung).eq("program_id", p.id).neq("status", "rejected") : nol,
   ]);
   const ketua = (inti.data ?? []).find((x) => x.is_lead)?.user_id;
-  const who = await names(db, [ketua]);
+  const [who, perhatian] = await Promise.all([names(db, [ketua]), perluPerhatian(db, org.id, [p], now)]);
+  const alasan = perhatian.get(p.id);
   const orang = (inti.data?.length ?? 0) + (ikut.count ?? 0);
   const posisi = proker.find((x) => x.id === p.id)?.posisi;
   const selesai = p.status === "completed";
@@ -55,6 +58,13 @@ export async function Ringkasan({ c, p }: BagianProps) {
 
   return (
     <Papan>
+      {alasan && (
+        <Link href={`${base}/tugas`} className="press flex min-h-11 items-center gap-3 rounded-[24px] bg-warn-bg px-5 py-3 text-warn md:col-span-2 xl:col-span-12">
+          <Icon name="warn" size={20} className="shrink-0" />
+          <span className="min-w-0 flex-1 leading-6"><strong className="font-bold">Perlu perhatian.</strong> {alasan}.</span>
+          <Icon name="chevronRight" size={18} className="shrink-0" />
+        </Link>
+      )}
       <Fokus
         className="xl:col-span-8"
         judul={lewat ? "Proker ini sudah terlaksana" : h === null ? "Tanggal hari H belum diatur" : h === 0 ? "Hari ini hari H" : `Tinggal ${h} hari menuju hari H`}

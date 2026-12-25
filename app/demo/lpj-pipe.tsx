@@ -18,7 +18,7 @@ export function LpjPipe({ stage, dark = false, labels = true }: { stage: number;
         <ol className="mt-2 grid grid-cols-4 gap-1 text-xs">
           {LPJ_STAGES.map((s, i) => (
             <li key={s} className="min-w-0">
-              <p className="truncate font-semibold">{s}</p>
+              <p className="font-semibold leading-4 max-sm:min-h-8">{s}</p>
               <p className={i + 1 === stage ? `font-semibold ${dark ? "text-white" : "text-teal-strong"}` : dark ? "text-white/90" : "text-ink-3"}>{i + 1 < stage ? "Disetujui" : i + 1 === stage ? "Memeriksa" : "Menunggu"}</p>
             </li>
           ))}

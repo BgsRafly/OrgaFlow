@@ -15,4 +15,4 @@ export const REVIEWER: Record<string, string> = {
   lainnya: "Inti Organisasi lain",
 };
 
-export type Stage = { name: string; reviewer: string; due_days: number };
+export type Stage = { name: string; reviewer: string; due_days: number; checklist?: string[] };

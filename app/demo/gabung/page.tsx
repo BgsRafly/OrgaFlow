@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import { PageHead } from "../_ui";
 import { DaftarOrganisasi } from "./daftar";
+
+export const metadata: Metadata = { title: "Gabung organisasi" };
 
 export default function DemoGabung() {
   return (

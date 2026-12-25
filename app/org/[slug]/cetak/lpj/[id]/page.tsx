@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PrintButton } from "@/app/_components/print-button";
 import { BackLink } from "@/app/demo/_ui";
 import { fmtDate, fmtDateTime, fmtRp, names } from "@/lib/org";
 import { OrgPage } from "../../../_page";
 import { LPJ_STATUS, REVIEWER } from "../../../lpj/labels";
+
+export const metadata: Metadata = { title: "Lembar pengesahan LPJ" };
 
 const DECISION: Record<string, string> = {
   approve: "Disetujui",

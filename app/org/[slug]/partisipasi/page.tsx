@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Buka } from "@/app/_components/buka";
 import { Download } from "@/app/_components/download";
 import {
@@ -12,6 +13,8 @@ import { Badge, Card, PageHead } from "@/app/demo/_ui";
 import { sebutBidang } from "@/lib/bidang";
 import { divisions, fmtDate, fmtDateTime, members } from "@/lib/org";
 import { Inactive, OrgPage } from "../_page";
+
+export const metadata: Metadata = { title: "Partisipasi" };
 
 const STATUS = [
   { value: "hadir", label: "Hadir" },

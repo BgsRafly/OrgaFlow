@@ -83,6 +83,52 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Bilah gulir: kapsul teal di jalur bening, tanpa tombol panah. Tepi beningnya membuat kapsul
+   tampak ramping, tetapi area yang bisa digenggam tetap selebar jalurnya. */
+:root {
+  --gulir: #4f9fa2;
+  --gulir-kuat: var(--teal-strong);
+}
+[data-theme="dark"] {
+  --gulir: #3f7f86;
+  --gulir-kuat: var(--mint);
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+html::-webkit-scrollbar {
+  width: 14px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+html::-webkit-scrollbar-track {
+  background: var(--canvas);
+}
+::-webkit-scrollbar-button {
+  display: none;
+}
+::-webkit-scrollbar-thumb {
+  min-height: 48px;
+  min-width: 48px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--gulir) padding-box;
+}
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--gulir-kuat);
+}
+/* Firefox tidak mengenal aturan di atas. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--gulir) transparent;
+  }
+}
+
 /* Ketukan langsung tanpa jeda 300 ms, dan label tombol tidak ikut terseleksi saat ditekan lama. */
 button,
 a,
@@ -121,6 +167,33 @@ input[type="file"]::file-selector-button {
   textarea,
   select {
     font-size: 16px !important;
+  }
+}
+
+/* Panah dropdown digambar sendiri: panah bawaan browser menempel ke tepi kanan dan tidak bisa digeser. */
+:root {
+  --panah: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234b5a68' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] {
+  --panah: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b9c5d3' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+select:not([multiple]) {
+  appearance: none;
+  padding-right: 44px;
+  background-image: var(--panah);
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 16px 16px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+select:disabled {
+  cursor: not-allowed;
+}
+@media (forced-colors: active) {
+  select:not([multiple]) {
+    appearance: auto;
+    background-image: none;
   }
 }
 
@@ -333,6 +406,12 @@ body {
   --air: #0f5e61;
   background: linear-gradient(135deg, #2c3b50, #1d2838);
   color: var(--ink);
+}
+select.cair-kaca:not([multiple]) {
+  background: var(--panah) right 16px center / 16px 16px no-repeat, linear-gradient(135deg, #fff, #edf2f3);
+}
+[data-theme="dark"] select.cair-kaca:not([multiple]) {
+  background: var(--panah) right 16px center / 16px 16px no-repeat, linear-gradient(135deg, #2c3b50, #1d2838);
 }
 .cair-bad {
   --air: var(--bad-bg);
@@ -635,7 +714,46 @@ details[open] > summary.cair-teal {
   }
 }
 
-/* Ilustrasi panel akun: air terjun mengalir, bintang dan lampu berkelip, kabut di kaki air terjun. */
+/* Warna pemandangan (components/Pemandangan.tsx). Ikut tema, kecuali dikunci dengan data-waktu di panel akun. */
+.pemandangan {
+  --pm-jauh: #cfe6e8;
+  --pm-dekat: #a3cfd1;
+  --pm-tebing: #24384a;
+  --pm-retak: #3e5f78;
+  --pm-ceruk: #1a2a39;
+  --pm-batu: #2f4a60;
+  --pm-siang: inline;
+  --pm-malam: none;
+}
+[data-theme="dark"] .pemandangan,
+.pemandangan[data-waktu="malam"] {
+  --pm-jauh: #1c3040;
+  --pm-dekat: #243f52;
+  --pm-tebing: #163240;
+  --pm-retak: #24485a;
+  --pm-ceruk: #0f2430;
+  --pm-batu: #1d3f50;
+  --pm-siang: none;
+  --pm-malam: inline;
+}
+.pemandangan[data-waktu="fajar"] {
+  --pm-jauh: #7f9ba1;
+  --pm-dekat: #55808a;
+  --pm-tebing: #24384a;
+  --pm-retak: #3e5f78;
+  --pm-ceruk: #1a2a39;
+  --pm-batu: #2f4a60;
+  --pm-siang: inline;
+  --pm-malam: none;
+}
+.pemandangan .siang {
+  display: var(--pm-siang);
+}
+.pemandangan .malam {
+  display: var(--pm-malam);
+}
+
+/* Pemandangan: air terjun mengalir, bintang dan lampu berkelip, kabut di kaki air terjun. */
 .terjun {
   animation: terjun 1.3s linear infinite;
 }
@@ -667,6 +785,136 @@ details[open] > summary.cair-teal {
   .terjun,
   .kerlip,
   .kabut {
+    animation: none;
+  }
+}
+
+.buih {
+  animation: buih 1.8s ease-in-out infinite;
+}
+@keyframes buih {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+/* Kapal di kaki halaman: berlayar, berbalik arah di ujung, terayun ombak, dan meninggalkan jejak air.
+   Titik nol gambarnya ada di tengah lambung, jadi semua putaran berporos di sana. */
+.kapal {
+  transform: translate(900px, 552px);
+  animation: kapal-layar 44s ease-in-out infinite;
+}
+@keyframes kapal-layar {
+  0% {
+    transform: translate(590px, 566px);
+  }
+  46%,
+  50% {
+    transform: translate(1080px, 556px);
+  }
+  96%,
+  100% {
+    transform: translate(590px, 566px);
+  }
+}
+/* Panel akun lebih sempit, jadi kapalnya berbalik sebelum tepi. */
+.pemandangan[data-waktu] .kapal {
+  transform: translate(940px, 552px);
+  animation-name: kapal-panel;
+}
+@keyframes kapal-panel {
+  0% {
+    transform: translate(660px, 562px);
+  }
+  46%,
+  50% {
+    transform: translate(1085px, 552px);
+  }
+  96%,
+  100% {
+    transform: translate(660px, 562px);
+  }
+}
+.kapal-arah {
+  animation: kapal-arah 44s ease-in-out infinite;
+}
+@keyframes kapal-arah {
+  0%,
+  46% {
+    transform: scaleX(1);
+  }
+  50%,
+  96% {
+    transform: scaleX(-1);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+.kapal-ayun {
+  animation: kapal-ayun 3.4s ease-in-out infinite;
+}
+@keyframes kapal-ayun {
+  0%,
+  100% {
+    transform: translateY(1px) rotate(-5deg);
+  }
+  30% {
+    transform: translateY(-5px) rotate(1deg);
+  }
+  55% {
+    transform: translateY(2px) rotate(6deg);
+  }
+  80% {
+    transform: translateY(-3px) rotate(0deg);
+  }
+}
+.kapal-bayang {
+  animation: kapal-bayang 3.4s ease-in-out infinite;
+}
+@keyframes kapal-bayang {
+  50% {
+    transform: skewX(9deg) scaleY(0.88);
+  }
+}
+.kapal-jejak {
+  opacity: 0;
+  animation: kapal-jejak 2.2s ease-out infinite;
+}
+@keyframes kapal-jejak {
+  0% {
+    transform: translateX(10px);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateX(-22px);
+    opacity: 0;
+  }
+}
+.kapal-bendera {
+  transform-box: fill-box;
+  transform-origin: right center;
+  animation: kapal-bendera 0.9s ease-in-out infinite alternate;
+}
+@keyframes kapal-bendera {
+  from {
+    transform: skewY(-9deg) scaleX(1);
+  }
+  to {
+    transform: skewY(10deg) scaleX(0.86);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .buih,
+  .kapal,
+  .pemandangan[data-waktu] .kapal,
+  .kapal-arah,
+  .kapal-ayun,
+  .kapal-bayang,
+  .kapal-jejak,
+  .kapal-bendera {
     animation: none;
   }
 }

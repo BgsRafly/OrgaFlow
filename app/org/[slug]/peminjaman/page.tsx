@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Buka } from "@/app/_components/buka";
 import { EmptyLine } from "@/app/_app/shell";
 import {
@@ -11,6 +12,8 @@ import { Badge, Card, PageHead } from "@/app/demo/_ui";
 import { names } from "@/lib/org";
 import { Inactive, OrgPage } from "../_page";
 import { LoanList, type LoanRow } from "./loan-list";
+
+export const metadata: Metadata = { title: "Peminjaman" };
 
 export default function PeminjamanPage({
   params,

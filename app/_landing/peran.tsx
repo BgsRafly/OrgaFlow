@@ -80,8 +80,9 @@ export function Peran() {
     });
   }, []);
 
+  // Kolam boleh meluber ke bawah: ombak di section berikutnya yang menutupnya.
   return (
-    <section ref={root} id="peran" className="relative overflow-hidden px-5 py-20 md:px-[4.4vw] lg:flex lg:min-h-[max(740px,min(62vw,920px))] lg:items-center lg:justify-end lg:py-14">
+    <section ref={root} id="peran" className="relative [clip-path:inset(0_0_-30%_0)] px-5 py-20 md:px-[4.4vw] lg:flex lg:min-h-[max(740px,min(62vw,920px))] lg:items-center lg:justify-end lg:py-14">
       <h2 className="text-4xl font-bold leading-none md:text-6xl lg:hidden">Satu akun, sesuai peranmu.</h2>
       {/* Desktop: kolam separuh, pusatnya di tepi kiri layar. */}
       <div

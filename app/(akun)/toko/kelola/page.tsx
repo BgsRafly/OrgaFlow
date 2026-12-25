@@ -5,7 +5,7 @@ import { BackLink, PageHead } from "@/app/demo/_ui";
 import { getSession } from "@/lib/org";
 import { DaftarPesanan } from "./pesanan";
 
-export const metadata: Metadata = { title: "Kelola pesanan — OrgaFlow" };
+export const metadata: Metadata = { title: "Kelola pesanan" };
 
 export default function KelolaPage() {
   return (

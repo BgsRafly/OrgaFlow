@@ -8,7 +8,7 @@ import { Baris, DaftarPadat, Saring } from "@/app/_components/saring";
 import { Badge, PageHead } from "@/app/demo/_ui";
 import { fmtDateTime, getSession } from "@/lib/org";
 
-export const metadata: Metadata = { title: "Notifikasi — OrgaFlow" };
+export const metadata: Metadata = { title: "Notifikasi" };
 
 const KIND: Record<string, string> = { pengingat: "Pengingat", persetujuan: "Persetujuan", kabar: "Kabar", pengumuman: "Pengumuman" };
 

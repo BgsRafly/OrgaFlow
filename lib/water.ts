@@ -77,6 +77,14 @@ export type Scene =
       /** Pusaran: batas warna dan riak melengkung menjadi spiral yang berputar. 0 = kolam biasa. */
       swirl?: number;
     }
+  | {
+      /** Permukaan laut dari samping: empat lapis ombak yang naik dari bawah mengikuti `progress`. */
+      kind: "ombak";
+      /** Tinggi muka air tiap lapis dari belakang ke depan (0 = atas, 1 = bawah). */
+      level: readonly [number, number, number, number];
+      /** Pengganti `level` di layar sempit (di bawah 768px). */
+      sempit?: readonly [number, number, number, number];
+    }
   | { kind: "vessel"; up?: boolean; radius: number; inset?: number; a: Rgb; b: Rgb };
 
 /** Nilai yang boleh diubah tiap frame (misalnya oleh ScrollTrigger). */
@@ -131,7 +139,7 @@ float rip(vec2 p){float h=0.;for(int i=0;i<${MAX_RIPPLES};i++){vec4 r=uRip[i];if
 struct F{float d;vec2 uv;vec3 col;float clr;};
 `;
 
-// Tiap adegan menyediakan `F field(vec2 p)`, `BEAD`, dan `float extra(vec2 p,F f)`.
+// Tiap adegan menyediakan `F field(vec2 p)`, `BEAD`, dan `float extra(vec2 p,F f)`. Ombak punya `main` sendiri.
 const SCENES: Record<Scene["kind"], string> = {
   streams: `
 #define N ${MAX_STREAMS}
@@ -231,6 +239,53 @@ F field(vec2 p){
  F f; f.d=d; f.uv=uUp>.5?p.yx:p; f.clr=0.;
  f.col=mix(uA,uBb,smoothstep(-.8,1.1,vn(p/vec2(90.,36.)-vec2(uFlow*.25,0.))*.8+(uUp>.5?c.y*.7:0.))); return f;}
 float extra(vec2 p,F f){return 0.;}
+`,
+  ombak: `
+uniform vec4 uLv; uniform float uGelap;
+// Puncak lebih runcing dari lembah dan tingginya tidak seragam, seperti ombak sungguhan.
+// Bercak buih: derau yang diputar dan dibengkokkan, supaya tidak tampak kotak-kotak.
+float bercak(vec2 q){ q+=vec2(vn(q*.45+3.1),vn(q*.45+8.7))*1.1; q=mat2(.79,.61,-.61,.79)*q; return vn(q)*.62+vn(mat2(.6,.8,-.8,.6)*q*2.1+5.)*.38; }
+float ombak(float x,float s,float k,float v){
+ float ph=x/(150.*k)-uT*v+s*2.1+.9*vn(vec2(x/(330.*k)-uT*.07,s*5.));
+ float a=.62+.38*vn(vec2(x/(520.*k)+s*3.,uT*.09));
+ return a*(sin(ph)-.24*cos(2.*ph))+.16*sin(x/(43.*k)+uT*(.6+v)+s)+.07*sin(x/(19.*k)-uT*1.3+s*4.);}
+void main(){
+ vec2 p=vec2(gl_FragCoord.x,uBot-gl_FragCoord.y)/uPx; float H=uRes.y, k=clamp(uRes.x/1280.,.5,1.15), rp=rip(p);
+ vec3 col=vec3(0.); float A=0.; float naik=uProg*uProg*(3.-2.*uProg);
+ for(int i=0;i<4;i++){
+  float f=float(i), z=f/3.; float lv=i==0?uLv.x:(i==1?uLv.y:(i==2?uLv.z:uLv.w));
+  float amp=mix(9.,30.,z)*mix(.75,1.,k), kk=k*mix(.62,1.25,z), v=(i==0||i==2?1.:-1.)*mix(.28,.5,z);
+  // Lapisan depan menyusul lapisan belakang.
+  float n=clamp(naik*1.3-z*.3,0.,1.);
+  float base=mix(H*1.06+amp,H*lv,n);
+  float d=p.y-base+amp*ombak(p.x,f*1.7+.4,kk,v)+rp*1.6*z;
+  // Bayangan lembut di air belakangnya.
+  if(A>0.) col*=1.-.20*exp(-max(-d,0.)/mix(12.,30.,z))*(1.-clamp(d*uPx+.5,0.,1.));
+  float a=clamp(d*uPx+.5,0.,1.); if(a<=0.) continue;
+  vec3 atas=i==0?vec3(.72,.90,.885):(i==1?vec3(.46,.785,.765):(i==2?vec3(.17,.60,.605):vec3(.047,.455,.465)));
+  vec3 bawah=i==0?vec3(.50,.81,.79):(i==1?vec3(.24,.66,.655):(i==2?vec3(.05,.49,.50):vec3(.035,.335,.365)));
+  float dalam=1.-exp(-max(d,0.)/(H*.26)); vec3 c=mix(atas,bawah,dalam);
+  // Riak permukaan: jaring cahaya yang pipih karena dilihat dari samping, makin lebar ke bawah.
+  float per=mix(5.,17.,clamp(d/(H*.5),0.,1.))*mix(.7,1.,z); vec2 q=vec2(p.x/(per*6.5),d/per);
+  float n1=vn(q+vec2(-uT*v*.55,uT*.10)+f*7.),n2=vn(q*vec2(1.35,1.2)+vec2(uT*.22,-uT*.13)+n1*.7+f*3.);
+  float jaring=pow(max(1.-abs(n1+n2)*1.9,0.),4.);
+  c+=(1.-c)*(jaring*.13*exp(-d/(H*.42))+max(n1,0.)*.035); c*=1.-max(-n2,0.)*.05;
+  // Air tipis di puncak tembus cahaya, lalu buih yang pecah-pecah.
+  c+=(1.-c)*.30*exp(-max(d,0.)/mix(9.,20.,z));
+  float b=bercak(vec2(p.x/11.-uT*v*1.8,d/5.5+f*11.)),b2=vn(vec2(p.x/70.-uT*v*.5,f*13.+uT*.12));
+  float buih=smoothstep(mix(2.2,4.2,z)+1.8*b2,.4,d)*.72+smoothstep(.10,.50,b+b2*.40)*exp(-max(d,0.)/mix(5.,11.,z))*.5;
+  c=mix(c,vec3(.965,.992,.99),clamp(buih,0.,1.)*mix(.6,1.,z));
+  c+=(1.-c)*clamp(rp,0.,2.)*.07*z;
+  col=A>0.?mix(col,c,a):c; A=max(A,a);
+ }
+ // Tepi bawah menyapu daratan: garis buih yang maju mundur.
+ float tepi=H-20.-6.*sin(uT*.55)+8.*ombak(p.x,9.3,k*.9,.18)-p.y;
+ float busa=smoothstep(7.,2.,tepi+2.5*vn(vec2(p.x/11.,uT*.3)))+.55*smoothstep(.0,.45,bercak(vec2(p.x/14.+uT*.1,tepi/7.)))*exp(-max(tepi,0.)/13.);
+ col=mix(col,vec3(.965,.992,.99),clamp(busa,0.,1.)*.9);
+ A*=clamp(tepi*uPx+.5,0.,1.);
+ col*=mix(1.,.72,uGelap);
+ gl_FragColor=vec4(col*A,A);
+}
 `,
 };
 
@@ -366,7 +421,7 @@ function program(kind: Scene["kind"]): Program | null | "tunggu" {
   if (!p) {
     p = g.createProgram()!;
     g.attachShader(p, make(g.VERTEX_SHADER, VERT));
-    g.attachShader(p, make(g.FRAGMENT_SHADER, COMMON + SCENES[kind] + MAIN));
+    g.attachShader(p, make(g.FRAGMENT_SHADER, COMMON + SCENES[kind] + (kind === "ombak" ? "" : MAIN)));
     g.bindAttribLocation(p, 0, "a");
     g.linkProgram(p);
     building.set(kind, p);
@@ -508,6 +563,9 @@ function draw(e: Entry, now: number): boolean {
     g.uniform1f(u("uBand"), v.band);
     g.uniform4f(u("uShape"), ...(scene.shape ?? ([0, 0, 0, 2] as const)));
     g.uniform1f(u("uSwirl"), scene.swirl ?? 0);
+  } else if (scene.kind === "ombak") {
+    g.uniform4f(u("uLv"), ...((w < 768 && scene.sempit) || scene.level));
+    g.uniform1f(u("uGelap"), dark ? 1 : 0);
   } else {
     g.uniform1f(u("uUp"), scene.up ? 1 : 0);
     g.uniform1f(u("uRad"), scene.radius);
@@ -566,6 +624,11 @@ function plain(e: Entry) {
       ctx.beginPath();
       ctx.ellipse(scene.cx * w, scene.cy * h, R[0] * k, R[1] * k, 0, 0, Math.PI * 2);
       ctx.fill();
+    });
+  } else if (scene.kind === "ombak") {
+    [AIR.muda, AIR.mint, AIR.teal, AIR.dalam].forEach((c, i) => {
+      ctx.fillStyle = css(c);
+      ctx.fillRect(0, h * (1 - (1 - ((w < 768 && scene.sempit) || scene.level)[i]) * v.progress), w, h);
     });
   } else {
     ctx.fillStyle = css(scene.a);

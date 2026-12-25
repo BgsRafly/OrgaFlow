@@ -48,12 +48,15 @@ export function DemoForm({
     const next: Record<string, string> = {};
     for (const f of fields) {
       if (f.required !== false && !String(fd.get(f.name) ?? "").trim()) {
-        next[f.name] = `Isi ${f.label.toLowerCase()}.`;
+        next[f.name] = `Isi ${f.label.replace(/ \(.*\)$/, "").toLowerCase()}.`;
       }
     }
     setErrors(next);
     if (Object.keys(next).length > 0) {
       play("error");
+      // Bawa ke isian pertama yang perlu diperbaiki.
+      const salah = fields.find((f) => next[f.name]);
+      if (salah) document.getElementById(`d-${salah.name}`)?.focus();
       return;
     }
     play("success");

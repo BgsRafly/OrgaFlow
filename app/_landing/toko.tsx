@@ -7,7 +7,7 @@ import { Icon } from "../_components/icon";
 import { Water } from "../_components/water";
 import { AIR, live, type Scene } from "@/lib/water";
 
-// Foto dari Freepik (lisensi gratis dengan atribusi, tercantum di bawah section), diubah ke WebP.
+// Foto dari Freepik (lisensi gratis dengan atribusi, tercantum di footer), diubah ke WebP.
 const BARANG = [
   { src: "/merch/kaus.webp", alt: "Tiga kaus polos terlipat", nama: "Kaus" },
   { src: "/merch/hoodie.webp", alt: "Perempuan memakai hoodie cokelat", nama: "Hoodie" },
@@ -207,13 +207,6 @@ export function Toko() {
           </div>
         </div>
       </div>
-      <p className="mx-auto mt-4 max-w-[78rem] text-center text-xs text-ink-3">
-        Foto oleh{" "}
-        <a className="underline" href="https://www.freepik.com" rel="noopener noreferrer" target="_blank">
-          Freepik
-        </a>
-        , rawpixel.com, dan qalebstudio di Freepik.
-      </p>
     </section>
   );
 }

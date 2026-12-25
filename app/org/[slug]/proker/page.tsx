@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { Buka } from "@/app/_components/buka";
+import { io } from "next/cache";
 import Link from "next/link";
 import { createProgramAction } from "@/app/_actions/org";
 import { ActForm } from "@/app/_components/act";
@@ -7,9 +9,12 @@ import { Empty } from "@/app/_app/shell";
 import { Baris, DaftarPadat, Saring } from "@/app/_components/saring";
 import { Badge, PageHead, Progress } from "@/app/demo/_ui";
 import { divisions, fmtDate, fmtRp, members } from "@/lib/org";
+import { perluPerhatian } from "@/lib/perhatian";
 import { Inactive, OrgPage } from "../_page";
 import { TimPicker } from "./people";
 import { PROGRAM_STATUS } from "./labels";
+
+export const metadata: Metadata = { title: "Proker" };
 
 export default function ProkerList({
   params,
@@ -23,11 +28,13 @@ export default function ProkerList({
         const { data } = await db
           .from("programs")
           .select(
-            "id, name, status, progress, next_step, event_on, budget, division_id",
+            "id, name, status, progress, next_step, event_on, ends_on, updated_at, budget, division_id",
           )
           .eq("organization_id", org.id)
           .order("created_at", { ascending: false });
         const list = data ?? [];
+        await io();
+        const perhatian = await perluPerhatian(db, org.id, list, new Date().getTime());
         const [people, units] = isCore
           ? await Promise.all([members(db, org.id), divisions(db, org.id)])
           : [[], []];
@@ -143,16 +150,17 @@ export default function ProkerList({
                       className="group relative grid gap-2 px-4 py-3.5 transition-colors hover:bg-mint/10 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,0.8fr)] md:items-center md:gap-6 md:px-5"
                     >
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <Link
                             href={`/org/${org.slug}/proker/${p.id}`}
-                            className="truncate font-bold after:absolute after:inset-0 group-hover:text-teal-strong"
+                            className="max-w-full truncate font-bold after:absolute after:inset-0 group-hover:text-teal-strong"
                           >
                             {p.name}
                           </Link>
                           <Badge tone={PROGRAM_STATUS[p.status]?.tone ?? "neutral"}>
                             {PROGRAM_STATUS[p.status]?.label ?? p.status}
                           </Badge>
+                          {perhatian.has(p.id) && <Badge tone="bad">Perlu perhatian</Badge>}
                         </div>
                         <p className="mt-0.5 truncate text-sm text-ink-3">
                           {[
@@ -164,7 +172,7 @@ export default function ProkerList({
                             .join(" · ") || "Tanggal belum diatur"}
                         </p>
                         <p className="mt-0.5 truncate text-sm text-ink-2">
-                          {p.next_step || "Langkah berikutnya belum ditulis"}
+                          {perhatian.get(p.id) || p.next_step || "Langkah berikutnya belum ditulis"}
                         </p>
                       </div>
                       <div className="flex items-center gap-3">

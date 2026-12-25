@@ -10,7 +10,7 @@ import { ORG_TYPES } from "@/lib/auth-shared";
 import { fmtDate, getSession } from "@/lib/org";
 import { LAMARAN, type Lamaran, type OrgTerbuka } from "@/lib/rekrutmen";
 
-export const metadata: Metadata = { title: "Gabung organisasi — OrgaFlow" };
+export const metadata: Metadata = { title: "Gabung organisasi" };
 
 export default function GabungPage() {
   return (

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Buka } from "@/app/_components/buka";
 import Link from "next/link";
 import { addDivisionsAction, deleteDivisionAction, saveDivisionAction } from "@/app/_actions/org";
@@ -8,6 +9,8 @@ import { Card, PageHead } from "@/app/demo/_ui";
 import { bisaPimpin } from "@/lib/bidang";
 import { divisions, members } from "@/lib/org";
 import { Inactive, OrgPage } from "../_page";
+
+export const metadata: Metadata = { title: "Bidang" };
 
 type Orang = Awaited<ReturnType<typeof members>>[number];
 type Bidang = Awaited<ReturnType<typeof divisions>>[number];

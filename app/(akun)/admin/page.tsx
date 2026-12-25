@@ -6,7 +6,7 @@ import { PageHead } from "@/app/demo/_ui";
 import { getCurrentUser } from "@/lib/session";
 import { AntreanAdmin } from "./queue";
 
-export const metadata: Metadata = { title: "Verifikasi organisasi — OrgaFlow" };
+export const metadata: Metadata = { title: "Verifikasi organisasi" };
 
 export default function AdminPage() {
   return (

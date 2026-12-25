@@ -1,40 +1,87 @@
-<<<<<<< HEAD
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OrgaFlow
 
-## Getting Started
+Aplikasi web untuk menjalankan kegiatan dan administrasi organisasi di satu tempat: proker, rapat, kepanitiaan, peminjaman barang, merchandise, sampai LPJ yang disetujui bertahap.
 
-First, run the development server:
+Cocok untuk himpunan, UKM, OSIS, komunitas, karang taruna, yayasan, dan organisasi lain.
+
+## Fitur utama
+
+| Modul | Yang bisa dilakukan |
+|---|---|
+| Proker | Tim dan sie, tugas bertenggat, progres, catatan hambatan dan evaluasi, penanda "perlu perhatian" |
+| LPJ | Unggah berkas, pemeriksaan bertahap sesuai jabatan, checklist tiap tahap, revisi berversi, lembar pengesahan siap cetak |
+| Rapat dan acara | Undangan, jawaban kehadiran, notulen |
+| Kepanitiaan | Buka pendaftaran, pilih sampai tiga sie, seleksi, terima |
+| Peminjaman | Ajukan barang atau ruangan; jadwal yang bentrok ditolak otomatis |
+| Toko | Merchandise tiap proker, pesanan, konfirmasi penjual |
+| Partisipasi | Isi kehadiran kegiatan dan rekapnya |
+| Anggota | Kode undangan, open recruitment, bidang, jabatan |
+
+## Peran
+
+Peran bertingkat: yang di atas bisa melakukan semua yang bisa dilakukan peran di bawahnya.
+
+1. **Umum**: mendaftar panitia, meminjam barang, berbelanja, melamar jadi anggota.
+2. **Anggota**: ikut proker, rapat, dan kegiatan organisasinya.
+3. **Inti Organisasi**: mengelola anggota, proker, persetujuan, dan pengaturan.
+
+Ketua, koordinator, dan anggota proker adalah tugas di proker tertentu, bukan peran akun. **Super Admin** memverifikasi organisasi yang baru mendaftar.
+
+## Teknologi
+
+- Next.js 16 (App Router, Server Actions), React 19, TypeScript
+- Tailwind CSS 4, GSAP, dan WebGL untuk animasi air
+- Supabase: PostgreSQL, Auth, Storage
+
+Hak akses ditegakkan di database lewat Row Level Security dan fungsi PostgreSQL, bukan hanya di tampilan.
+
+## Coba tanpa akun
+
+Buka `/demo`. Isinya data contoh, dan perannya bisa diganti untuk melihat tampilan Umum, Anggota, Inti Organisasi, dan Super Admin. Perubahan di demo hilang saat halaman dimuat ulang.
+
+## Menjalankan di komputer sendiri
+
+Butuh Node.js 20.9 atau lebih baru.
 
 ```bash
+git clone https://github.com/BgsRafly/OrgaFlow.git
+cd OrgaFlow
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka http://localhost:3000. Halaman depan dan `/demo` langsung jalan tanpa Supabase.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Menyambungkan database
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Buat proyek di [Supabase](https://supabase.com).
+2. Salin `.env.example` menjadi `.env.local`, lalu isi URL dan anon key proyekmu. Jangan pernah memasukkan service role key.
+3. Buka SQL Editor di Supabase, lalu jalankan semua berkas di `supabase/migrations` **berurutan dari `0001`**, satu berkas sekali jalan.
+4. Jalankan ulang `npm run dev`, lalu daftar akun di `/daftar`.
 
-## Learn More
+Untuk menjadikan sebuah akun Super Admin, jalankan ini di SQL Editor:
 
-To learn more about Next.js, take a look at the following resources:
+```sql
+update public.profiles set is_platform_admin = true
+where id = (select id from auth.users where email = 'email-akunmu');
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Versi produksi
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run build
+npm start
+```
 
-## Deploy on Vercel
+## Susunan folder
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-=======
-# OrgaFlow
->>>>>>> a6e9a6511dfdd228df91a2f09944f7345102166b
+```
+app/(auth)        masuk, daftar, atur ulang kata sandi
+app/(akun)        halaman akun pribadi: beranda, tugas, panitia, pinjam, toko, profil
+app/org/[slug]    ruang kerja organisasi
+app/demo          demo dengan data contoh
+app/_actions      server action
+components        bagian halaman depan
+lib               akses data, sesi, dan fungsi bantu
+supabase          migrasi database
+```

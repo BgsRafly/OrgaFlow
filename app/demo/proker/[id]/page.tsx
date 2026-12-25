@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { PROKERS } from "@/lib/demo-data";
 import { Kerangka } from "./kerangka";
 import { Ringkasan } from "./ringkasan";
+
+export const metadata: Metadata = { title: "Ringkasan proker" };
 
 export function generateStaticParams() {
   return PROKERS.map((p) => ({ id: p.id }));

@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import { PageHead } from "../_ui";
 import { Shop } from "./shop";
+
+export const metadata: Metadata = { title: "Toko" };
 
 export default function DemoToko() {
   return (

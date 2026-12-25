@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { PageHead } from "../_ui";
 import { InviteCode } from "./invite-code";
 import { Members } from "./members";
 import { Rekrutmen } from "./rekrutmen";
+
+export const metadata: Metadata = { title: "Anggota" };
 
 export default function DemoAnggota() {
   return (

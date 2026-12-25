@@ -8,7 +8,7 @@ import { PageHead } from "@/app/demo/_ui";
 import { fmtDateTime } from "@/lib/org";
 import { loadTasks, type Task } from "@/lib/tasks";
 
-export const metadata: Metadata = { title: "Tugasku — OrgaFlow" };
+export const metadata: Metadata = { title: "Tugasku" };
 
 
 /** Jenis tugas: urutan tampil, ikon, dan kata kerja tombolnya. */

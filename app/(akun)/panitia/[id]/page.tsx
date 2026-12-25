@@ -10,7 +10,7 @@ import { BackLink, Badge, Card, PageHead } from "@/app/demo/_ui";
 import { REG_STATUS } from "@/app/org/[slug]/kepanitiaan/labels";
 import { fmtDate, fmtDateTime, getSession } from "@/lib/org";
 
-export const metadata: Metadata = { title: "Daftar kepanitiaan — OrgaFlow" };
+export const metadata: Metadata = { title: "Daftar kepanitiaan" };
 
 export default function CommitteePage({ params }: PageProps<"/panitia/[id]">) {
   return (

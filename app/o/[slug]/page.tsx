@@ -13,7 +13,7 @@ export function generateStaticParams() {
   return [{ slug: PUBLIC_ORG.slug }];
 }
 
-export const metadata: Metadata = { title: "Profil organisasi — OrgaFlow" };
+export const metadata: Metadata = { title: "Profil organisasi" };
 
 // Halaman publik organisasi (data contoh). Hanya memuat info yang boleh dilihat umum.
 export default function PublicOrg(props: PageProps<"/o/[slug]">) {
@@ -34,8 +34,8 @@ async function Content({ params }: { params: PageProps<"/o/[slug]">["params"] })
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-5 md:px-8">
           <Logo />
           <ThemeToggle className="ml-auto mr-3" />
-          <Link href="/daftar?sebagai=organisasi" className="cair cair-teal press inline-flex h-11 items-center px-5 text-[15px] font-semibold">
-            Daftarkan organisasimu
+          <Link href="/daftar?sebagai=organisasi" className="cair cair-teal press inline-flex h-11 shrink-0 items-center px-5 text-[15px] font-semibold">
+            Daftarkan<span className="max-sm:sr-only">&nbsp;organisasimu</span>
           </Link>
         </div>
       </header>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AuthShell } from "@/app/_components/auth-shell";
 import { ResetRequestForm } from "./reset-request-form";
 
-export const metadata: Metadata = { title: "Lupa kata sandi — OrgaFlow" };
+export const metadata: Metadata = { title: "Lupa kata sandi" };
 
 export default function LupaSandiPage() {
   return (

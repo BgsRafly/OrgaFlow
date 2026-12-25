@@ -9,6 +9,7 @@ import { Fokus, Langkah, Papan, Petak, PitaStatus, TOMBOL_FOKUS, TOMBOL_FOKUS_2 
 import { Badge, Progress } from "@/app/demo/_ui";
 import type { Tone } from "@/lib/demo-data";
 import { fmtDate, fmtDateTime, names, type OrgCtx } from "@/lib/org";
+import { perluPerhatian } from "@/lib/perhatian";
 import type { Task } from "@/lib/tasks";
 import { PROGRAM_STATUS } from "./proker/labels";
 
@@ -17,10 +18,10 @@ import { PROGRAM_STATUS } from "./proker/labels";
 // dan layanan umum ada di beranda akun (/beranda).
 
 export type BerandaProps = { c: OrgCtx; tasks: Task[]; now: number };
-type Proker = { id: string; name: string; status: string; progress: number; next_step: string; event_on: string | null };
+type Proker = { id: string; name: string; status: string; progress: number; next_step: string; event_on: string | null; ends_on?: string | null; updated_at?: string };
 type Agenda = { id: string; title: string; kind: string; starts_at: string; place: string; cancelled: boolean };
 
-const PROKER = "id, name, status, progress, next_step, event_on";
+const PROKER = "id, name, status, progress, next_step, event_on, ends_on, updated_at";
 const KEHADIRAN = [
   { value: "hadir", label: "Hadir" },
   { value: "izin", label: "Izin" },
@@ -92,14 +93,14 @@ function DaftarAgenda({ list, base, now, jawab, judul, className }: { list: Agen
   );
 }
 
-function BarisProker({ list, base }: { list: Proker[]; base: string }) {
+function BarisProker({ list, base, perhatian }: { list: Proker[]; base: string; perhatian?: Map<string, string> }) {
   return (
     <ul className="divide-y divide-line">
       {list.map((p) => (
         <li key={p.id} className="relative grid grid-cols-[minmax(0,1fr)_3rem] items-center gap-x-4 gap-y-2 py-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_3rem]">
           <div className="min-w-0">
             <Link href={`${base}/proker/${p.id}`} className="block font-semibold after:absolute after:inset-0 hover:text-teal-strong">{p.name}</Link>
-            <p className="text-sm text-ink-2">{p.next_step || "Langkah berikutnya belum ditulis"}</p>
+            {perhatian?.has(p.id) ? <p className="text-sm font-semibold text-warn">Perlu perhatian: {perhatian.get(p.id)}</p> : <p className="text-sm text-ink-2">{p.next_step || "Langkah berikutnya belum ditulis"}</p>}
           </div>
           <div className="order-last col-span-2 sm:order-none sm:col-span-1"><Progress value={p.progress} /></div>
           <span className="text-right font-bold tabular-nums">{p.progress}%</span>
@@ -130,9 +131,10 @@ export async function BerandaInti({ c, tasks, now }: BerandaProps) {
   const ev = kegiatan.data?.[0];
   const utama = tasks.find((t) => t.kind === "periksa_lpj") ?? tasks[0];
   const lpjId = utama?.kind === "periksa_lpj" ? utama.href.split("/").pop() : null;
-  const [isi, lpj] = await Promise.all([
+  const [isi, lpj, perhatian] = await Promise.all([
     ev ? db.from("participation_records").select("status").eq("event_id", ev.id) : kosong,
     lpjId ? db.from("lpj_submissions").select("current_stage, stages").eq("id", lpjId).maybeSingle() : Promise.resolve({ data: null }),
+    perluPerhatian(db, org.id, proker, now),
   ]);
   const catatan = (isi.data ?? []) as { status: string }[];
   const n = (s: string) => catatan.filter((r) => r.status === s).length;
@@ -199,7 +201,7 @@ export async function BerandaInti({ c, tasks, now }: BerandaProps) {
               ) : (
                 <>
                   <PitaStatus list={Object.entries(WARNA).map(([k, warna]) => ({ label: PROGRAM_STATUS[k].label, warna, n: proker.filter((p) => p.status === k).length }))} />
-                  <div className="mt-4 border-t border-line"><BarisProker list={[...proker].sort((a, b) => Number(a.status === "completed") - Number(b.status === "completed")).slice(0, 6)} base={base} /></div>
+                  <div className="mt-4 border-t border-line"><BarisProker list={[...proker].sort((a, b) => Number(a.status === "completed") - Number(b.status === "completed") || Number(perhatian.has(b.id)) - Number(perhatian.has(a.id))).slice(0, 6)} base={base} perhatian={perhatian} /></div>
                 </>
               )}
             </Petak>

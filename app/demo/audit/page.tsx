@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import { PageHead } from "../_ui";
 import { AuditLog } from "./log";
+
+export const metadata: Metadata = { title: "Riwayat aktivitas" };
 
 export default function DemoAudit() {
   return (

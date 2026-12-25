@@ -93,11 +93,10 @@ export function Frame({ place, badge, side, dock, keAkun, more, children }: Fram
             <Bell />
           </Suspense>
           {more}
-          <form action={logoutAction} className="lg:hidden">
-            <button type="submit" aria-label="Keluar" title="Keluar" className="cair cair-kaca press inline-flex size-11 items-center justify-center">
-              <Icon name="logout" size={18} />
-            </button>
-          </form>
+          {/* Tombol keluar di ponsel ada di halaman profil. */}
+          <Link href="/profil" aria-label="Profil" title="Profil" className="cair cair-kaca press inline-flex size-11 items-center justify-center lg:hidden">
+            <Icon name="user" size={18} />
+          </Link>
         </div>
       </header>
       <main className="isi px-5 pt-2 lg:pl-[272px] lg:pr-8">
@@ -123,7 +122,7 @@ export function Frame({ place, badge, side, dock, keAkun, more, children }: Fram
 export function SideMenu({ menu, bawah }: { menu: Menu; bawah?: ReactNode }) {
   return (
     <>
-      <div className="-mr-3 mt-6 min-h-0 flex-1 overflow-y-auto pr-px [scrollbar-gutter:stable] [scrollbar-width:thin]">
+      <div className="-mr-3 mt-6 min-h-0 flex-1 overflow-y-auto pr-px [scrollbar-gutter:stable]">
         <SideNav menu={menu} />
         {bawah}
       </div>
@@ -190,7 +189,7 @@ async function Who() {
   const orgs = me.memberships.filter((m) => m.org).length;
   const sub = me.isPlatformAdmin ? "Super Admin" : orgs ? `${orgs} organisasi` : "Umum";
   return (
-    <>
+    <Link href="/profil" title="Buka profil" className="press flex min-w-0 flex-1 items-center gap-2 rounded-full hover:bg-mint/25">
       <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[#202b37] text-sm font-bold text-white">
         {initials(name)}
       </span>
@@ -198,7 +197,7 @@ async function Who() {
         <p className="truncate font-semibold">{name}</p>
         <p className="truncate text-ink-2">{sub}</p>
       </div>
-    </>
+    </Link>
   );
 }
 

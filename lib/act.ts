@@ -24,7 +24,9 @@ export function explain(error: NonNullable<PgError>): string {
     case "PGRST205":
     case "42P01":
     case "42883":
-      return "Fitur ini belum ada di database. Jalankan migrasi terbaru di folder supabase/migrations secara berurutan.";
+      // Petunjuk teknisnya untuk log server; pengguna cukup tahu fiturnya belum siap.
+      console.error("Database tertinggal, jalankan migrasi terbaru di supabase/migrations:", error.message);
+      return "Fitur ini belum aktif. Hubungi pengelola OrgaFlow.";
     default:
       return error.message;
   }

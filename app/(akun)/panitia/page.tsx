@@ -7,7 +7,7 @@ import { Badge, Card, PageHead } from "@/app/demo/_ui";
 import { REG_STATUS } from "@/app/org/[slug]/kepanitiaan/labels";
 import { fmtDate, getSession } from "@/lib/org";
 
-export const metadata: Metadata = { title: "Kepanitiaan — OrgaFlow" };
+export const metadata: Metadata = { title: "Kepanitiaan" };
 
 export default function PanitiaPage() {
   return (
