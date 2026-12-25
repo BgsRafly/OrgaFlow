@@ -268,7 +268,7 @@ export function Alur() {
                 type="button"
                 aria-current={at === i ? "step" : undefined}
                 onClick={() => go(i / 3, "smooth")}
-                className={`h-11 rounded-full px-3 text-[13px] font-semibold transition-colors duration-300 sm:px-5 sm:text-[15px] ${at === i ? "bg-[#0b6f71] text-white" : "hover:text-teal-strong"}`}
+                className={`h-11 rounded-full px-3 text-[13px] font-semibold transition-colors duration-300 max-[389px]:px-2 max-[359px]:px-1.5 max-[359px]:text-xs sm:px-5 sm:text-[15px] ${at === i ? "bg-[#0b6f71] text-white" : "hover:text-teal-strong"}`}
               >
                 {s.word}
               </button>
