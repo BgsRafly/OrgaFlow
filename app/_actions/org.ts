@@ -172,10 +172,13 @@ export async function saveSettingsAction(_: S, fd: FormData): Promise<S> {
 export async function saveStageAction(_: S, fd: FormData): Promise<S> {
   const name = str(fd, "name");
   if (name.length < 2) return { error: "Tulis nama tahap." };
+  const checklist = [...new Set(lines(str(fd, "checklist")))];
+  if (checklist.length > 10) return { error: "Checklist paling banyak 10 poin." };
+  if (checklist.some((c) => c.length > 100)) return { error: "Tiap poin checklist paling panjang 100 huruf." };
   return act("Tahap disimpan. LPJ yang sudah diajukan tetap memakai tahap lamanya.", async ({ db }) => {
     const { error } = await db
       .from("lpj_stages")
-      .update({ name, reviewer: str(fd, "reviewer"), due_days: num(fd, "due_days") || 3 })
+      .update({ name, reviewer: str(fd, "reviewer"), due_days: num(fd, "due_days") || 3, ...(fd.has("checklist") ? { checklist } : {}) })
       .eq("id", str(fd, "id"));
     return error;
   });
@@ -271,6 +274,19 @@ export async function progressAction(_: S, fd: FormData): Promise<S> {
     const note = str(fd, "note") || `Progres diperbarui ke ${progress}%.`;
     return (await db.from("program_logs").insert({ organization_id: str(fd, "org"), program_id: program, user_id: uid, note, progress })).error;
   });
+}
+
+export async function catatHambatanAction(_: S, fd: FormData): Promise<S> {
+  const note = str(fd, "note");
+  if (note.length < 3) return { error: "Tulis catatannya dulu." };
+  if (note.length > 500) return { error: "Catatan paling panjang 500 huruf." };
+  const kind = str(fd, "kind") === "evaluasi" ? "evaluasi" : "hambatan";
+  return act(kind === "evaluasi" ? "Evaluasi dikirim ke pengurus proker." : "Hambatan dicatat. Inti Organisasi sudah diberi tahu.", async ({ db, uid }) =>
+    (await db.from("program_logs").insert({ organization_id: str(fd, "org"), program_id: str(fd, "program"), user_id: uid, note, kind })).error);
+}
+
+export async function tutupHambatanAction(_: S, fd: FormData): Promise<S> {
+  return act("Hambatan ditandai teratasi.", async ({ db }) => (await db.rpc("resolve_program_issue", { p_log: str(fd, "id") })).error);
 }
 
 export async function setProgramTeamAction(_: S, fd: FormData): Promise<S> {
@@ -485,7 +501,9 @@ export async function decideLpjAction(_: S, fd: FormData): Promise<S> {
   const note = str(fd, "note");
   if (decision !== "approve" && note.length < 3) return { error: "Tulis catatan untuk pengaju." };
   const done = { approve: "LPJ disetujui di tahapmu.", revise: "Permintaan revisi terkirim.", reject: "LPJ ditolak." }[decision] ?? "Tersimpan.";
-  return act(done, async ({ db }) => (await db.rpc("lpj_decide", { p_submission: str(fd, "id"), p_decision: decision, p_note: note })).error);
+  const checks = fd.getAll("check").map(String);
+  // p_checks baru ada sejak migrasi 0013; LPJ tanpa checklist tetap memakai bentuk lamanya.
+  return act(done, async ({ db }) => (await db.rpc("lpj_decide", { p_submission: str(fd, "id"), p_decision: decision, p_note: note, ...(checks.length ? { p_checks: checks } : {}) })).error);
 }
 
 export async function reviseLpjAction(_: S, fd: FormData): Promise<S> {

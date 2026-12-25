@@ -8,7 +8,7 @@ import { BottomNav, CreateMenu, SideNav } from "./nav";
 import { ModuleGate, NotifBell, OrgName, Who } from "./org-bits";
 import { RoleSwitch } from "./role";
 
-export const metadata: Metadata = { title: "Demo — OrgaFlow" };
+export const metadata: Metadata = { title: { default: "Demo", template: "%s | Demo OrgaFlow" } };
 
 export default function DemoLayout({ children }: LayoutProps<"/demo">) {
   return (
@@ -49,6 +49,11 @@ export default function DemoLayout({ children }: LayoutProps<"/demo">) {
           </Link>
         </div>
       </header>
+      {/* Di ponsel pilihan peran punya barisnya sendiri, supaya langsung terlihat tanpa membuka menu. */}
+      <div className="flex items-center justify-between gap-3 px-5 pb-3 sm:hidden">
+        <p className="text-sm text-ink-2">Demo, lihat sebagai</p>
+        <RoleSwitch />
+      </div>
       <main className="isi px-5 pt-2 lg:pl-[272px] lg:pr-8">
         <ModuleGate>{children}</ModuleGate>
       </main>

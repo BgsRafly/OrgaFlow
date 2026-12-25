@@ -32,7 +32,7 @@ export function KartuSie({ program, list, siap, people, ketua, who, ubah }: {
       <p className="mt-0.5 text-sm text-ink-2">
         {list.length === 0 ? "Bagi pekerjaan proker ke beberapa sie." : kosong ? `${kosong} dari ${list.length} sie belum punya koordinator.` : `${list.length} sie, semuanya sudah punya koordinator.`}
       </p>
-      {!siap && ubah && <p className="mt-3 text-sm text-bad">Fitur ini belum ada di database. Jalankan migrasi 0010 di folder supabase/migrations.</p>}
+      {!siap && ubah && <p className="mt-3 text-sm text-bad">Pengaturan sie belum aktif. Hubungi pengelola OrgaFlow.</p>}
       {list.length === 0 ? (
         <EmptyLine icon="layers" title="Belum ada sie">{ubah ? "Buat sie pertama di bawah ini." : "Sie dibuat oleh Inti Organisasi."}</EmptyLine>
       ) : (

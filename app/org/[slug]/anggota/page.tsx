@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Buka } from "@/app/_components/buka";
 import Link from "next/link";
 import { Download } from "@/app/_components/download";
@@ -9,6 +10,8 @@ import { Badge, Card, PageHead } from "@/app/demo/_ui";
 import { divisions, JABATAN, members, roleLabel } from "@/lib/org";
 import { Inactive, OrgPage } from "../_page";
 import { Rekrutmen } from "./rekrutmen";
+
+export const metadata: Metadata = { title: "Anggota" };
 
 // Memilih jabatan berarti mengangkat seorang anggota menjadi Inti Organisasi.
 const JABATAN_OPTIONS = [
@@ -28,12 +31,15 @@ export default function AnggotaPage({
       render={async (c) => {
         const { db, uid, org, isCore } = c;
         type T = { user_id: string; is_lead?: boolean; programs: { name: string } | null };
-        const [people, units, urus, ikut] = await Promise.all([
+        const [people, units, urus, ikut, kontak] = await Promise.all([
           members(db, org.id),
           divisions(db, org.id),
           db.from("program_core_members").select("user_id, is_lead, programs(name)").eq("organization_id", org.id).returns<T[]>(),
           db.from("program_members").select("user_id, programs(name)").eq("organization_id", org.id).returns<T[]>(),
+          // RLS hanya mengembalikan kontak anggota organisasi yang diurus pengguna.
+          isCore ? db.from("profile_contacts").select("user_id, phone, member_code") : Promise.resolve({ data: [] }),
         ]);
+        const hubungi = new Map((kontak.data ?? []).map((k) => [String(k.user_id), k]));
         const tugas = new Map<string, string[]>();
         for (const t of [...(urus.data ?? []), ...(ikut.data ?? [])])
           if (t.programs) tugas.set(t.user_id, [...(tugas.get(t.user_id) ?? []), `${t.is_lead ? "Ketua" : t.is_lead === false ? "Koordinator" : "Anggota"} ${t.programs.name}`]);
@@ -109,6 +115,13 @@ export default function AnggotaPage({
                             : ""}
                           {tugas.has(p.id) && `. ${tugas.get(p.id)!.join(", ")}`}
                         </p>
+                        {(hubungi.get(p.id)?.phone || hubungi.get(p.id)?.member_code) && (
+                          <p className="text-sm text-ink-2">
+                            {hubungi.get(p.id)!.phone && <a href={`tel:${hubungi.get(p.id)!.phone}`} className="inline-flex min-h-11 items-center font-semibold text-teal-strong">{hubungi.get(p.id)!.phone}</a>}
+                            {hubungi.get(p.id)!.phone && hubungi.get(p.id)!.member_code && ", "}
+                            {hubungi.get(p.id)!.member_code && `No. ${hubungi.get(p.id)!.member_code}`}
+                          </p>
+                        )}
                       </div>
                       {!p.active && <Badge tone="neutral">Nonaktif</Badge>}
                     </div>

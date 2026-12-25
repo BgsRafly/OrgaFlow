@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { registerAction } from "@/app/_actions/auth";
 import { ORG_TYPES, type FormState } from "@/lib/auth-shared";
 import {
@@ -26,12 +26,18 @@ export function RegisterForm() {
   const asked = useSearchParams().get("sebagai") ?? "";
   const [mode, setMode] = useState<Sebagai>(asked in SEBAGAI ? (asked as Sebagai) : "umum");
 
+  // Formulirnya panjang: bawa ke isian pertama yang perlu diperbaiki.
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (state.errors) form.current?.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+  }, [state]);
+
   if (state.success) {
     return <FormAlert tone="success">{state.success}</FormAlert>;
   }
 
   return (
-    <form action={action} noValidate className="space-y-5">
+    <form ref={form} action={action} noValidate className="space-y-5">
       {state.error && <FormAlert tone="error">{state.error}</FormAlert>}
 
       <fieldset className="space-y-2">

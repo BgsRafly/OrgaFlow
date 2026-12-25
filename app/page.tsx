@@ -1,3 +1,4 @@
+import { Footer } from "@/components/Footer";
 import { Alur } from "./_landing/alur";
 import { Fitur } from "./_landing/fitur";
 import { Hero } from "./_landing/hero";
@@ -22,8 +23,9 @@ export default function Home() {
         <Toko />
         <Umum />
         <Peran />
+        <Muara />
       </main>
-      <Muara />
+      <Footer />
     </>
   );
 }

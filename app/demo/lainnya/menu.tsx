@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Icon, type IconName } from "@/app/_components/icon";
 import { MAIN } from "../nav";
 import { isOff, menuLabel, useOrg } from "../org-store";
-import { canOpen, RoleSwitch, useRole } from "../role";
+import { canOpen, useRole } from "../role";
 import { Card } from "../_ui";
 
 const MENUS: { href: string; label: string; text: string; icon: IconName }[] = [
@@ -35,9 +35,6 @@ export function Menu() {
   );
   return (
     <>
-      <div className="mb-4 sm:hidden">
-        <RoleSwitch />
-      </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {menus.map((m, i) => (
           // Yang sudah ada di menu samping cukup muncul di ponsel.

@@ -70,7 +70,7 @@ export function RoleSwitch() {
           listeners.forEach((l) => l());
           if (!canOpen(role, path)) router.push("/demo");
         }}
-        className="cair cair-kaca h-11 max-w-[10.5rem] px-4 text-sm font-semibold"
+        className="cair cair-kaca h-11 max-w-[12rem] px-4 text-sm font-semibold"
       >
         {ROLES.map((r) => (
           <option key={r}>{r}</option>

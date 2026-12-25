@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { AGENDA_ITEMS, MEETINGS, PROKERS } from "@/lib/demo-data";
@@ -5,6 +6,8 @@ import { MeetingActions } from "./actions";
 import { AgendaTubes, Countdown } from "./agenda";
 import { Attendance, Minutes } from "./attendance";
 import { Badge, BackLink, Card, PageHead } from "../../_ui";
+
+export const metadata: Metadata = { title: "Rapat" };
 
 export function generateStaticParams() {
   return MEETINGS.map((m) => ({ id: m.id }));

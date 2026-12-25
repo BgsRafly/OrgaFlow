@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { LeadOnly } from "../org-bits";
 import { NewButton, PageHead } from "../_ui";
 import { Calendar } from "./calendar";
 import { MeetingList } from "./meeting-list";
+
+export const metadata: Metadata = { title: "Rapat dan pengingat" };
 
 export default function DemoRapat() {
   return (

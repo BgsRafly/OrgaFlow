@@ -1,15 +1,19 @@
+import type { Metadata } from "next";
 import { PrintLink } from "@/app/_components/download";
 import { EmptyLine } from "@/app/_app/shell";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { decideLpjAction, reviseLpjAction } from "@/app/_actions/org";
+import { reviseLpjAction } from "@/app/_actions/org";
 import { ActForm } from "@/app/_components/act";
 import { Icon } from "@/app/_components/icon";
-import { Area, In, Sel } from "@/app/_components/inputs";
+import { Area, In } from "@/app/_components/inputs";
 import { BackLink, Badge, Card, PageHead } from "@/app/demo/_ui";
 import { fmtDateTime, names } from "@/lib/org";
 import { OrgPage } from "../../_page";
 import { LPJ_STATUS, REVIEWER, type Stage } from "../labels";
+import { Periksa } from "./periksa";
+
+export const metadata: Metadata = { title: "Detail LPJ" };
 
 const DECISION: Record<string, string> = {
   approve: "Setuju",
@@ -41,7 +45,7 @@ export default function LpjDetail({
             .order("version", { ascending: false }),
           db
             .from("lpj_decisions")
-            .select("id, stage, reviewer, decision, note, created_at")
+            .select("*")
             .eq("submission_id", id)
             .order("created_at"),
           db.rpc("lpj_waiting_for_me", { p_org: org.id }),
@@ -165,6 +169,11 @@ export default function LpjDetail({
                               {d.note}
                             </p>
                           )}
+                          {d.checks?.length > 0 && (
+                            <p className="mt-1 text-sm leading-6 text-ink-2">
+                              Sudah diperiksa: {(d.checks as string[]).join(", ")}
+                            </p>
+                          )}
                           <p className="text-sm text-ink-3">
                             {d.reviewer ? who(d.reviewer) : "Sistem"} ·{" "}
                             {fmtDateTime(d.created_at)}
@@ -184,33 +193,12 @@ export default function LpjDetail({
                       Tahap {s.current_stage}:{" "}
                       {stages[s.current_stage - 1]?.name}
                     </p>
-                    <ActForm
-                      action={decideLpjAction}
-                      submit="Kirim keputusan"
-                      hidden={{ id }}
-                      className="mt-4 space-y-4"
-                    >
-                      <Sel
-                        label="Keputusan"
-                        name="decision"
-                        defaultValue="approve"
-                        options={[
-                          {
-                            value: "approve",
-                            label: "Setuju, lanjut ke tahap berikutnya",
-                          },
-                          { value: "revise", label: "Minta revisi" },
-                          { value: "reject", label: "Tolak" },
-                        ]}
-                      />
-                      <Area
-                        label="Catatan"
-                        name="note"
-                        required={false}
-                        rows={3}
-                        hint="Wajib bila meminta revisi atau menolak."
-                      />
-                    </ActForm>
+                    <Periksa
+                      key={s.current_stage}
+                      id={id}
+                      checklist={stages[s.current_stage - 1]?.checklist ?? []}
+                      berikut={stages[s.current_stage]?.name}
+                    />
                   </Card>
                 )}
 

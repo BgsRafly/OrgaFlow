@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Buka } from "@/app/_components/buka";
 import Link from "next/link";
 import { deleteTemplateAction, uploadTemplateAction } from "@/app/_actions/org";
@@ -7,6 +8,8 @@ import { Empty } from "@/app/_app/shell";
 import { Card, PageHead } from "@/app/demo/_ui";
 import { fmtDate } from "@/lib/org";
 import { Inactive, OrgPage } from "../_page";
+
+export const metadata: Metadata = { title: "Template dokumen" };
 
 export default function TemplatePage({
   params,

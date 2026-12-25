@@ -6,7 +6,7 @@ import { PageHead } from "@/app/demo/_ui";
 import { getSession } from "@/lib/org";
 import { Shop, type ShopItem } from "./cart";
 
-export const metadata: Metadata = { title: "Toko — OrgaFlow" };
+export const metadata: Metadata = { title: "Toko" };
 
 export default function TokoPage() {
   return (

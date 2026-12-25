@@ -4,7 +4,7 @@ import { Sungai } from "./sungai";
 
 // Empat pekerjaan rutin pengurus, semuanya langsung terlihat. Tiap baris: gambar besar di satu
 // sisi, di sisi lain keadaan biasanya (pucat) lalu keadaan di OrgaFlow (berwarna).
-// Ilustrasi dari Freepik (lisensi gratis dengan atribusi, tercantum di bawah section).
+// Ilustrasi dari Freepik (lisensi gratis dengan atribusi, tercantum di footer).
 
 const KERJA: Kerja[] = [
   {
@@ -66,15 +66,8 @@ export function Ringan() {
         </ul>
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+      <div className="mt-2">
         <LinkButton href="/demo">Coba langsung di demo</LinkButton>
-        <p className="max-w-[52ch] text-sm leading-6 text-ink-3">
-          Ilustrasi oleh{" "}
-          <a className="underline" href="https://www.freepik.com" rel="noopener noreferrer" target="_blank">
-            Freepik
-          </a>
-          , redgreystock, dan macrovector di Freepik.
-        </p>
       </div>
     </section>
   );

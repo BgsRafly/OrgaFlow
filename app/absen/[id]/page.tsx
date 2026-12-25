@@ -8,7 +8,7 @@ import { fmtDateTime, getSession } from "@/lib/org";
 import { checkinLink, qrSvg } from "@/lib/qr";
 import { Refresh } from "./refresh";
 
-export const metadata: Metadata = { title: "Absen — OrgaFlow" };
+export const metadata: Metadata = { title: "Absen" };
 
 /** Layar absen untuk proyektor atau TV: QR besar, kode, dan jumlah yang sudah absen. */
 export default function AbsenLayar({ params }: PageProps<"/absen/[id]">) {

@@ -24,6 +24,7 @@ import { LoanList, type LoanRow } from "../../peminjaman/loan-list";
 import { DaftarAgenda, FormAgenda } from "../../rapat/daftar";
 import { STATUS_OPTIONS } from "../labels";
 import { TimPicker } from "../people";
+import { bacaHambatan, KartuHambatan } from "./hambatan";
 import { KartuSie } from "./sie";
 
 // Isi tiap sub menu di dalam sebuah proker. Masing-masing hanya mengambil data yang ditampilkannya.
@@ -40,6 +41,7 @@ export type Program = {
   starts_on: string | null;
   ends_on: string | null;
   event_on: string | null;
+  updated_at: string;
 };
 export type BagianProps = {
   c: OrgCtx;
@@ -127,14 +129,18 @@ export async function BagianPanitia({ c: { db, org }, p, manage }: BagianProps) 
   );
 }
 
-export async function BagianTugas({ c: { db, org }, p, manage }: BagianProps) {
+export async function BagianTugas({ c: { db, org, isCore }, p, manage }: BagianProps) {
   const id = p.id;
-  const [tasks, logs, sie] = await Promise.all([
+  const [tasks, semua, sie, hambatan] = await Promise.all([
     db.from("program_tasks").select("id, section, title, done, due_on").eq("program_id", id).order("position").order("created_at"),
-    db.from("program_logs").select("id, user_id, note, progress, created_at").eq("program_id", id).order("created_at", { ascending: false }).limit(15),
+    db.from("program_logs").select("id, user_id, note, progress, created_at").eq("program_id", id).order("created_at", { ascending: false }).limit(30),
     sections(db, id),
+    bacaHambatan(db, id),
   ]);
-  const who = await names(db, (logs.data ?? []).map((l) => l.user_id));
+  // Hambatan dan evaluasi punya kartunya sendiri, jadi tidak diulang di riwayat.
+  const terpisah = new Set(hambatan.list.map((h) => h.id));
+  const logs = (semua.data ?? []).filter((l) => !terpisah.has(l.id)).slice(0, 15);
+  const who = await names(db, [...logs, ...hambatan.list].map((l) => l.user_id));
   const bagian = new Map<string, NonNullable<typeof tasks.data>>();
   for (const t of tasks.data ?? []) bagian.set(t.section, [...(bagian.get(t.section) ?? []), t]);
   return (
@@ -253,13 +259,16 @@ export async function BagianTugas({ c: { db, org }, p, manage }: BagianProps) {
             </ActForm>
           )}
         </Card>
+        {hambatan.siap && (manage || hambatan.list.length > 0) && (
+          <KartuHambatan list={hambatan.list} org={org.id} program={id} manage={manage} isCore={isCore} who={who} />
+        )}
         <Card>
           <h2 className="text-lg font-bold">Riwayat</h2>
-          {(logs.data ?? []).length === 0 ? (
+          {logs.length === 0 ? (
             <EmptyLine icon="history" title="Belum ada catatan" />
           ) : (
             <ol className="mt-3 space-y-3">
-              {(logs.data ?? []).map((l) => (
+              {logs.map((l) => (
                 <li key={l.id} className="border-l-2 border-mint pl-4">
                   <p className="leading-7">{l.note}</p>
                   <p className="text-sm text-ink-3">

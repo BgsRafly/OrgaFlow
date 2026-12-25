@@ -10,7 +10,7 @@ import { LoanList, type LoanRow } from "@/app/org/[slug]/peminjaman/loan-list";
 import { explain } from "@/lib/act";
 import { getSession } from "@/lib/org";
 
-export const metadata: Metadata = { title: "Pinjam barang — OrgaFlow" };
+export const metadata: Metadata = { title: "Pinjam barang" };
 
 export default function PinjamPage() {
   return (

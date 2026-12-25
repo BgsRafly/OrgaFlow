@@ -54,7 +54,7 @@ function Frame({ path, children }: { path: string | null; children: ReactNode })
         <AuthArt waktu={side === "kanan" ? "malam" : "fajar"} />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#14212d]/90 via-transparent to-[#14212d]/40" />
         <div className="relative flex h-full flex-col justify-between p-5 lg:p-10">
-          <Logo />
+          <Logo terang />
           <div aria-live="polite">
             <p className="display max-w-[14ch] text-3xl font-bold leading-none lg:text-6xl">{teks.judul}</p>
             <p className="mt-3 hidden max-w-[36ch] text-lg leading-8 text-white/85 lg:block">{teks.isi}</p>

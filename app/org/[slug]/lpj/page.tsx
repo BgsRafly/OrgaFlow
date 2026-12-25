@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Download } from "@/app/_components/download";
 import Link from "next/link";
 import { Empty } from "@/app/_app/shell";
@@ -6,6 +7,8 @@ import { Badge, Card, PageHead } from "@/app/demo/_ui";
 import { fmtDate, names } from "@/lib/org";
 import { OrgPage } from "../_page";
 import { LPJ_STATUS, type Stage } from "./labels";
+
+export const metadata: Metadata = { title: "LPJ" };
 
 export default function LpjList({ params }: PageProps<"/org/[slug]/lpj">) {
   return (

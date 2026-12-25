@@ -126,7 +126,7 @@ export function Pembuka() {
       nama.style.backgroundImage = `linear-gradient(var(--ink) ${garis}px, #fff ${garis}px)`;
     };
 
-    const logo = document.querySelector("header a.display");
+    const logo = document.querySelector("header a.display [data-nama]");
     const pindah = () => {
       const b = logo?.getBoundingClientRect();
       if (!b) return { x: 0, y: 0, scale: 1 };

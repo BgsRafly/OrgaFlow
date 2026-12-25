@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { Empty } from "@/app/_app/shell";
 import { Card, PageHead } from "@/app/demo/_ui";
 import { fmtDateTime, names } from "@/lib/org";
 import { OrgPage } from "../_page";
+
+export const metadata: Metadata = { title: "Riwayat aktivitas" };
 
 export default function AuditPage({ params }: PageProps<"/org/[slug]/audit">) {
   return (

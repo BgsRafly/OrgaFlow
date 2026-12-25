@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Icon } from "@/app/_components/icon";
 import { PageHead } from "@/app/demo/_ui";
 import { OrgPage } from "../_page";
 import { orgMenu, orgModules } from "../modules";
+
+export const metadata: Metadata = { title: "Menu lainnya" };
 
 export default function LainnyaPage({
   params,

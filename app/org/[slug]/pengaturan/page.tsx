@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { saveSettingsAction, saveStageAction } from "@/app/_actions/org";
 import { ActForm } from "@/app/_components/act";
 import { Area, Check, In, Sel } from "@/app/_components/inputs";
@@ -5,6 +6,8 @@ import { Empty } from "@/app/_app/shell";
 import { Card, PageHead } from "@/app/demo/_ui";
 import { REVIEWER } from "../lpj/labels";
 import { Inactive, OrgPage } from "../_page";
+
+export const metadata: Metadata = { title: "Pengaturan organisasi" };
 
 const MODULES = [
   { value: "proker", label: "Proker" },
@@ -37,7 +40,7 @@ export default function PengaturanPage({
           );
         const { data: stages } = await db
           .from("lpj_stages")
-          .select("id, position, name, reviewer, due_days")
+          .select("*")
           .eq("organization_id", org.id)
           .order("position");
         return (
@@ -138,6 +141,17 @@ export default function PengaturanPage({
                           inputMode="numeric"
                           defaultValue={s.due_days}
                         />
+                        {"checklist" in s && (
+                          <Area
+                            label="Checklist pemeriksa"
+                            name="checklist"
+                            required={false}
+                            rows={4}
+                            className="sm:col-span-2"
+                            defaultValue={(s.checklist ?? []).join("\n")}
+                            hint="Satu poin per baris, paling banyak 10. Semua poin harus dicentang sebelum LPJ disetujui."
+                          />
+                        )}
                       </ActForm>
                     </li>
                   ))}

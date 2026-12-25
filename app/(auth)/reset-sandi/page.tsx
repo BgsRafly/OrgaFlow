@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AuthShell } from "@/app/_components/auth-shell";
 import { NewPasswordForm } from "./new-password-form";
 
-export const metadata: Metadata = { title: "Kata sandi baru — OrgaFlow" };
+export const metadata: Metadata = { title: "Kata sandi baru" };
 
 export default function ResetSandiPage() {
   return (

@@ -65,7 +65,7 @@ export async function registerAction(
   if (!EMAIL_RE.test(email)) errors.email = "Masukkan alamat email yang valid.";
   if (password.length < 8) errors.password = "Kata sandi minimal 8 karakter.";
   if (join) {
-    if (!/^[A-Z0-9-]{6,20}$/.test(inviteCode)) errors.inviteCode = "Masukkan kode undangan yang valid.";
+    if (!/^[A-Z0-9]{6,20}$/.test(inviteCode)) errors.inviteCode = "Masukkan kode undangan yang valid.";
   } else if (create) {
     if (orgName.length < 3) errors.orgName = "Tulis nama organisasi (minimal 3 huruf).";
     if (orgName.length > 80) errors.orgName = "Nama organisasi maksimal 80 karakter.";
@@ -80,7 +80,10 @@ export async function registerAction(
   // Cek kode lebih dulu agar tidak membuat akun yang tidak masuk ke organisasi mana pun.
   if (join) {
     const { data: orgName, error: codeError } = await supabase.rpc("check_invite", { p_code: inviteCode });
-    if (codeError) return { error: "Kode undangan belum bisa diperiksa. Jalankan migrasi 0005 di Supabase.", values };
+    if (codeError) {
+      console.error("check_invite gagal (migrasi 0005):", codeError.message);
+      return { error: "Kode undangan belum bisa diperiksa. Coba lagi sebentar lagi.", values };
+    }
     if (!orgName) return { errors: { inviteCode: "Kode ini tidak dikenal atau organisasinya belum aktif." }, values };
   }
 

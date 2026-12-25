@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { AuthShell } from "@/app/_components/auth-shell";
 import { LoginForm } from "./login-form";
 
-export const metadata: Metadata = { title: "Masuk — OrgaFlow" };
+export const metadata: Metadata = { title: "Masuk" };
 
 export default function MasukPage() {
   return (

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AuthShell } from "@/app/_components/auth-shell";
 import { RegisterForm } from "./register-form";
 
-export const metadata: Metadata = { title: "Buat akun — OrgaFlow" };
+export const metadata: Metadata = { title: "Buat akun" };
 
 export default function DaftarPage() {
   return (

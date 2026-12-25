@@ -7,7 +7,7 @@ import { BackLink, Badge, Card, PageHead } from "@/app/demo/_ui";
 import { fmtDateTime, fmtRp, getSession } from "@/lib/org";
 import { ORDER_STATUS } from "../labels";
 
-export const metadata: Metadata = { title: "Pesananku — OrgaFlow" };
+export const metadata: Metadata = { title: "Pesananku" };
 
 export default function PesananPage() {
   return (

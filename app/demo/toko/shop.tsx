@@ -13,7 +13,7 @@ import { Baris, Saring } from "@/app/_components/saring";
 
 export const FLOW = ["Menunggu", "Dikonfirmasi", "Siap diambil", "Selesai"];
 const TABS = ["Katalog", "Pesananku", "Pesanan masuk", "Kelola"] as const;
-// Foto contoh dari Freepik, sama dengan bagian toko di landing. Barang tanpa foto memakai ikon.
+// Foto contoh dari Freepik, sama dengan bagian toko di landing; kreditnya di footer. Barang tanpa foto memakai ikon.
 export const FOTO: Record<string, string> = { s1: "kaus", s2: "lanyard", s3: "tote", s5: "buku" };
 const rp = (n: number) => `Rp ${n.toLocaleString("id-ID")}`;
 
@@ -110,13 +110,6 @@ export function Shop() {
               })}
             </ul>
           </Saring>
-          <p className="mt-4 text-sm text-ink-3">
-            Foto contoh oleh{" "}
-            <a className="underline" href="https://www.freepik.com" rel="noopener noreferrer" target="_blank">
-              Freepik
-            </a>
-            , rawpixel.com, dan qalebstudio di Freepik.
-          </p>
           {cart.length > 0 && (
             <Card className="mt-4">
               <h2 className="text-lg font-bold">Ringkasan pesanan</h2>
@@ -146,7 +139,7 @@ export function Shop() {
         </>
       )}
       <Confirm open={ask} title="Kirim pesanan?" confirmLabel="Kirim" onConfirm={send} onClose={() => setAsk(false)}>
-        Total {rp(total)}. Pembayaran online belum tersambung di mode demo.
+        Total {rp(total)}. Pembayaran diatur langsung dengan penjual.
       </Confirm>
     </>
   );

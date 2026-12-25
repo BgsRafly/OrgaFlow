@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PrintButton } from "@/app/_components/print-button";
 import { BackLink } from "@/app/demo/_ui";
 import { fmtDateTime, names } from "@/lib/org";
 import { OrgPage } from "../../../_page";
+
+export const metadata: Metadata = { title: "Berita acara rapat" };
 
 /** Berita acara rapat: waktu, topik, notulen, dan daftar hadir dengan kolom paraf. */
 export default function CetakRapat({

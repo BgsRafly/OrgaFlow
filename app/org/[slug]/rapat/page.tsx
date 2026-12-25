@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { Buka } from "@/app/_components/buka";
 import { Empty } from "@/app/_app/shell";
 import { PageHead } from "@/app/demo/_ui";
 import { divisions } from "@/lib/org";
 import { Inactive, OrgPage } from "../_page";
 import { DaftarAgenda, FormAgenda } from "./daftar";
+
+export const metadata: Metadata = { title: "Rapat dan acara" };
 
 export default function RapatList({ params }: PageProps<"/org/[slug]/rapat">) {
   return (

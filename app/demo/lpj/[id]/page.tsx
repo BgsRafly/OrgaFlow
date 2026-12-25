@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Icon } from "@/app/_components/icon";
@@ -5,6 +6,8 @@ import { LPJ_STAGES, LPJS, PROKERS } from "@/lib/demo-data";
 import { BackLink, Card, Progress } from "../../_ui";
 import { Documents } from "../extras";
 import { Review } from "./review";
+
+export const metadata: Metadata = { title: "Periksa LPJ" };
 
 export function generateStaticParams() {
   return LPJS.map((l) => ({ id: l.id }));

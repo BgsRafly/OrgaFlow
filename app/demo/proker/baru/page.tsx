@@ -16,7 +16,7 @@ export default function ProkerBaru() {
         backHref="/demo/proker"
         backLabel="Kembali ke daftar proker"
         successTitle="Proker tersimpan"
-        successText="Ini mode demo, jadi data belum benar-benar disimpan. Setelah Supabase terhubung, proker akan muncul di daftar."
+        successText="Ini mode demo, jadi datanya tidak disimpan. Di akunmu sendiri, proker langsung muncul di daftar dan timnya diberi tahu."
         fields={[
           { name: "name", label: "Nama proker", placeholder: "Contoh: Temu Anggota 2027" },
           { name: "unit", label: "Bidang penanggung jawab", type: "text", options: daftarBidang, required: false, placeholder: "Pilih atau ketik nama bidang", hint: "Bidang yang belum ada dibuat otomatis." },

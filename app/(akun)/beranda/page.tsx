@@ -12,7 +12,7 @@ import { getCurrentUser } from "@/lib/session";
 import { loadTasks } from "@/lib/tasks";
 import { PapanAkun } from "./papan-akun";
 
-export const metadata: Metadata = { title: "Beranda — OrgaFlow" };
+export const metadata: Metadata = { title: "Beranda" };
 
 const STATUS: Record<string, { label: string; text: string; tone: string }> = {
   pending_verification: {
